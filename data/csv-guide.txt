@@ -1,0 +1,9 @@
+districts.csv: os 10 distritos.
+consumers.csv: o consumidor, o dado sensível fictício, o endereço habitual e o local da sessão.
+restaurants.csv: o restaurante, a faixa de preço, a nota média e o distrito onde ele fica.
+restaurant_districts.csv: os distritos que cada restaurante atende.
+restaurant_cuisines.csv: as cozinhas de cada restaurante.
+dishes.csv: os pratos que cada restaurante oferece.
+orders.csv: os pedidos concluídos.
+order_items.csv: o que foi consumido em cada pedido.
+preferences.csv: as preferências declaradas de cada consumidor.

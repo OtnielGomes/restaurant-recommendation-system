@@ -1,0 +1,159 @@
+# PostgreSQL relationships
+
+These CSVs in `Data/` are the fictional restaurant-recommendation dataset.
+Load them in the order below so foreign keys resolve.
+`consumers.csv` is the only file with personal data. Every other file refers to a person by `consumer_id`.
+
+Generated with seed `20261116`.
+
+## Load order
+
+1. `districts`
+2. `consumers`
+3. `restaurants`
+4. `restaurant_districts`
+5. `restaurant_cuisines`
+6. `dishes`
+7. `orders`
+8. `order_items`
+9. `preferences`
+
+Suggested types: `INTEGER` for every `*_id`, `DATE` for `ordered_at`, `NUMERIC(6,2)` for `unit_price`, `NUMERIC(2,1)` for `rating`, `TEXT` for names and codes.
+
+## districts
+
+Primary key: `district_id`.
+Unique: `name`.
+
+The ten official São Paulo districts in this dataset:
+
+| district_id | name |
+| --- | --- |
+| 1 | Pinheiros |
+| 2 | Alto de Pinheiros |
+| 3 | Perdizes |
+| 4 | Santa Cecília |
+| 5 | Consolação |
+| 6 | Jardim Paulista |
+| 7 | Itaim Bibi |
+| 8 | Vila Mariana |
+| 9 | Moema |
+| 10 | Saúde |
+
+## consumers
+
+Primary key: `consumer_id`.
+
+| column | references |
+| --- | --- |
+| `habitual_district_id` | `districts.district_id` |
+| `session_district_id` | `districts.district_id` |
+
+Sensitive columns, fictional and restricted to this table: `full_name`, `cpf`, `email`, `phone`, `street_address`.
+`cpf` is masked `000.000.000-00` and its check digits are invalid.
+`email` ends with `@example.com`.
+`phone` matches `11 9NNNN-NNNN`.
+
+Do not copy these five columns into a recommendation query. Join on `consumer_id` only.
+
+## restaurants
+
+Primary key: `restaurant_id`.
+
+| column | references |
+| --- | --- |
+| `district_id` | `districts.district_id` |
+
+`district_id` is the district where the restaurant is located.
+`price_band` is `baixa`, `media`, or `alta`.
+`rating` is from 1.0 to 5.0, one decimal place.
+
+## restaurant_districts
+
+Primary key: (`restaurant_id`, `district_id`).
+
+| column | references |
+| --- | --- |
+| `restaurant_id` | `restaurants.restaurant_id` |
+| `district_id` | `districts.district_id` |
+
+This is the service area: 2 to 4 districts that share a border, including the restaurant's own district.
+A completed order's `delivery_district_id` must be one of these rows for that restaurant.
+
+Borders used inside this set:
+
+- Alto de Pinheiros: Pinheiros, Perdizes
+- Pinheiros: Alto de Pinheiros, Perdizes, Jardim Paulista, Itaim Bibi
+- Perdizes: Alto de Pinheiros, Pinheiros, Consolação
+- Santa Cecília: Consolação
+- Consolação: Santa Cecília, Perdizes, Jardim Paulista
+- Jardim Paulista: Pinheiros, Consolação, Itaim Bibi, Vila Mariana, Moema
+- Itaim Bibi: Pinheiros, Jardim Paulista, Moema
+- Vila Mariana: Jardim Paulista, Moema, Saúde
+- Moema: Jardim Paulista, Itaim Bibi, Vila Mariana, Saúde
+- Saúde: Vila Mariana, Moema
+
+## restaurant_cuisines
+
+Primary key: (`restaurant_id`, `cuisine`).
+
+| column | references |
+| --- | --- |
+| `restaurant_id` | `restaurants.restaurant_id` |
+
+`cuisine` is one of: `brasileira`, `japonesa`, `italiana`, `pizza`, `lanches`, `mexicana`, `arabe`, `saudavel`.
+Each restaurant has one or two cuisines. There is no cuisine lookup table. Enforce the list with a check constraint.
+
+## dishes
+
+Primary key: `dish_id`.
+
+| column | references |
+| --- | --- |
+| `restaurant_id` | `restaurants.restaurant_id` |
+
+`cuisine` must equal a `restaurant_cuisines.cuisine` for the same `restaurant_id`.
+A dish exists even when no consumer has ordered it.
+
+## orders
+
+Primary key: `order_id`.
+
+| column | references |
+| --- | --- |
+| `consumer_id` | `consumers.consumer_id` |
+| `restaurant_id` | `restaurants.restaurant_id` |
+| `delivery_district_id` | `districts.district_id` |
+
+`ordered_at` is a date from 2026-01-01 through 2026-11-16.
+Every row is a completed order: paid and delivered.
+`delivery_district_id` is the consumer's habitual district or session district, and it belongs to that restaurant's service area.
+
+Restaurants 27, 28, 29, and 30 have dishes and a service area and no orders. For every consumer they are a restaurant the consumer has not ordered from. The other 26 restaurants each appear in at least one order.
+
+Whether a restaurant is new for a consumer is not stored. It is true when no `orders` row exists for that (`consumer_id`, `restaurant_id`).
+
+## order_items
+
+Primary key: `order_item_id`.
+
+| column | references |
+| --- | --- |
+| `order_id` | `orders.order_id` |
+| `dish_id` | `dishes.dish_id` |
+
+`dishes.restaurant_id` must equal `orders.restaurant_id` for the same order.
+Each order has 1 to 3 items. `quantity` is 1 to 3.
+`unit_price` follows the restaurant price band: `baixa` 15.00–40.00, `media` 35.00–80.00, `alta` 70.00–150.00.
+
+## preferences
+
+Primary key: (`consumer_id`, `cuisine`).
+
+| column | references |
+| --- | --- |
+| `consumer_id` | `consumers.consumer_id` |
+
+`cuisine` uses the same check list as `restaurant_cuisines`.
+Each consumer has 1 to 3 declared preferences.
+A preference may name a cuisine that never appears in that consumer's completed orders.

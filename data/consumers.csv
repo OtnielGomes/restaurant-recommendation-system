@@ -1,0 +1,41 @@
+consumer_id,full_name,cpf,email,phone,street_address,habitual_district_id,session_district_id
+1,Ana Alencar,853.055.965-81,ana.alencar.1@example.com,11 93259-7443,"Rua do Cedro, 716",8,1
+2,Bruno Borges,493.206.144-83,bruno.borges.2@example.com,11 90052-7443,"Rua do Sol Nascente, 596",7,10
+3,Carla Campos,346.943.458-27,carla.campos.3@example.com,11 96915-5811,"Travessa das Andorinhas, 849",1,4
+4,Diego Dutra,406.508.514-56,diego.dutra.4@example.com,11 94765-4270,"Rua do Vento Sul, 469",4,2
+5,Elena Esteves,615.037.151-50,elena.esteves.5@example.com,11 90080-7522,"Alameda das Pitangueiras, 375",3,4
+6,Fabio Farias,794.450.269-27,fabio.farias.6@example.com,11 94123-6716,"Rua das Acácias, 230",8,6
+7,Helena Guedes,641.199.050-72,helena.guedes.7@example.com,11 92902-8844,"Alameda das Pitangueiras, 173",1,1
+8,Igor Holanda,006.169.772-05,igor.holanda.8@example.com,11 91782-7409,"Rua das Hortênsias, 226",3,5
+9,Julia Iglesias,435.205.747-06,julia.iglesias.9@example.com,11 97210-8375,"Avenida do Lago Azul, 583",10,4
+10,Kaio Junqueira,621.750.789-82,kaio.junqueira.10@example.com,11 95026-2531,"Rua do Sol Nascente, 849",4,4
+11,Lara Klein,677.106.718-20,lara.klein.11@example.com,11 96947-8947,"Rua das Acácias, 282",1,3
+12,Miguel Lacerda,177.099.065-92,miguel.lacerda.12@example.com,11 95468-4594,"Rua do Cedro, 655",6,4
+13,Nina Moura,070.663.631-84,nina.moura.13@example.com,11 93076-9132,"Travessa das Andorinhas, 711",10,1
+14,Otavio Nogueira,081.549.468-91,otavio.nogueira.14@example.com,11 90616-2040,"Rua do Cedro, 835",8,6
+15,Paula Oliveira,464.242.140-98,paula.oliveira.15@example.com,11 90078-6212,"Rua das Magnólias, 74",6,4
+16,Rafael Pacheco,267.953.736-15,rafael.pacheco.16@example.com,11 92055-7838,"Rua das Acácias, 957",1,6
+17,Sofia Queiroz,063.468.512-18,sofia.queiroz.17@example.com,11 99480-1482,"Rua das Acácias, 582",6,8
+18,Tiago Ribeiro,356.716.830-51,tiago.ribeiro.18@example.com,11 96495-6543,"Travessa das Andorinhas, 98",1,1
+19,Ursula Sampaio,232.935.663-41,ursula.sampaio.19@example.com,11 95854-5170,"Rua das Hortênsias, 968",5,1
+20,Vitor Teixeira,004.122.870-81,vitor.teixeira.20@example.com,11 95536-1285,"Rua do Sol Nascente, 233",10,6
+21,Wanda Uchoa,077.484.576-80,wanda.uchoa.21@example.com,11 99887-9703,"Rua das Acácias, 377",4,4
+22,Yasmin Vasconcelos,452.113.905-21,yasmin.vasconcelos.22@example.com,11 99439-0099,"Rua do Ipê Roxo, 948",2,2
+23,Caio Weiss,714.656.891-26,caio.weiss.23@example.com,11 94083-7478,"Rua das Hortênsias, 728",3,6
+24,Dandara Xavier,847.905.651-82,dandara.xavier.24@example.com,11 92161-6002,"Alameda das Pitangueiras, 415",2,5
+25,Enzo Yamamoto,663.971.731-10,enzo.yamamoto.25@example.com,11 90682-1311,"Rua das Magnólias, 505",1,4
+26,Flavia Zanetti,661.740.738-67,flavia.zanetti.26@example.com,11 95570-8053,"Rua do Ipê Roxo, 99",9,1
+27,Gael Azevedo,789.963.595-14,gael.azevedo.27@example.com,11 98339-6709,"Rua das Hortênsias, 171",2,2
+28,Heloisa Barreto,919.015.020-24,heloisa.barreto.28@example.com,11 92427-7260,"Rua do Vento Sul, 735",10,1
+29,Ivan Correia,197.272.554-94,ivan.correia.29@example.com,11 99843-0939,"Rua do Vento Sul, 556",8,6
+30,Joana Diniz,289.096.372-27,joana.diniz.30@example.com,11 99514-2903,"Rua do Vento Sul, 427",3,4
+31,Klaus Espinosa,186.219.763-75,klaus.espinosa.31@example.com,11 94881-0624,"Rua das Magnólias, 194",6,1
+32,Livia Fontes,352.514.051-80,livia.fontes.32@example.com,11 95698-2061,"Rua das Acácias, 748",9,1
+33,Mario Garcia,007.399.095-85,mario.garcia.33@example.com,11 94261-2343,"Rua do Ipê Roxo, 456",10,1
+34,Noemi Herrera,065.647.298-81,noemi.herrera.34@example.com,11 97655-0241,"Alameda das Pitangueiras, 193",3,5
+35,Oscar Ibrahim,344.356.386-58,oscar.ibrahim.35@example.com,11 99400-5829,"Rua do Ipê Roxo, 470",9,5
+36,Pietra Jacob,788.862.044-35,pietra.jacob.36@example.com,11 93065-8334,"Rua do Vento Sul, 318",8,1
+37,Quintino Khoury,389.206.057-78,quintino.khoury.37@example.com,11 93114-2896,"Alameda das Pitangueiras, 673",2,2
+38,Rita Lemos,280.727.834-68,rita.lemos.38@example.com,11 90195-7303,"Rua das Hortênsias, 326",10,10
+39,Samuel Macedo,379.201.683-51,samuel.macedo.39@example.com,11 93564-0018,"Rua das Acácias, 584",1,3
+40,Talita Nunes,968.131.188-55,talita.nunes.40@example.com,11 91317-4605,"Travessa das Andorinhas, 323",1,3

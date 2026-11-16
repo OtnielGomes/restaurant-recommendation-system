@@ -1,0 +1,184 @@
+dish_id,restaurant_id,name,cuisine
+1,1,Quesadilla,mexicana
+2,1,Nachos,mexicana
+3,1,Burrito,mexicana
+4,1,Guacamole,mexicana
+5,1,Chilli,mexicana
+6,1,Fajita,mexicana
+7,2,Pizza de rúcula,pizza
+8,2,Guacamole,mexicana
+9,2,Taco,mexicana
+10,2,Quesadilla,mexicana
+11,2,Focaccia,pizza
+12,2,Pizza margherita,pizza
+13,2,Pizza portuguesa,pizza
+14,3,Calzone,pizza
+15,3,Onion rings,lanches
+16,3,Pizza calabresa,pizza
+17,3,Hot dog,lanches
+18,3,Hambúrguer,lanches
+19,3,Cheeseburger,lanches
+20,3,Pizza portuguesa,pizza
+21,3,Smash burger,lanches
+22,4,Picanha na brasa,brasileira
+23,4,Dobradinha,brasileira
+24,4,Galinhada,brasileira
+25,4,Feijoada,brasileira
+26,4,Virado à paulista,brasileira
+27,4,Baião de dois,brasileira
+28,4,Moqueca,brasileira
+29,5,Uramaki,japonesa
+30,5,Coalhada,arabe
+31,5,Ramen,japonesa
+32,5,Yakissoba,japonesa
+33,5,Gyoza,japonesa
+34,6,Focaccia,pizza
+35,6,Charuto de folha,arabe
+36,6,Tabule,arabe
+37,6,Homus,arabe
+38,6,Pizza portuguesa,pizza
+39,6,Falafel,arabe
+40,7,Pizza margherita,pizza
+41,7,Calzone,pizza
+42,7,Pizza calabresa,pizza
+43,7,Pizza quatro queijos,pizza
+44,7,Pizza de rúcula,pizza
+45,7,Focaccia,pizza
+46,7,Pizza portuguesa,pizza
+47,8,Pizza margherita,pizza
+48,8,Nachos,mexicana
+49,8,Pizza calabresa,pizza
+50,8,Calzone,pizza
+51,8,Pizza quatro queijos,pizza
+52,9,Coalhada,arabe
+53,9,Escondidinho,brasileira
+54,9,Kafta,arabe
+55,9,Baião de dois,brasileira
+56,9,Dobradinha,brasileira
+57,9,Kibe,arabe
+58,10,Calzone,pizza
+59,10,Pizza de rúcula,pizza
+60,10,Focaccia,pizza
+61,10,Pizza calabresa,pizza
+62,11,Sushi combo,japonesa
+63,11,Sopa detox,saudavel
+64,11,Missoshiro,japonesa
+65,11,Omelete de claras,saudavel
+66,11,Poke,saudavel
+67,11,Açaí,saudavel
+68,11,Wrap integral,saudavel
+69,11,Gyoza,japonesa
+70,12,Tabule,arabe
+71,12,Pizza margherita,pizza
+72,12,Pizza calabresa,pizza
+73,12,Kibe,arabe
+74,12,Calzone,pizza
+75,12,Pizza portuguesa,pizza
+76,13,Uramaki,japonesa
+77,13,Yakissoba,japonesa
+78,13,Donburi,japonesa
+79,13,Gyoza,japonesa
+80,13,Missoshiro,japonesa
+81,13,Ramen,japonesa
+82,13,Temaki,japonesa
+83,13,Sushi combo,japonesa
+84,14,Sopa detox,saudavel
+85,14,Sushi combo,japonesa
+86,14,Uramaki,japonesa
+87,14,Donburi,japonesa
+88,14,Frango grelhado,saudavel
+89,15,Coalhada,arabe
+90,15,Guacamole,mexicana
+91,15,Nachos,mexicana
+92,15,Taco,mexicana
+93,15,Tabule,arabe
+94,15,Fajita,mexicana
+95,15,Enchilada,mexicana
+96,15,Quesadilla,mexicana
+97,16,Galinhada,brasileira
+98,16,Dobradinha,brasileira
+99,16,Escondidinho,brasileira
+100,16,Baião de dois,brasileira
+101,17,Enchilada,mexicana
+102,17,Sopa detox,saudavel
+103,17,Salada de quinoa,saudavel
+104,17,Açaí,saudavel
+105,17,Quesadilla,mexicana
+106,18,Charuto de folha,arabe
+107,18,Batata frita,lanches
+108,18,Hot dog,lanches
+109,18,Coalhada,arabe
+110,18,Frango crocante,lanches
+111,18,Kafta,arabe
+112,19,Missoshiro,japonesa
+113,19,Ramen,japonesa
+114,19,Donburi,japonesa
+115,19,Sushi combo,japonesa
+116,19,Gyoza,japonesa
+117,19,Uramaki,japonesa
+118,19,Yakissoba,japonesa
+119,19,Temaki,japonesa
+120,20,Dobradinha,brasileira
+121,20,Poke,saudavel
+122,20,Omelete de claras,saudavel
+123,20,Feijoada,brasileira
+124,20,Baião de dois,brasileira
+125,21,Sushi combo,japonesa
+126,21,Cheeseburger,lanches
+127,21,Batata frita,lanches
+128,21,Onion rings,lanches
+129,21,Hot dog,lanches
+130,22,Falafel,arabe
+131,22,Coalhada,arabe
+132,22,Tabule,arabe
+133,22,Homus,arabe
+134,22,Kibe,arabe
+135,23,Taco,mexicana
+136,23,Omelete de claras,saudavel
+137,23,Guacamole,mexicana
+138,23,Nachos,mexicana
+139,23,Chilli,mexicana
+140,23,Quesadilla,mexicana
+141,23,Fajita,mexicana
+142,23,Açaí,saudavel
+143,24,Batata frita,lanches
+144,24,Salada de quinoa,saudavel
+145,24,Frango crocante,lanches
+146,24,Bowl de grão-de-bico,saudavel
+147,24,Milk-shake,lanches
+148,24,Onion rings,lanches
+149,24,Smash burger,lanches
+150,25,Salada de quinoa,saudavel
+151,25,Omelete de claras,saudavel
+152,25,Wrap integral,saudavel
+153,25,Bowl de grão-de-bico,saudavel
+154,25,Frango grelhado,saudavel
+155,25,Poke,saudavel
+156,25,Sopa detox,saudavel
+157,26,Pizza napolitana,pizza
+158,26,Frango grelhado,saudavel
+159,26,Poke,saudavel
+160,26,Salada de quinoa,saudavel
+161,26,Bowl de grão-de-bico,saudavel
+162,27,Falafel,arabe
+163,27,Polpetone,italiana
+164,27,Risoto,italiana
+165,27,Kafta,arabe
+166,27,Lasanha,italiana
+167,28,Taco,mexicana
+168,28,Burrito,mexicana
+169,28,Enchilada,mexicana
+170,28,Guacamole,mexicana
+171,28,Fajita,mexicana
+172,28,Chilli,mexicana
+173,28,Nachos,mexicana
+174,29,Chilli,mexicana
+175,29,Moqueca,brasileira
+176,29,Burrito,mexicana
+177,29,Guacamole,mexicana
+178,29,Virado à paulista,brasileira
+179,29,Baião de dois,brasileira
+180,30,Espaguete ao sugo,italiana
+181,30,Kibe,arabe
+182,30,Nhoque,italiana
+183,30,Lasanha,italiana
