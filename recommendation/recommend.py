@@ -30,11 +30,15 @@ def recommend(
     session_district_id: int,
     recommendation_filter: RecommendationFilter,
     catalog: Catalog | None = None,
+    exclude_restaurant_ids: frozenset[int] | set[int] | None = None,
 ) -> list[RecommendedRestaurant]:
     loaded = catalog if catalog is not None else load_catalog()
     consumer = loaded.consumers[consumer_id]
+    excluded = set(exclude_restaurant_ids or ())
     candidates = []
     for restaurant in loaded.restaurants.values():
+        if restaurant.restaurant_id in excluded:
+            continue
         if session_district_id not in restaurant.service_district_ids:
             continue
         if recommendation_filter.cuisine and recommendation_filter.cuisine not in restaurant.cuisines:

@@ -83,6 +83,9 @@ def test_portuguese_sentence_uses_the_coded_list_and_names_a_missing_constraint(
     body = response.json()
     assert [row["restaurant_id"] for row in body["restaurants"]] == [2, 23]
     assert body["not_in_data"] == ["Tempo de entrega não está nos dados."]
+    assert body["restaurants"][0]["dish"] == "Guacamole"
+    assert "Ana Alencar" not in body["restaurants"][0]["paragraph"]
+    assert "Guacamole" in body["restaurants"][0]["paragraph"]
 
 
 def test_sensitive_sentence_is_refused_before_the_model():

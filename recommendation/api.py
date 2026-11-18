@@ -8,9 +8,10 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict
 
+from recommendation.cards import card_paragraph, chosen_dish
 from recommendation.catalog import load_catalog
 from recommendation.filter_request import (
     FilterDraft,
@@ -56,9 +57,14 @@ def _runtime_embedder():
 
 EMBEDDER = _runtime_embedder()
 CATALOG = load_catalog(embedder=EMBEDDER)
-PAGE = Path(__file__).resolve().parent / "static" / "index.html"
 
 app = FastAPI(title="Recomendação")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 
 class ConsumerOption(BaseModel):
@@ -86,6 +92,7 @@ class RecommendationRequest(BaseModel):
     price_band: Literal["baixa", "media", "alta"] | None = None
     already_ordered: bool | None = None
     sentence: str | None = None
+    exclude_restaurant_ids: list[int] = []
 
 
 class RestaurantOut(BaseModel):
@@ -97,6 +104,8 @@ class RestaurantOut(BaseModel):
     rating: float
     cuisines: list[str]
     already_ordered: bool
+    dish: str = ""
+    paragraph: str = ""
 
 
 class RelatoOut(BaseModel):
@@ -114,11 +123,7 @@ class RecommendationOut(BaseModel):
     relatos: list[RelatoOut] = []
     wording: str = ""
     not_in_data: list[str] = []
-
-
-@app.get("/")
-def index() -> FileResponse:
-    return FileResponse(PAGE)
+    empty_message: str = ""
 
 
 @app.get("/consumers")
@@ -146,6 +151,7 @@ def unconfigured_completer(_instruction: str) -> FilterDraft:
 
 
 app.state.complete_filter = unconfigured_completer
+app.state.card_writer = None
 app.state.embedder = EMBEDDER
 app.state.ledger = SpendLedger(MONTHLY_CAP_USD, DAILY_CAP_USD)
 app.state.traces = []
@@ -202,6 +208,7 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
         session_district_id=body.session_district_id,
         recommendation_filter=recommendation_filter,
         catalog=CATALOG,
+        exclude_restaurant_ids=set(body.exclude_restaurant_ids),
     )
     embedder = request.app.state.embedder
     query_tokens = len(sentence.split()) if sentence else 0
@@ -219,6 +226,24 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
         )
     started = time.perf_counter()
     wording = wording_for(results, retrieved)
+    cards = []
+    for item in results:
+        dish = chosen_dish(CATALOG.dishes, item.restaurant_id, recommendation_filter.cuisine)
+        quotes = [relato.body for relato in retrieved if relato.restaurant_id == item.restaurant_id]
+        paragraph = card_paragraph(
+            name=item.name,
+            cuisines=sorted(item.cuisines),
+            price_band=item.price_band,
+            rating=item.rating,
+            already_ordered=item.already_ordered,
+            dish=dish,
+            relato=quotes[0] if quotes else None,
+            writer=request.app.state.card_writer,
+        )
+        cards.append((item, dish, paragraph))
+        usage = getattr(request.app.state.card_writer, "usage", None)
+        if usage:
+            _charge(request, usage)
     spans.append(_span("wording", CHAT_MODEL, 0, started))
     request.app.state.traces.append(
         {"consumer_id": body.consumer_id, "session_district_id": body.session_district_id, "spans": spans}
@@ -233,8 +258,10 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
                 rating=item.rating,
                 cuisines=sorted(item.cuisines),
                 already_ordered=item.already_ordered,
+                dish=dish,
+                paragraph=paragraph,
             )
-            for item in results
+            for item, dish, paragraph in cards
         ],
         relatos=[
             RelatoOut(relato_id=item.relato_id, restaurant_id=item.restaurant_id, body=item.body)
@@ -242,6 +269,7 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
         ],
         wording=wording,
         not_in_data=list(not_in_data),
+        empty_message="" if results else "Nenhum restaurante atende esse local com esse filtro.",
     )
 
 
@@ -292,6 +320,7 @@ def _publish_trace(trace: dict) -> None:
             parent_run_id=str(parent),
             name=span["name"],
             run_type="chain",
+            inputs={},
             extra={
                 "metadata": {
                     "model": span["model"],
