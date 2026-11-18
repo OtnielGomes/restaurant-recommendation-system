@@ -17,6 +17,7 @@ FILES = [
     "orders.csv",
     "order_items.csv",
     "preferences.csv",
+    "relatos.csv",
 ]
 EXPECTED_DISTRICTS = [
     "Pinheiros",
@@ -245,6 +246,37 @@ def contract_errors():
         header = next(csv.reader((DATA / name).open(encoding="utf-8")))
         if any(column in header for column in PII):
             errors.append("pii in " + name)
+
+    relatos = load("relatos.csv")
+    if any(column in next(csv.reader((DATA / "relatos.csv").open(encoding="utf-8"))) for column in ("consumer_id", "order_id", "full_name")):
+        errors.append("relato has an author")
+    name_parts = []
+    for consumer in consumers:
+        name_parts.extend(part for part in re.findall(r"[A-Za-zÀ-ÿ]+", consumer["full_name"]) if len(part) >= 3)
+    name_pattern = re.compile(r"\b(?:" + "|".join(re.escape(part) for part in sorted(set(name_parts), key=str.lower)) + r")\b", re.IGNORECASE)
+    cpf_in_text = re.compile(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}")
+    email_in_text = re.compile(r"[\w.+-]+@[\w.-]+\.\w+")
+    phone_in_text = re.compile(r"\b\d{2}\s?\d{4,5}-?\d{4}\b")
+    street_in_text = re.compile(r"\b(?:rua|travessa|avenida|alameda)\b", re.IGNORECASE)
+    counts = collections.Counter(row["restaurant_id"] for row in relatos)
+    seen_ids = set()
+    for row in relatos:
+        if row["relato_id"] in seen_ids:
+            errors.append("dup relato " + row["relato_id"])
+        seen_ids.add(row["relato_id"])
+        if row["restaurant_id"] not in restaurant_ids:
+            errors.append("relato fk " + row["relato_id"])
+        body = row["body"]
+        if not body or len(body) > 280:
+            errors.append("relato length " + row["relato_id"])
+        if cpf_in_text.search(body) or email_in_text.search(body) or phone_in_text.search(body) or street_in_text.search(body) or name_pattern.search(body):
+            errors.append("relato pii " + row["relato_id"])
+    for restaurant_id in range(1, 27):
+        if not 2 <= counts[str(restaurant_id)] <= 4:
+            errors.append(f"relatos {restaurant_id} {counts[str(restaurant_id)]}")
+    for restaurant_id in range(27, 31):
+        if counts[str(restaurant_id)] != 0:
+            errors.append(f"relatos {restaurant_id} should be empty")
 
     guide = (DATA / "csv-guide.txt").read_text(encoding="utf-8")
     relationships = (DATA / "relationships.txt").read_text(encoding="utf-8")

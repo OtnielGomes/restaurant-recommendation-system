@@ -7,3 +7,4 @@ dishes.csv: os pratos que cada restaurante oferece.
 orders.csv: os pedidos concluídos.
 order_items.csv: o que foi consumido em cada pedido.
 preferences.csv: as preferências declaradas de cada consumidor.
+relatos.csv: opiniões anônimas sobre o restaurante. Sem autor, sem consumidor e sem pedido.

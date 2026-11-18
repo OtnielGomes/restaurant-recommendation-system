@@ -17,6 +17,7 @@ Generated with seed `20261116`.
 7. `orders`
 8. `order_items`
 9. `preferences`
+10. `relatos`
 
 Suggested types: `INTEGER` for every `*_id`, `DATE` for `ordered_at`, `NUMERIC(6,2)` for `unit_price`, `NUMERIC(2,1)` for `rating`, `TEXT` for names and codes.
 

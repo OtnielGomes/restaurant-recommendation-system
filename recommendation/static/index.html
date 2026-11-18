@@ -107,6 +107,11 @@
           item.textContent = restaurant.name + " — " + restaurant.rating + " — " + mark;
           results.append(item);
         }
+        if (body.wording) {
+          const note = document.createElement("p");
+          note.textContent = body.wording;
+          results.append(note);
+        }
       });
     </script>
   </body>

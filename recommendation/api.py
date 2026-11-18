@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict
 from recommendation.catalog import load_catalog
 from recommendation.filter_request import FilterDraft, RefusedRequest, interpret_request
 from recommendation.recommend import RecommendationFilter, recommend
+from recommendation.relatos import hash_embedder, rank_relatos, wording_for
 
 CATALOG = load_catalog()
 PAGE = Path(__file__).resolve().parent / "static" / "index.html"
@@ -55,10 +56,20 @@ class RestaurantOut(BaseModel):
     already_ordered: bool
 
 
+class RelatoOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    relato_id: int
+    restaurant_id: int
+    body: str
+
+
 class RecommendationOut(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     restaurants: list[RestaurantOut]
+    relatos: list[RelatoOut] = []
+    wording: str = ""
     not_in_data: list[str] = []
 
 
@@ -116,11 +127,19 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
             price_band=body.price_band,
             already_ordered=body.already_ordered,
         )
+    sentence = body.sentence or ""
     results = recommend(
         consumer_id=body.consumer_id,
         session_district_id=body.session_district_id,
         recommendation_filter=recommendation_filter,
         catalog=CATALOG,
+    )
+    embedder = getattr(request.app.state, "embedder", hash_embedder)
+    retrieved = rank_relatos(
+        CATALOG.relatos,
+        {item.restaurant_id for item in results},
+        sentence,
+        embedder,
     )
     return RecommendationOut(
         restaurants=[
@@ -134,5 +153,10 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
             )
             for item in results
         ],
+        relatos=[
+            RelatoOut(relato_id=item.relato_id, restaurant_id=item.restaurant_id, body=item.body)
+            for item in retrieved
+        ],
+        wording=wording_for(results, retrieved),
         not_in_data=list(not_in_data),
     )

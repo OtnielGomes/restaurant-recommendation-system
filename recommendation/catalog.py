@@ -1,4 +1,4 @@
-"""Load the nine committed tables. Sensitive columns stay out of recommendation payloads."""
+"""Load the committed tables. Sensitive columns stay out of recommendation payloads."""
 
 import csv
 from dataclasses import dataclass
@@ -32,15 +32,24 @@ class Consumer:
 
 
 @dataclass(frozen=True)
+class Relato:
+    relato_id: int
+    restaurant_id: int
+    body: str
+    embedding: tuple[float, ...] = ()
+
+
+@dataclass(frozen=True)
 class Catalog:
     consumers: dict[int, Consumer]
     restaurants: dict[int, Restaurant]
     districts: dict[int, str]
     dishes: tuple[dict[str, str], ...]
     order_items: tuple[dict[str, str], ...]
+    relatos: tuple[Relato, ...] = ()
 
 
-def load_catalog(data_dir: Path = DATA) -> Catalog:
+def load_catalog(data_dir: Path = DATA, embedder=None) -> Catalog:
     preferences: dict[int, set[str]] = {}
     for row in _rows("preferences.csv", data_dir):
         preferences.setdefault(int(row["consumer_id"]), set()).add(row["cuisine"])
@@ -82,10 +91,27 @@ def load_catalog(data_dir: Path = DATA) -> Catalog:
     districts = {int(row["district_id"]): row["name"] for row in _rows("districts.csv", data_dir)}
     dishes = tuple(_rows("dishes.csv", data_dir))
     order_items = tuple(_rows("order_items.csv", data_dir))
+    relatos = tuple(
+        Relato(
+            relato_id=int(row["relato_id"]),
+            restaurant_id=int(row["restaurant_id"]),
+            body=row["body"],
+        )
+        for row in _rows("relatos.csv", data_dir)
+    )
+    if relatos:
+        if embedder is None:
+            from recommendation.relatos import hash_embedder
+
+            embedder = hash_embedder
+        from recommendation.relatos import attach_embeddings
+
+        relatos = attach_embeddings(relatos, embedder)
     return Catalog(
         consumers=consumers,
         restaurants=restaurants,
         districts=districts,
         dishes=dishes,
         order_items=order_items,
+        relatos=relatos,
     )
