@@ -1,5 +1,7 @@
 """HTTP API for a coded recommendation. A Portuguese sentence fills the filter."""
 
+import os
+import sys
 from pathlib import Path
 from typing import Literal
 
@@ -10,9 +12,32 @@ from pydantic import BaseModel, ConfigDict
 from recommendation.catalog import load_catalog
 from recommendation.filter_request import FilterDraft, RefusedRequest, interpret_request
 from recommendation.recommend import RecommendationFilter, recommend
-from recommendation.relatos import hash_embedder, rank_relatos, wording_for
+from recommendation.relatos import EMBEDDING_MODEL, embedder_for, rank_relatos, wording_for
 
-CATALOG = load_catalog()
+
+def _load_env_file(path: Path) -> None:
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"'))
+
+
+def _runtime_embedder():
+    if "pytest" in sys.modules:
+        return embedder_for("", EMBEDDING_MODEL)
+    _load_env_file(Path(__file__).resolve().parents[1] / ".env")
+    return embedder_for(
+        os.environ.get("OPENAI_API_KEY", ""),
+        os.environ.get("OPENAI_EMBEDDING_MODEL", EMBEDDING_MODEL),
+    )
+
+
+EMBEDDER = _runtime_embedder()
+CATALOG = load_catalog(embedder=EMBEDDER)
 PAGE = Path(__file__).resolve().parent / "static" / "index.html"
 
 app = FastAPI(title="Recomendação")
@@ -103,6 +128,7 @@ def unconfigured_completer(_instruction: str) -> FilterDraft:
 
 
 app.state.complete_filter = unconfigured_completer
+app.state.embedder = EMBEDDER
 
 
 @app.post("/recommendations")
@@ -134,7 +160,7 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
         recommendation_filter=recommendation_filter,
         catalog=CATALOG,
     )
-    embedder = getattr(request.app.state, "embedder", hash_embedder)
+    embedder = request.app.state.embedder
     retrieved = rank_relatos(
         CATALOG.relatos,
         {item.restaurant_id for item in results},

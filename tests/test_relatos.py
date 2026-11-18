@@ -1,8 +1,10 @@
 """Relatos stay inside the coded candidate set and the wording quotes only those."""
 
+import json
+
 from recommendation.catalog import Relato, load_catalog
 from recommendation.recommend import RecommendationFilter, recommend
-from recommendation.relatos import EMBEDDING_MODEL, embed_with_model, rank_relatos, wording_for
+from recommendation.relatos import EMBEDDING_MODEL, embed_with_model, embedder_for, openai_transport, rank_relatos, wording_for
 
 
 def test_embedding_model_is_text_embedding_3_small_and_a_request_embeds_only_the_sentence():
@@ -19,6 +21,64 @@ def test_embedding_model_is_text_embedding_3_small_and_a_request_embeds_only_the
     rank_relatos(catalog.relatos, {2, 11, 23}, "quero um caldo quente", lambda texts: embed_with_model(texts, transport))
 
     assert seen[1] == (EMBEDDING_MODEL, ["quero um caldo quente"])
+
+
+def test_a_key_embeds_each_body_at_load_and_only_the_sentence_on_the_request():
+    seen = []
+
+    def transport(model, texts):
+        seen.append((model, list(texts)))
+        return [[1.0, 0.0] for _ in texts]
+
+    embedder = embedder_for("test-key", "text-embedding-3-small", transport)
+    catalog = load_catalog(embedder=embedder)
+    rank_relatos(
+        catalog.relatos,
+        {2},
+        "quero um caldo quente",
+        embedder,
+    )
+
+    assert seen[0] == ("text-embedding-3-small", [relato.body for relato in catalog.relatos])
+    assert seen[1] == ("text-embedding-3-small", ["quero um caldo quente"])
+
+
+def test_an_empty_key_embeds_with_the_local_vector():
+    def transport(model, texts):
+        raise AssertionError(model)
+
+    embedder = embedder_for("", "text-embedding-3-small", transport)
+    catalog = load_catalog(embedder=embedder)
+
+    assert len(catalog.relatos[0].embedding) == 16
+
+
+def test_openai_transport_posts_the_model_and_the_texts():
+    captured = {}
+
+    def urlopen(request):
+        captured["url"] = request.full_url
+        captured["auth"] = request.get_header("Authorization")
+        captured["body"] = json.loads(request.data.decode())
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps({"data": [{"index": 0, "embedding": [0.2, 0.4]}]}).encode()
+
+        return Response()
+
+    vectors = openai_transport("text-embedding-3-small", ["caldo quente"], "test-key", urlopen)
+
+    assert captured["url"] == "https://api.openai.com/v1/embeddings"
+    assert captured["auth"] == "Bearer test-key"
+    assert captured["body"] == {"model": "text-embedding-3-small", "input": ["caldo quente"]}
+    assert vectors == [(0.2, 0.4)]
 
 
 def test_vector_search_orders_relatos_only_inside_the_candidate_set():

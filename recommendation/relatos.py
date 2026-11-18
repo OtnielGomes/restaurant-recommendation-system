@@ -1,9 +1,11 @@
 """Anonymous relatos, embedded once, ranked only inside the coded candidate set."""
 
+import json
 import math
+import urllib.request
 from collections.abc import Callable, Sequence
 
-from recommendation.catalog import Catalog, Relato
+from recommendation.catalog import Relato
 from recommendation.recommend import RecommendedRestaurant
 
 EMBEDDING_MODEL = "text-embedding-3-small"
@@ -27,6 +29,44 @@ def hash_embedder(texts: Sequence[str]) -> list[tuple[float, ...]]:
             vector[index % 16] += (ord(char) % 31) / 31
         vectors.append(tuple(vector))
     return vectors
+
+
+def openai_transport(
+    model: str,
+    texts: Sequence[str],
+    api_key: str,
+    urlopen: Callable = urllib.request.urlopen,
+) -> list[tuple[float, ...]]:
+    """Embed with the OpenAI embeddings API. Tests pass a fake urlopen."""
+    payload = json.dumps({"model": model, "input": list(texts)}).encode()
+    request = urllib.request.Request(
+        "https://api.openai.com/v1/embeddings",
+        data=payload,
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    with urlopen(request) as response:
+        raw = response.read() if hasattr(response, "read") else response
+        body = json.loads(raw.decode() if isinstance(raw, bytes) else raw)
+    ordered = sorted(body["data"], key=lambda item: item["index"])
+    return [tuple(item["embedding"]) for item in ordered]
+
+
+def embedder_for(
+    api_key: str,
+    model: str,
+    transport: Callable[[str, Sequence[str]], list[Sequence[float]]] | None = None,
+) -> Embedder:
+    """Use text-embedding-3-small when a key is present. Otherwise keep the local vector."""
+    if not api_key.strip():
+        return hash_embedder
+    chosen = model or EMBEDDING_MODEL
+
+    def embed(texts: Sequence[str]) -> list[tuple[float, ...]]:
+        sender = transport or (lambda model_id, batch: openai_transport(model_id, batch, api_key))
+        return embed_with_model(texts, sender, model=chosen)
+
+    return embed
 
 
 def embed_with_model(
