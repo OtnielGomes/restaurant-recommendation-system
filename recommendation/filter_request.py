@@ -52,6 +52,10 @@ class InterpretedRequest:
         self.not_in_data = not_in_data
 
 
+def sentence_is_sensitive(sentence: str, names: Iterable[str]) -> bool:
+    return _sensitive(sentence, names)
+
+
 def _sensitive(sentence: str, names: Iterable[str]) -> bool:
     folded = sentence.casefold()
     if any(name.casefold() in folded for name in names):

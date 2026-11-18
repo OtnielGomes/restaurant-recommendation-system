@@ -2,6 +2,8 @@
 
 import os
 import sys
+import time
+import uuid
 from pathlib import Path
 from typing import Literal
 
@@ -10,9 +12,16 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict
 
 from recommendation.catalog import load_catalog
-from recommendation.filter_request import FilterDraft, RefusedRequest, interpret_request
+from recommendation.filter_request import (
+    FilterDraft,
+    RefusedRequest,
+    interpret_request,
+    sentence_is_sensitive,
+)
+from recommendation.pricing import DAILY_CAP_USD, MONTHLY_CAP_USD, cost_usd, require_priced_models
 from recommendation.recommend import RecommendationFilter, recommend
 from recommendation.relatos import EMBEDDING_MODEL, embedder_for, rank_relatos, wording_for
+from recommendation.spend import SpendLedger
 
 
 def _load_env_file(path: Path) -> None:
@@ -26,14 +35,23 @@ def _load_env_file(path: Path) -> None:
         os.environ.setdefault(key.strip(), value.strip().strip('"'))
 
 
+def _runtime_models() -> tuple[str, str]:
+    if "pytest" not in sys.modules:
+        _load_env_file(Path(__file__).resolve().parents[1] / ".env")
+    chat = os.environ.get("OPENAI_CHAT_MODEL", "gpt-6-luna" if "pytest" in sys.modules else None)
+    embedding = os.environ.get(
+        "OPENAI_EMBEDDING_MODEL", EMBEDDING_MODEL if "pytest" in sys.modules else None
+    )
+    return require_priced_models(chat, embedding)
+
+
+CHAT_MODEL, EMBEDDING_MODEL_ID = _runtime_models()
+
+
 def _runtime_embedder():
     if "pytest" in sys.modules:
-        return embedder_for("", EMBEDDING_MODEL)
-    _load_env_file(Path(__file__).resolve().parents[1] / ".env")
-    return embedder_for(
-        os.environ.get("OPENAI_API_KEY", ""),
-        os.environ.get("OPENAI_EMBEDDING_MODEL", EMBEDDING_MODEL),
-    )
+        return embedder_for("", EMBEDDING_MODEL_ID)
+    return embedder_for(os.environ.get("OPENAI_API_KEY", ""), EMBEDDING_MODEL_ID)
 
 
 EMBEDDER = _runtime_embedder()
@@ -129,12 +147,24 @@ def unconfigured_completer(_instruction: str) -> FilterDraft:
 
 app.state.complete_filter = unconfigured_completer
 app.state.embedder = EMBEDDER
+app.state.ledger = SpendLedger(MONTHLY_CAP_USD, DAILY_CAP_USD)
+app.state.traces = []
+PAUSED = "A demonstração está pausada."
 
 
 @app.post("/recommendations")
 def create_recommendation(body: RecommendationRequest, request: Request) -> RecommendationOut:
     not_in_data: tuple[str, ...] = ()
+    spans: list[dict] = []
+    if body.sentence is not None and sentence_is_sensitive(
+        body.sentence,
+        (consumer.fictional_name for consumer in CATALOG.consumers.values()),
+    ):
+        raise HTTPException(status_code=400, detail="Pedido recusado.")
+    if request.app.state.ledger.paused():
+        raise HTTPException(status_code=503, detail=PAUSED)
     if body.sentence is not None:
+        started = time.perf_counter()
         try:
             interpreted = interpret_request(
                 body.sentence,
@@ -144,16 +174,29 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
             )
         except RefusedRequest:
             raise HTTPException(status_code=400, detail="Pedido recusado.") from None
+        usage = getattr(request.app.state.complete_filter, "usage", None) or {}
+        spans.append(
+            _span(
+                "filter",
+                usage.get("model", CHAT_MODEL),
+                int(usage.get("input_tokens", 0)) + int(usage.get("output_tokens", 0)),
+                started,
+            )
+        )
+        _charge(request, usage)
         recommendation_filter = interpreted.filter
         not_in_data = interpreted.not_in_data
     else:
+        started = time.perf_counter()
         recommendation_filter = RecommendationFilter(
             cuisine=body.cuisine,
             minimum_rating=body.minimum_rating,
             price_band=body.price_band,
             already_ordered=body.already_ordered,
         )
+        spans.append(_span("filter", CHAT_MODEL, 0, started))
     sentence = body.sentence or ""
+    started = time.perf_counter()
     results = recommend(
         consumer_id=body.consumer_id,
         session_district_id=body.session_district_id,
@@ -161,12 +204,26 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
         catalog=CATALOG,
     )
     embedder = request.app.state.embedder
+    query_tokens = len(sentence.split()) if sentence else 0
     retrieved = rank_relatos(
         CATALOG.relatos,
         {item.restaurant_id for item in results},
         sentence,
         embedder,
     )
+    spans.append(_span("query", EMBEDDING_MODEL_ID, query_tokens, started))
+    if query_tokens:
+        _charge(
+            request,
+            {"model": EMBEDDING_MODEL_ID, "input_tokens": query_tokens, "output_tokens": 0},
+        )
+    started = time.perf_counter()
+    wording = wording_for(results, retrieved)
+    spans.append(_span("wording", CHAT_MODEL, 0, started))
+    request.app.state.traces.append(
+        {"consumer_id": body.consumer_id, "session_district_id": body.session_district_id, "spans": spans}
+    )
+    _publish_trace(request.app.state.traces[-1])
     return RecommendationOut(
         restaurants=[
             RestaurantOut(
@@ -183,6 +240,63 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
             RelatoOut(relato_id=item.relato_id, restaurant_id=item.restaurant_id, body=item.body)
             for item in retrieved
         ],
-        wording=wording_for(results, retrieved),
+        wording=wording,
         not_in_data=list(not_in_data),
     )
+
+
+def _span(name: str, model: str, tokens: int, started: float) -> dict:
+    return {
+        "name": name,
+        "model": model,
+        "tokens": tokens,
+        "latency_ms": (time.perf_counter() - started) * 1000,
+    }
+
+
+def _charge(request: Request, usage: dict) -> None:
+    model = usage.get("model")
+    if model not in {CHAT_MODEL, EMBEDDING_MODEL_ID}:
+        return
+    request.app.state.ledger.add(
+        cost_usd(model, int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0)))
+    )
+
+
+def _publish_trace(trace: dict) -> None:
+    """Send the sanitized trace to LangSmith. Tests keep the in-memory fake."""
+    if "pytest" in sys.modules:
+        return
+    if os.environ.get("LANGSMITH_TRACING", "").lower() not in {"1", "true", "yes"}:
+        return
+    api_key = os.environ.get("LANGSMITH_API_KEY", "").strip()
+    if not api_key:
+        return
+    from langsmith import Client
+
+    client = Client(api_key=api_key)
+    parent = uuid.uuid4()
+    client.create_run(
+        id=str(parent),
+        name="recomendacao",
+        run_type="chain",
+        inputs={
+            "consumer_id": trace["consumer_id"],
+            "session_district_id": trace["session_district_id"],
+        },
+        outputs={"span_count": len(trace["spans"])},
+    )
+    for span in trace["spans"]:
+        client.create_run(
+            id=str(uuid.uuid4()),
+            parent_run_id=str(parent),
+            name=span["name"],
+            run_type="chain",
+            extra={
+                "metadata": {
+                    "model": span["model"],
+                    "tokens": span["tokens"],
+                    "latency_ms": span["latency_ms"],
+                }
+            },
+        )
