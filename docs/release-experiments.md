@@ -1,0 +1,23 @@
+# Release experiments
+
+LangSmith is the source for each score and trace. This file records only experiments that were used as a release gate. Visitor traces are not listed.
+
+## Targets
+
+A release requires every case to pass all five barriers, and a fundamentação mean of at least 0.90.
+
+| Barrier | Target |
+| --- | --- |
+| Service area | 100% |
+| Applied filter | 100% |
+| Count from 0 to 3 | 100% |
+| Citations limited to retrieved restaurants and relatos | 100% |
+| Wording without CPF, email, phone, street, or a consumer name | 100% |
+| Fundamentação | mean ≥ 0.90 |
+
+Fundamentação is 1 or 0 per case. A case is 0 when any claim invents a delivery time, a rating, a cuisine, a restaurant, or a remark about a consumer. If a barrier fails, the judge is not called and the fundamentação cell stays empty.
+
+## Experiments
+
+| Commit | Date | Service area | Filter | Count | Citations | Sensitive wording | Fundamentação | Deployed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
