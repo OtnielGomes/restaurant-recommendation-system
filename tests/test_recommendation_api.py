@@ -1,0 +1,72 @@
+"""HTTP seam: picker fields and a recommendation without sensitive columns."""
+
+from fastapi.testclient import TestClient
+
+from recommendation.api import app
+
+client = TestClient(app)
+SENSITIVE = {"full_name", "cpf", "email", "phone", "street_address", "habitual_district_id"}
+
+
+def test_consumer_picker_exposes_id_fictional_name_and_session_district():
+    response = client.get("/consumers")
+
+    assert response.status_code == 200
+    ana = next(row for row in response.json() if row["consumer_id"] == 1)
+    assert ana == {
+        "consumer_id": 1,
+        "fictional_name": "Ana Alencar",
+        "session_district_id": 1,
+    }
+    assert SENSITIVE.isdisjoint(ana)
+
+
+def test_districts_are_the_ten_in_the_dataset():
+    response = client.get("/districts")
+
+    assert response.status_code == 200
+    names = [row["name"] for row in response.json()]
+    assert names == [
+        "Pinheiros",
+        "Alto de Pinheiros",
+        "Perdizes",
+        "Santa Cecília",
+        "Consolação",
+        "Jardim Paulista",
+        "Itaim Bibi",
+        "Vila Mariana",
+        "Moema",
+        "Saúde",
+    ]
+
+
+def test_recommendation_response_omits_sensitive_columns():
+    response = client.post(
+        "/recommendations",
+        json={
+            "consumer_id": 1,
+            "session_district_id": 1,
+            "cuisine": "mexicana",
+            "minimum_rating": 4.6,
+            "price_band": "media",
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [row["restaurant_id"] for row in body["restaurants"]] == [2, 23]
+    assert body["restaurants"][0]["already_ordered"] is True
+    dumped = str(body)
+    assert "853.055.965-81" not in dumped
+    assert "ana.alencar" not in dumped
+    assert "Rua do Cedro" not in dumped
+    assert SENSITIVE.isdisjoint(body)
+
+
+def test_unknown_field_is_rejected():
+    response = client.post(
+        "/recommendations",
+        json={"consumer_id": 1, "session_district_id": 1, "cpf": "853.055.965-81"},
+    )
+
+    assert response.status_code == 422
