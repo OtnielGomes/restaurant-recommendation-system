@@ -1,4 +1,4 @@
-"""Coded Recomendação for one Consumidor and one Local da sessão."""
+"""Coded recommendation for one consumer and one session district."""
 
 from recommendation import RecommendationFilter, recommend
 

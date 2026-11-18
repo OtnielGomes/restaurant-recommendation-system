@@ -36,6 +36,8 @@ class Catalog:
     consumers: dict[int, Consumer]
     restaurants: dict[int, Restaurant]
     districts: dict[int, str]
+    dishes: tuple[dict[str, str], ...]
+    order_items: tuple[dict[str, str], ...]
 
 
 def load_catalog(data_dir: Path = DATA) -> Catalog:
@@ -78,4 +80,12 @@ def load_catalog(data_dir: Path = DATA) -> Catalog:
         for row in _rows("restaurants.csv", data_dir)
     }
     districts = {int(row["district_id"]): row["name"] for row in _rows("districts.csv", data_dir)}
-    return Catalog(consumers=consumers, restaurants=restaurants, districts=districts)
+    dishes = tuple(_rows("dishes.csv", data_dir))
+    order_items = tuple(_rows("order_items.csv", data_dir))
+    return Catalog(
+        consumers=consumers,
+        restaurants=restaurants,
+        districts=districts,
+        dishes=dishes,
+        order_items=order_items,
+    )

@@ -1,4 +1,4 @@
-"""HTTP API for a coded Recomendação. No model is called."""
+"""HTTP API for a coded recommendation. No model is called."""
 
 from pathlib import Path
 from typing import Literal
