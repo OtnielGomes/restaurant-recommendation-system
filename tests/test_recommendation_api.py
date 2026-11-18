@@ -63,6 +63,47 @@ def test_recommendation_response_omits_sensitive_columns():
     assert SENSITIVE.isdisjoint(body)
 
 
+def test_portuguese_sentence_uses_the_coded_list_and_names_a_missing_constraint():
+    def complete(_instruction: str):
+        from recommendation.filter_request import FilterDraft
+
+        return FilterDraft(cuisine="mexicana", not_in_data=["delivery_time"])
+
+    app.state.complete_filter = complete
+    response = client.post(
+        "/recommendations",
+        json={
+            "consumer_id": 1,
+            "session_district_id": 1,
+            "sentence": "Quero mexicana bem avaliada em 15 minutos",
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [row["restaurant_id"] for row in body["restaurants"]] == [2, 23]
+    assert body["not_in_data"] == ["Tempo de entrega não está nos dados."]
+
+
+def test_sensitive_sentence_is_refused_before_the_model():
+    def complete(_instruction: str):
+        raise AssertionError("model was called")
+
+    app.state.complete_filter = complete
+    response = client.post(
+        "/recommendations",
+        json={
+            "consumer_id": 1,
+            "session_district_id": 1,
+            "sentence": "Ligue para 11 93259-7443",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Pedido recusado."
+    assert "93259" not in response.text
+
+
 def test_unknown_field_is_rejected():
     response = client.post(
         "/recommendations",
