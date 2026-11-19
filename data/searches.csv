@@ -1,0 +1,837 @@
+search_id,consumer_id,district_id,keyword,turno,searched_at
+1,1,9,Calzone,tarde,2026-06-02 17:08:12
+2,1,4,Frango grelhado,jantar,2026-09-26 02:13:54
+3,1,7,Escondidinho,almoco,2026-04-11 14:31:24
+4,1,5,Mesa da Esquina,jantar,2026-01-25 21:45:44
+5,1,3,Forno do Largo,jantar,2026-04-02 18:31:13
+6,1,3,Pizza portuguesa,manha,2026-07-15 07:27:47
+7,1,8,oregano,jantar,2026-03-02 00:16:24
+8,1,8,Pizza de rúcula,manha,2026-09-25 06:23:19
+9,1,4,feijao,jantar,2026-05-26 22:49:35
+10,1,5,Tabule,tarde,2026-07-11 15:18:03
+11,1,6,Quintal da Praça,tarde,2026-03-18 15:08:58
+12,1,3,Poke,manha,2026-08-24 10:34:44
+13,1,3,Sopa detox,jantar,2026-05-25 00:35:11
+14,1,2,Falafel,manha,2026-11-01 09:25:23
+15,1,8,Forno da Praça,manha,2026-02-19 06:59:35
+16,1,2,Pizza margherita,jantar,2026-05-25 04:55:56
+17,1,4,Açaí,tarde,2026-04-01 16:10:50
+18,1,9,Moqueca,manha,2026-08-09 09:15:34
+19,1,5,Brasa da Praça,manha,2026-03-24 06:00:36
+20,2,1,Boteco do Largo,jantar,2026-06-10 00:20:21
+21,2,2,Açaí,manha,2026-06-08 08:57:52
+22,2,9,Smash burger,manha,2026-10-18 06:24:48
+23,2,2,Coalhada,jantar,2026-06-14 22:15:44
+24,2,3,Guacamole,jantar,2026-01-20 19:31:36
+25,2,5,Smash burger,manha,2026-05-02 06:04:33
+26,2,2,Pizza quatro queijos,almoco,2026-11-01 12:53:58
+27,2,2,Baião de dois,manha,2026-09-10 09:55:59
+28,2,5,Milk-shake,jantar,2026-03-01 01:02:27
+29,2,7,Temaki,tarde,2026-05-07 15:00:26
+30,2,1,Cheeseburger,tarde,2026-05-23 16:56:42
+31,2,9,Horta do Largo,jantar,2026-08-14 18:15:42
+32,3,8,Calzone,manha,2026-06-07 05:29:59
+33,3,9,Escondidinho,jantar,2026-06-27 04:28:49
+34,3,5,Chilli,jantar,2026-09-06 00:18:14
+35,3,6,saudavel,jantar,2026-03-01 03:53:23
+36,3,10,Kibe,almoco,2026-03-23 12:48:01
+37,3,9,Homus,jantar,2026-04-02 00:22:50
+38,3,4,Salada de quinoa,jantar,2026-05-24 00:51:33
+39,3,7,Brasa da Esquina,manha,2026-08-25 10:12:56
+40,3,10,queijo,jantar,2026-06-07 02:30:48
+41,3,3,Fajita,jantar,2026-11-16 00:04:59
+42,3,4,Frango grelhado,jantar,2026-11-12 00:37:49
+43,3,5,Coalhada,jantar,2026-11-25 04:55:28
+44,3,1,nori,almoco,2026-10-27 14:11:52
+45,3,3,Focaccia,almoco,2026-11-24 12:49:06
+46,3,5,Pizza portuguesa,manha,2026-08-02 10:09:06
+47,3,8,Virado à paulista,almoco,2026-05-02 14:10:11
+48,4,9,Omelete de claras,jantar,2026-08-01 01:25:51
+49,4,4,Enchilada,jantar,2026-11-07 03:40:13
+50,4,3,Forno da Esquina,manha,2026-09-23 07:27:51
+51,4,5,Pizza de rúcula,jantar,2026-04-05 01:06:25
+52,4,1,Coalhada,almoco,2026-07-26 12:23:45
+53,4,10,Milk-shake,jantar,2026-08-25 20:49:08
+54,4,8,Tabule,almoco,2026-09-13 14:45:02
+55,4,3,Bowl de grão-de-bico,almoco,2026-02-05 11:46:30
+56,4,7,Nachos,manha,2026-06-27 09:59:34
+57,4,8,Mesa do Largo,tarde,2026-03-06 15:21:22
+58,4,10,Frango grelhado,jantar,2026-09-22 20:37:56
+59,4,8,Temaki,almoco,2026-09-28 12:11:02
+60,4,1,Focaccia,jantar,2026-10-09 03:06:19
+61,4,2,Lume da Esquina,jantar,2026-07-28 21:14:01
+62,4,2,Frango grelhado,almoco,2026-07-04 14:41:13
+63,4,5,Chilli,manha,2026-07-04 09:30:19
+64,4,7,Omelete de claras,jantar,2026-04-09 21:41:52
+65,4,10,Bowl de grão-de-bico,jantar,2026-06-11 01:11:04
+66,4,9,Chilli,jantar,2026-04-11 21:01:07
+67,4,9,Quintal da Praça,manha,2026-07-06 08:59:13
+68,4,10,Missoshiro,tarde,2026-02-01 16:25:11
+69,4,5,salmao,tarde,2026-01-05 17:00:39
+70,4,9,Poke,tarde,2026-01-06 15:27:51
+71,4,7,italiana,jantar,2026-11-21 19:59:46
+72,4,6,Uramaki,tarde,2026-04-26 15:42:28
+73,5,9,Ramen,jantar,2026-08-05 03:01:44
+74,5,6,Baião de dois,tarde,2026-06-12 17:56:18
+75,5,3,Açaí,manha,2026-05-09 05:25:15
+76,5,1,Batata frita,jantar,2026-04-05 19:13:51
+77,5,2,Salada de quinoa,almoco,2026-10-20 11:57:39
+78,5,8,Yakissoba,manha,2026-10-03 08:52:08
+79,5,6,Sushi combo,manha,2026-05-02 09:48:36
+80,5,8,Wrap integral,manha,2026-05-16 06:12:10
+81,6,4,Kafta,tarde,2026-05-03 16:44:03
+82,6,4,Cantina do Largo,almoco,2026-02-20 14:40:24
+83,6,8,oregano,jantar,2026-06-02 20:37:35
+84,6,7,Baião de dois,manha,2026-07-27 05:57:32
+85,6,9,Guacamole,jantar,2026-01-21 23:08:08
+86,6,5,Fajita,almoco,2026-10-03 11:09:59
+87,6,5,Ateliê da Esquina,almoco,2026-04-13 14:15:59
+88,6,6,Temaki,jantar,2026-08-17 03:58:04
+89,6,6,Focaccia,almoco,2026-02-20 13:16:01
+90,6,10,Pizza portuguesa,jantar,2026-09-11 19:37:35
+91,6,6,saudavel,jantar,2026-04-17 19:19:40
+92,6,8,Batata frita,almoco,2026-04-27 13:45:19
+93,6,6,Poke,jantar,2026-07-05 01:50:25
+94,6,5,guacamole,almoco,2026-06-18 12:36:54
+95,6,1,Polpetone,almoco,2026-02-11 12:33:45
+96,6,10,Boteco do Largo,tarde,2026-11-11 15:42:51
+97,6,6,Sushi combo,jantar,2026-07-24 04:31:18
+98,6,2,Lasanha,almoco,2026-08-10 14:35:16
+99,6,3,Açaí,manha,2026-07-23 06:35:10
+100,6,4,gengibre,tarde,2026-07-22 15:43:00
+101,6,2,Taco,jantar,2026-10-14 23:03:45
+102,6,9,Falafel,jantar,2026-08-25 00:15:57
+103,6,3,Sushi combo,jantar,2026-09-12 19:09:56
+104,7,2,Escondidinho,jantar,2026-10-06 23:51:18
+105,7,5,Hambúrguer,jantar,2026-09-26 01:33:54
+106,7,3,Pizza portuguesa,manha,2026-11-18 08:11:29
+107,7,2,Casa da Esquina,jantar,2026-01-23 04:53:43
+108,7,1,Falafel,jantar,2026-11-09 02:56:42
+109,7,4,quinoa,manha,2026-03-28 07:14:29
+110,7,8,Focaccia,manha,2026-04-20 05:17:47
+111,7,1,Sushi combo,jantar,2026-01-16 03:49:13
+112,7,6,Pizza quatro queijos,jantar,2026-03-02 02:58:37
+113,7,9,Moqueca,almoco,2026-04-28 13:47:48
+114,7,1,Pizza portuguesa,almoco,2026-04-08 14:11:32
+115,7,1,Moqueca,almoco,2026-03-05 14:34:34
+116,7,4,Virado à paulista,jantar,2026-01-08 00:07:54
+117,7,9,Falafel,tarde,2026-08-27 16:05:55
+118,7,6,Dobradinha,almoco,2026-05-20 13:08:36
+119,7,1,Baião de dois,jantar,2026-09-11 19:36:07
+120,8,7,Burrito,jantar,2026-09-23 23:49:46
+121,8,6,Bowl de grão-de-bico,jantar,2026-09-14 19:38:08
+122,8,9,Pizza margherita,tarde,2026-08-05 16:05:21
+123,8,9,Baião de dois,manha,2026-02-06 09:49:56
+124,8,5,Gyoza,jantar,2026-10-20 18:34:19
+125,8,9,Lasanha,manha,2026-04-01 09:36:14
+126,8,10,Coalhada,tarde,2026-10-25 15:40:35
+127,8,10,grao de bico,jantar,2026-08-22 21:45:59
+128,8,8,oregano,jantar,2026-04-18 23:30:57
+129,8,8,manjericao,jantar,2026-03-22 04:09:03
+130,8,5,grao de bico,jantar,2026-03-11 20:05:56
+131,8,2,Poke,jantar,2026-09-15 23:49:14
+132,8,3,Pizza margherita,manha,2026-06-14 10:15:51
+133,8,10,Salada de quinoa,jantar,2026-04-27 21:54:59
+134,8,1,Quesadilla,manha,2026-06-22 09:55:39
+135,8,4,Coalhada,jantar,2026-08-05 22:51:07
+136,8,5,Sopa detox,jantar,2026-07-11 19:38:00
+137,8,9,Yakissoba,jantar,2026-04-11 22:06:54
+138,8,5,Pizza portuguesa,almoco,2026-09-08 14:08:21
+139,8,10,Chilli,manha,2026-09-10 07:35:22
+140,8,10,Moqueca,manha,2026-01-03 07:47:55
+141,8,7,Polpetone,manha,2026-08-17 05:46:43
+142,9,5,Risoto,almoco,2026-04-12 12:48:36
+143,9,3,carne,almoco,2026-03-28 14:12:34
+144,9,5,Kibe,almoco,2026-05-07 11:40:20
+145,9,10,Hot dog,manha,2026-03-11 10:36:11
+146,9,10,queijo,jantar,2026-01-05 23:28:37
+147,9,6,tahine,jantar,2026-01-12 02:33:41
+148,9,1,Focaccia,almoco,2026-10-22 11:03:05
+149,9,8,Pizza margherita,jantar,2026-08-07 02:38:56
+150,9,5,Pizza de rúcula,manha,2026-09-27 08:01:29
+151,9,7,Coalhada,almoco,2026-04-08 12:36:08
+152,9,8,Pizza quatro queijos,jantar,2026-05-20 19:25:52
+153,9,3,Calzone,jantar,2026-11-08 04:17:43
+154,9,2,farofa,manha,2026-08-27 07:40:14
+155,9,10,Wrap integral,jantar,2026-11-11 21:16:15
+156,9,6,Batata frita,manha,2026-04-08 08:46:31
+157,9,7,Coalhada,jantar,2026-07-28 03:12:01
+158,9,5,tahine,manha,2026-07-02 10:05:45
+159,9,1,Bowl de grão-de-bico,jantar,2026-05-17 22:41:01
+160,9,1,Pizza margherita,jantar,2026-07-26 03:36:30
+161,9,9,Forno do Largo,jantar,2026-05-24 20:55:46
+162,9,2,feijao,manha,2026-04-23 07:01:12
+163,9,6,Virado à paulista,almoco,2026-06-24 13:16:18
+164,9,3,Dobradinha,jantar,2026-04-17 18:42:59
+165,9,2,Coalhada,manha,2026-04-26 05:41:33
+166,9,10,Quesadilla,jantar,2026-05-09 02:05:10
+167,9,7,queijo,almoco,2026-10-25 13:52:02
+168,9,8,Sopa detox,jantar,2026-02-02 20:00:25
+169,9,2,Coalhada,jantar,2026-08-18 02:45:54
+170,9,4,Quintal do Largo,almoco,2026-11-07 13:16:01
+171,9,10,Uramaki,jantar,2026-11-15 01:04:00
+172,10,8,Smash burger,tarde,2026-11-16 16:03:34
+173,10,4,tomate,manha,2026-03-15 08:41:01
+174,10,4,Pizza quatro queijos,jantar,2026-11-11 23:46:32
+175,10,7,Lasanha,jantar,2026-03-21 02:15:01
+176,10,8,Salada de quinoa,jantar,2026-11-24 04:40:43
+177,10,3,Nachos,manha,2026-09-26 05:57:01
+178,10,2,Polpetone,jantar,2026-05-22 23:49:25
+179,10,1,Uramaki,manha,2026-06-28 05:45:40
+180,10,7,Virado à paulista,manha,2026-03-10 10:19:02
+181,10,8,Pizza quatro queijos,manha,2026-02-23 10:42:25
+182,10,4,Burrito,jantar,2026-10-02 04:06:19
+183,10,5,Nachos,jantar,2026-08-12 03:15:30
+184,10,6,Boteco da Praça,tarde,2026-09-22 16:09:00
+185,10,8,Calzone,jantar,2026-07-27 02:30:58
+186,10,4,Ramen,jantar,2026-05-19 01:21:30
+187,10,3,Hambúrguer,jantar,2026-01-08 18:09:38
+188,11,3,Missoshiro,jantar,2026-07-24 02:12:01
+189,11,8,Enchilada,manha,2026-09-02 05:48:48
+190,11,7,Sushi combo,jantar,2026-11-24 03:48:28
+191,11,6,Uramaki,jantar,2026-10-23 23:02:47
+192,11,1,Lume da Esquina,tarde,2026-05-28 15:53:15
+193,11,3,Ateliê da Praça,jantar,2026-01-20 21:16:16
+194,11,9,Feijoada,jantar,2026-02-19 22:12:05
+195,11,6,Sushi combo,jantar,2026-02-01 01:47:41
+196,11,4,Focaccia,tarde,2026-04-27 16:08:00
+197,11,3,Nachos,tarde,2026-10-26 15:02:25
+198,11,4,Wrap integral,almoco,2026-09-22 13:15:07
+199,11,6,Homus,jantar,2026-02-18 18:30:30
+200,11,5,Cheeseburger,jantar,2026-05-09 19:26:58
+201,11,5,Coalhada,manha,2026-01-21 08:03:55
+202,11,8,folhas,jantar,2026-02-08 23:16:07
+203,11,5,Tabule,jantar,2026-11-18 21:42:21
+204,11,3,Kafta,almoco,2026-05-25 12:08:39
+205,11,1,Sushi combo,jantar,2026-07-02 18:08:12
+206,11,2,Calzone,manha,2026-06-17 07:18:11
+207,11,5,Coalhada,tarde,2026-05-16 16:22:33
+208,11,1,Donburi,jantar,2026-04-13 20:49:43
+209,11,8,Coalhada,jantar,2026-08-10 21:51:06
+210,11,4,Baião de dois,manha,2026-05-01 08:18:58
+211,11,10,Sopa detox,tarde,2026-01-26 16:58:30
+212,12,9,Baião de dois,jantar,2026-02-27 20:13:11
+213,12,1,Homus,almoco,2026-04-11 13:51:20
+214,12,7,Picanha na brasa,almoco,2026-01-03 12:02:10
+215,12,7,Quesadilla,almoco,2026-02-10 13:36:16
+216,12,4,feijao,manha,2026-10-18 06:32:24
+217,12,7,carne,tarde,2026-06-16 16:03:02
+218,12,5,Pizza napolitana,almoco,2026-11-19 11:59:24
+219,12,1,Kibe,jantar,2026-04-01 03:38:58
+220,12,7,Enchilada,manha,2026-08-17 07:20:39
+221,12,10,Pizza calabresa,almoco,2026-11-10 12:53:32
+222,12,9,Donburi,manha,2026-09-27 09:21:09
+223,12,6,pao,manha,2026-10-15 10:55:32
+224,12,7,Sushi combo,jantar,2026-08-05 20:13:00
+225,12,8,Kibe,jantar,2026-04-24 19:25:06
+226,12,2,molho de tomate,tarde,2026-03-08 17:31:06
+227,12,8,Taco,jantar,2026-06-19 21:49:10
+228,12,4,Pizza portuguesa,jantar,2026-10-11 22:32:37
+229,12,5,Sopa detox,manha,2026-04-14 06:54:00
+230,12,4,Charuto de folha,manha,2026-01-13 05:46:55
+231,12,2,Sushi combo,tarde,2026-08-10 17:01:05
+232,12,1,Dobradinha,jantar,2026-06-08 23:43:03
+233,12,8,Omelete de claras,almoco,2026-06-01 11:38:19
+234,12,5,Sushi combo,almoco,2026-02-06 13:35:20
+235,12,3,brasileira,manha,2026-02-11 08:10:51
+236,12,7,Falafel,manha,2026-11-23 08:58:33
+237,12,8,Kafta,manha,2026-04-20 06:43:03
+238,12,8,Onion rings,jantar,2026-07-25 22:44:12
+239,12,5,Calzone,jantar,2026-03-23 02:35:05
+240,13,9,Polpetone,manha,2026-09-18 06:14:50
+241,13,3,Guacamole,almoco,2026-06-11 14:32:59
+242,13,2,Yakissoba,manha,2026-07-18 09:16:40
+243,13,9,Sopa detox,jantar,2026-05-24 01:02:18
+244,13,6,Frango crocante,jantar,2026-07-12 03:27:56
+245,13,3,Ramen,tarde,2026-06-11 16:56:03
+246,13,6,Espaguete ao sugo,jantar,2026-01-28 19:32:52
+247,13,7,arabe,tarde,2026-05-18 16:43:04
+248,13,10,Salada de quinoa,jantar,2026-09-28 23:20:08
+249,14,3,Burrito,almoco,2026-01-18 14:13:37
+250,14,9,Wrap integral,jantar,2026-05-17 23:59:39
+251,14,8,Homus,jantar,2026-09-26 03:00:09
+252,14,9,Frango grelhado,jantar,2026-09-01 22:50:34
+253,14,10,Coalhada,jantar,2026-06-23 23:59:30
+254,14,1,Omelete de claras,jantar,2026-08-05 03:25:16
+255,14,10,Tabule,manha,2026-08-24 07:03:34
+256,14,10,Quesadilla,tarde,2026-10-07 16:31:23
+257,14,10,Kibe,manha,2026-10-21 09:48:06
+258,14,6,mussarela,manha,2026-01-26 08:00:02
+259,14,5,Uramaki,jantar,2026-05-21 01:06:04
+260,14,1,Falafel,manha,2026-02-27 05:51:20
+261,14,2,Cantina da Praça,tarde,2026-10-10 17:22:35
+262,15,8,carne,tarde,2026-10-18 15:51:22
+263,15,8,Milk-shake,almoco,2026-01-08 12:57:51
+264,15,4,Mesa da Praça,jantar,2026-02-22 22:55:19
+265,15,8,Chilli,tarde,2026-07-22 17:00:27
+266,15,8,Ramen,almoco,2026-03-11 14:29:56
+267,15,8,Cheeseburger,tarde,2026-03-13 15:47:35
+268,15,4,Salada de quinoa,tarde,2026-11-05 17:46:31
+269,15,4,Uramaki,almoco,2026-09-12 12:10:50
+270,15,7,Hambúrguer,jantar,2026-05-09 01:35:41
+271,15,7,Pizza calabresa,almoco,2026-11-27 14:13:54
+272,15,4,Guacamole,jantar,2026-07-21 02:22:31
+273,15,9,Lasanha,jantar,2026-11-22 00:40:54
+274,15,8,Casa da Esquina,jantar,2026-01-26 04:40:00
+275,15,7,Salada de quinoa,manha,2026-11-25 10:37:29
+276,15,7,Temaki,jantar,2026-10-27 03:31:24
+277,15,6,Uramaki,jantar,2026-05-11 22:17:29
+278,15,2,Baião de dois,almoco,2026-10-26 13:38:07
+279,15,5,Calzone,manha,2026-03-02 09:08:05
+280,15,3,Onion rings,jantar,2026-06-08 20:04:47
+281,15,6,Baião de dois,tarde,2026-01-01 16:02:48
+282,15,8,Calzone,jantar,2026-07-25 18:34:18
+283,15,6,Uramaki,jantar,2026-07-02 03:20:21
+284,15,10,Guacamole,jantar,2026-10-25 21:48:14
+285,15,5,Tabule,tarde,2026-11-27 15:07:45
+286,15,2,Poke,jantar,2026-09-17 19:25:27
+287,15,7,Quesadilla,jantar,2026-07-27 01:31:14
+288,15,9,Guacamole,manha,2026-01-14 10:53:35
+289,15,4,Bowl de grão-de-bico,jantar,2026-10-20 19:34:10
+290,15,6,Kibe,jantar,2026-10-10 19:25:48
+291,16,8,Ateliê da Esquina,jantar,2026-10-12 19:34:14
+292,16,9,Lume da Praça,tarde,2026-01-19 17:20:57
+293,16,7,Pizza portuguesa,manha,2026-08-21 10:15:19
+294,16,3,Frango crocante,jantar,2026-03-10 00:25:27
+295,16,3,carne,jantar,2026-08-14 01:28:11
+296,16,10,tomate,jantar,2026-08-23 22:01:49
+297,16,4,Bowl de grão-de-bico,manha,2026-08-10 05:58:11
+298,16,3,manjericao,tarde,2026-08-16 16:47:07
+299,16,10,Coalhada,almoco,2026-11-09 12:48:30
+300,16,9,Chilli,jantar,2026-03-02 01:42:59
+301,16,10,Temaki,jantar,2026-05-10 22:20:06
+302,16,8,folhas,almoco,2026-01-14 13:02:12
+303,16,3,Focaccia,jantar,2026-05-27 19:00:02
+304,17,3,Açaí,almoco,2026-07-27 11:55:21
+305,17,1,Moqueca,manha,2026-03-23 09:28:16
+306,17,2,Nachos,manha,2026-03-23 08:52:22
+307,17,2,Salada de quinoa,jantar,2026-06-17 02:42:13
+308,17,10,Calzone,manha,2026-10-01 06:40:24
+309,17,6,pizza,jantar,2026-02-08 03:56:20
+310,17,10,Brasa da Praça,jantar,2026-04-23 19:16:33
+311,17,8,Burrito,jantar,2026-05-02 01:45:46
+312,17,6,Milk-shake,tarde,2026-08-14 17:28:18
+313,17,5,Baião de dois,manha,2026-08-26 06:53:19
+314,17,9,Kafta,jantar,2026-03-12 19:48:27
+315,17,8,Pizza calabresa,manha,2026-07-01 05:37:51
+316,17,2,Coalhada,jantar,2026-10-07 03:01:20
+317,17,7,Temaki,jantar,2026-10-20 04:35:44
+318,17,8,Lume do Largo,jantar,2026-08-19 00:18:10
+319,17,6,Cheeseburger,almoco,2026-04-01 12:16:44
+320,18,5,Tabule,manha,2026-07-11 06:16:46
+321,18,10,Mesa da Praça,jantar,2026-11-11 03:02:48
+322,18,2,Sopa detox,manha,2026-07-28 08:21:23
+323,18,8,Coalhada,manha,2026-07-27 09:33:14
+324,18,3,Mesa do Largo,jantar,2026-07-03 18:58:49
+325,18,2,Sopa detox,manha,2026-02-15 07:50:29
+326,18,5,Chilli,manha,2026-05-06 09:27:33
+327,18,9,Cheeseburger,tarde,2026-06-05 15:07:39
+328,18,10,alface,jantar,2026-09-10 19:45:04
+329,18,1,Casa da Praça,jantar,2026-11-11 03:14:25
+330,18,9,Quesadilla,manha,2026-07-26 05:30:48
+331,18,7,Mesa da Esquina,jantar,2026-06-08 23:43:49
+332,18,2,Gyoza,jantar,2026-01-28 00:18:16
+333,18,4,Fajita,jantar,2026-08-22 02:25:40
+334,18,2,Enchilada,almoco,2026-05-28 14:27:18
+335,18,10,Focaccia,tarde,2026-02-23 17:18:27
+336,18,1,Brasa da Praça,jantar,2026-07-05 22:46:16
+337,18,1,Quintal da Praça,almoco,2026-02-19 11:56:25
+338,18,9,tomate,jantar,2026-08-18 21:50:26
+339,18,6,mussarela,jantar,2026-05-19 03:52:30
+340,18,9,Missoshiro,manha,2026-04-05 05:56:14
+341,18,9,Bowl de grão-de-bico,jantar,2026-09-23 21:07:06
+342,18,2,Baião de dois,jantar,2026-10-11 01:24:05
+343,18,6,mexicana,manha,2026-05-06 06:52:26
+344,18,7,Frango grelhado,manha,2026-04-19 10:49:31
+345,18,7,Espaguete ao sugo,jantar,2026-02-22 00:26:25
+346,18,4,manjericao,jantar,2026-08-14 19:30:45
+347,18,4,Gyoza,jantar,2026-05-03 21:33:36
+348,19,1,manjericao,almoco,2026-06-20 14:06:24
+349,19,10,Hot dog,jantar,2026-10-09 22:59:35
+350,19,10,Calzone,jantar,2026-08-02 21:40:19
+351,19,8,Kibe,manha,2026-06-08 05:45:56
+352,19,3,Kafta,manha,2026-07-04 10:31:02
+353,19,7,Quintal da Esquina,manha,2026-04-27 07:29:19
+354,19,4,massa,jantar,2026-08-14 22:31:44
+355,19,2,Pizza calabresa,almoco,2026-11-07 13:32:40
+356,19,9,Homus,jantar,2026-07-19 04:52:45
+357,19,7,Boteco da Praça,jantar,2026-05-27 22:26:30
+358,19,4,Kibe,almoco,2026-09-23 14:02:47
+359,19,5,Missoshiro,jantar,2026-09-19 20:58:12
+360,19,9,Lasanha,jantar,2026-06-26 21:57:52
+361,19,10,farofa,jantar,2026-07-17 00:50:20
+362,19,7,Charuto de folha,jantar,2026-10-22 00:24:36
+363,19,9,Lume da Esquina,jantar,2026-08-05 03:25:15
+364,19,5,Gyoza,jantar,2026-08-07 20:18:01
+365,19,9,Casa da Praça,manha,2026-07-12 10:59:28
+366,19,4,Baião de dois,jantar,2026-09-24 03:56:31
+367,19,4,Smash burger,manha,2026-11-20 07:43:43
+368,19,5,Chilli,jantar,2026-11-11 20:06:49
+369,19,6,Dobradinha,jantar,2026-09-19 19:22:21
+370,19,6,Gyoza,almoco,2026-10-07 11:00:45
+371,19,3,Pizza de rúcula,jantar,2026-09-05 22:29:59
+372,19,3,Sushi combo,jantar,2026-09-20 01:41:31
+373,19,2,Feijoada,jantar,2026-02-06 02:04:22
+374,19,9,Pizza calabresa,manha,2026-01-16 06:20:21
+375,19,7,Smash burger,jantar,2026-03-20 01:58:07
+376,19,6,Batata frita,manha,2026-05-23 05:33:28
+377,19,8,Mesa da Esquina,jantar,2026-07-21 03:40:38
+378,20,8,queijo,tarde,2026-02-09 16:53:11
+379,20,9,Uramaki,almoco,2026-09-04 12:01:29
+380,20,5,saudavel,jantar,2026-10-01 01:55:04
+381,20,6,shoyu,jantar,2026-10-26 22:00:46
+382,20,8,Sushi combo,tarde,2026-01-06 17:04:42
+383,20,5,Smash burger,almoco,2026-03-21 14:48:59
+384,20,9,Sushi combo,tarde,2026-10-18 15:41:12
+385,20,3,Dobradinha,manha,2026-04-01 10:30:24
+386,20,2,Onion rings,jantar,2026-04-11 19:47:32
+387,20,1,Nachos,almoco,2026-10-12 13:53:35
+388,20,6,guacamole,jantar,2026-08-08 22:24:12
+389,20,5,Pizza margherita,jantar,2026-04-04 03:03:31
+390,20,4,Enchilada,jantar,2026-04-03 23:25:52
+391,20,10,Boteco do Largo,tarde,2026-09-01 15:02:54
+392,20,9,Sushi combo,jantar,2026-06-16 03:18:15
+393,20,1,saudavel,jantar,2026-01-20 21:00:32
+394,20,9,Missoshiro,manha,2026-03-02 10:15:38
+395,20,7,Salada de quinoa,jantar,2026-04-01 18:48:41
+396,20,1,Brasa da Esquina,jantar,2026-06-18 18:20:20
+397,21,2,Coalhada,almoco,2026-02-25 13:00:17
+398,21,4,Batata frita,manha,2026-07-04 06:52:17
+399,21,7,Pizza quatro queijos,jantar,2026-09-23 20:02:45
+400,21,4,Baião de dois,jantar,2026-01-10 22:53:36
+401,21,8,Omelete de claras,manha,2026-01-27 07:52:04
+402,21,1,Ateliê da Praça,jantar,2026-04-22 18:56:02
+403,21,7,Mesa da Praça,manha,2026-06-27 10:13:04
+404,21,4,Moqueca,tarde,2026-08-19 16:01:06
+405,21,1,Galinhada,jantar,2026-10-12 20:10:43
+406,21,3,Pizza margherita,manha,2026-05-03 06:54:57
+407,21,6,guacamole,jantar,2026-03-01 01:18:37
+408,21,7,gengibre,jantar,2026-02-18 23:19:31
+409,21,10,Wrap integral,jantar,2026-02-09 19:24:47
+410,21,6,Cheeseburger,manha,2026-11-04 10:29:23
+411,21,5,Forno do Largo,jantar,2026-02-25 03:44:08
+412,21,2,Pizza calabresa,almoco,2026-07-02 11:48:44
+413,21,1,Salada de quinoa,jantar,2026-09-03 01:10:28
+414,21,6,Boteco do Largo,almoco,2026-01-02 13:23:41
+415,22,7,Sopa detox,jantar,2026-06-16 02:52:10
+416,22,3,Quintal da Praça,almoco,2026-10-05 11:26:53
+417,22,9,Pizza calabresa,jantar,2026-01-06 19:37:40
+418,22,2,Onion rings,almoco,2026-11-01 13:53:11
+419,22,1,Nachos,jantar,2026-06-18 02:10:23
+420,22,8,Fajita,almoco,2026-05-07 12:00:43
+421,22,1,Charuto de folha,jantar,2026-06-08 19:24:06
+422,22,8,Kafta,jantar,2026-11-10 19:42:42
+423,22,6,Smash burger,jantar,2026-03-04 19:21:02
+424,22,9,Omelete de claras,jantar,2026-04-01 18:03:46
+425,22,4,Yakissoba,jantar,2026-10-18 19:46:36
+426,22,3,Onion rings,tarde,2026-10-19 16:27:53
+427,22,9,Quesadilla,jantar,2026-03-09 04:08:50
+428,22,4,Uramaki,jantar,2026-03-09 20:47:14
+429,22,4,Uramaki,manha,2026-04-10 08:12:09
+430,22,2,trigo,jantar,2026-07-10 02:44:06
+431,22,5,Coalhada,manha,2026-04-26 09:58:32
+432,22,4,Feijoada,almoco,2026-06-12 14:49:31
+433,22,3,Sushi combo,manha,2026-02-16 05:40:03
+434,22,4,Baião de dois,tarde,2026-01-01 15:14:24
+435,23,3,Coalhada,jantar,2026-05-28 18:36:22
+436,23,5,Smash burger,manha,2026-04-02 06:56:14
+437,23,5,Fajita,almoco,2026-10-12 13:29:42
+438,23,3,Casa do Largo,manha,2026-09-13 10:44:48
+439,23,2,guacamole,jantar,2026-06-09 01:59:10
+440,23,1,Falafel,jantar,2026-02-03 19:53:49
+441,23,9,Focaccia,manha,2026-07-12 07:24:07
+442,23,4,Coalhada,manha,2026-07-17 05:15:30
+443,23,10,Gyoza,jantar,2026-11-07 04:39:53
+444,23,9,Nachos,almoco,2026-04-22 14:40:14
+445,23,3,Sushi combo,tarde,2026-11-20 15:06:28
+446,23,3,Galinhada,almoco,2026-09-05 11:53:34
+447,23,8,Kibe,jantar,2026-06-19 20:07:02
+448,23,4,Mesa da Esquina,jantar,2026-05-21 19:07:36
+449,24,6,Mesa da Esquina,almoco,2026-10-25 12:26:18
+450,24,8,japonesa,tarde,2026-08-05 16:50:10
+451,24,5,grao de bico,jantar,2026-01-09 21:42:35
+452,24,5,Coalhada,jantar,2026-04-24 02:01:20
+453,24,1,Quintal da Praça,jantar,2026-08-01 19:20:39
+454,24,4,Salada de quinoa,jantar,2026-07-13 21:20:43
+455,24,6,Brasa da Praça,jantar,2026-04-16 02:56:15
+456,24,8,Horta do Largo,almoco,2026-02-24 13:54:15
+457,24,8,Batata frita,manha,2026-02-21 08:38:32
+458,24,1,Ramen,manha,2026-04-13 06:39:12
+459,24,2,Guacamole,manha,2026-04-04 07:15:19
+460,24,10,Frango grelhado,tarde,2026-06-24 15:38:05
+461,24,8,Forno da Esquina,manha,2026-11-23 09:31:53
+462,24,6,Bowl de grão-de-bico,tarde,2026-09-23 16:10:05
+463,24,7,Fajita,jantar,2026-03-05 21:05:34
+464,24,10,Guacamole,tarde,2026-07-15 16:39:15
+465,24,2,Burrito,jantar,2026-05-13 02:49:10
+466,24,10,Fajita,manha,2026-03-05 06:02:06
+467,24,7,Salada de quinoa,manha,2026-05-07 10:17:03
+468,24,10,saudavel,tarde,2026-08-26 17:42:24
+469,24,8,Yakissoba,jantar,2026-11-13 21:59:31
+470,24,7,Lume da Esquina,manha,2026-04-08 10:06:00
+471,25,1,Cantina do Largo,tarde,2026-05-11 15:21:49
+472,25,4,Pizza margherita,jantar,2026-07-25 20:00:27
+473,25,9,shoyu,jantar,2026-05-22 20:24:09
+474,25,6,Pizza portuguesa,manha,2026-01-11 05:03:37
+475,25,7,Enchilada,tarde,2026-11-23 15:32:54
+476,25,4,Fajita,jantar,2026-05-05 23:20:53
+477,25,4,Quintal da Esquina,almoco,2026-08-17 11:23:33
+478,25,5,Dobradinha,tarde,2026-06-22 17:55:48
+479,25,10,Dobradinha,manha,2026-01-15 05:49:07
+480,25,3,Quintal do Largo,almoco,2026-08-15 11:25:51
+481,26,9,Pizza margherita,jantar,2026-08-25 18:11:10
+482,26,1,Casa do Largo,jantar,2026-08-01 18:08:08
+483,26,3,Lume da Esquina,jantar,2026-05-16 01:41:03
+484,26,2,couve,jantar,2026-10-07 20:59:18
+485,26,10,Uramaki,jantar,2026-01-09 21:18:19
+486,26,10,Nachos,manha,2026-09-03 07:30:12
+487,26,4,abacate,manha,2026-02-08 08:41:13
+488,26,1,Sushi combo,manha,2026-07-17 08:21:32
+489,26,2,Taco,almoco,2026-11-08 14:46:29
+490,26,10,japonesa,tarde,2026-01-24 16:36:27
+491,26,8,Calzone,almoco,2026-09-04 13:31:28
+492,26,6,Poke,jantar,2026-02-15 03:31:00
+493,26,1,Chilli,almoco,2026-09-12 13:38:09
+494,26,5,Pizza calabresa,jantar,2026-11-18 19:10:05
+495,26,4,trigo,jantar,2026-01-14 20:27:11
+496,26,4,Kibe,manha,2026-10-14 10:00:25
+497,26,3,lanches,jantar,2026-01-26 21:10:18
+498,26,5,Quesadilla,jantar,2026-02-11 01:04:09
+499,26,8,Pizza margherita,almoco,2026-05-19 13:51:22
+500,26,8,couve,manha,2026-01-22 09:51:03
+501,26,1,Frango grelhado,tarde,2026-07-16 16:38:58
+502,26,3,Pizza calabresa,jantar,2026-11-12 00:58:30
+503,26,7,Frango grelhado,tarde,2026-10-02 15:14:24
+504,26,10,Coalhada,almoco,2026-10-19 14:11:41
+505,26,9,tahine,almoco,2026-08-18 11:41:05
+506,26,3,tomate,almoco,2026-11-19 11:58:02
+507,26,5,Frango crocante,manha,2026-09-01 08:25:41
+508,26,5,Lume do Largo,tarde,2026-09-19 16:38:54
+509,26,3,arroz,jantar,2026-10-26 18:56:58
+510,26,4,Quesadilla,jantar,2026-05-28 22:54:30
+511,27,5,Pizza quatro queijos,almoco,2026-06-02 12:53:11
+512,27,6,Cheeseburger,tarde,2026-07-22 16:54:33
+513,27,10,Enchilada,almoco,2026-04-15 12:19:09
+514,27,6,Yakissoba,jantar,2026-09-05 23:40:31
+515,27,9,Smash burger,jantar,2026-09-26 23:59:25
+516,27,1,Guacamole,manha,2026-10-20 07:39:42
+517,27,5,Picanha na brasa,almoco,2026-07-06 14:22:01
+518,27,2,Mesa do Largo,almoco,2026-05-25 12:41:38
+519,27,1,Sushi combo,manha,2026-05-09 09:34:45
+520,27,8,Calzone,tarde,2026-06-20 17:06:04
+521,27,5,Brasa da Esquina,jantar,2026-03-15 22:06:08
+522,27,1,Virado à paulista,jantar,2026-11-23 18:45:38
+523,27,6,Quesadilla,jantar,2026-02-07 18:48:25
+524,27,7,Temaki,manha,2026-09-23 08:54:10
+525,27,6,Brasa do Largo,jantar,2026-04-04 18:25:54
+526,27,7,abacate,almoco,2026-05-11 11:27:08
+527,27,8,Fajita,almoco,2026-07-12 12:38:07
+528,27,1,Smash burger,jantar,2026-03-24 02:39:08
+529,27,4,Poke,manha,2026-11-19 09:50:44
+530,27,4,Hot dog,jantar,2026-11-28 21:09:25
+531,27,6,Donburi,jantar,2026-05-24 21:42:46
+532,27,1,Boteco do Largo,manha,2026-10-10 05:52:51
+533,27,3,Chilli,jantar,2026-11-22 18:46:13
+534,27,6,Kibe,almoco,2026-08-04 14:25:15
+535,27,7,Tabule,jantar,2026-11-06 02:21:49
+536,27,7,Donburi,jantar,2026-07-05 00:42:35
+537,27,4,saudavel,jantar,2026-08-24 20:31:13
+538,27,8,Burrito,jantar,2026-02-10 21:39:10
+539,28,10,Pizza calabresa,jantar,2026-08-18 02:12:41
+540,28,2,Frango grelhado,tarde,2026-07-07 17:08:32
+541,28,1,Lasanha,jantar,2026-08-16 02:24:26
+542,28,4,Feijoada,jantar,2026-07-16 00:53:55
+543,28,4,farofa,almoco,2026-10-22 12:19:34
+544,28,2,Burrito,tarde,2026-01-15 16:04:12
+545,28,1,Horta da Praça,jantar,2026-07-19 00:17:25
+546,28,5,Virado à paulista,manha,2026-11-15 10:25:03
+547,28,3,Quesadilla,manha,2026-10-24 06:51:31
+548,28,7,Gyoza,jantar,2026-05-17 23:30:00
+549,28,7,Coalhada,manha,2026-09-02 09:41:36
+550,28,9,Brasa da Praça,manha,2026-08-21 10:46:03
+551,28,3,Fajita,almoco,2026-01-11 12:22:24
+552,28,3,Sushi combo,manha,2026-04-01 05:40:21
+553,28,2,Uramaki,jantar,2026-01-21 04:24:16
+554,28,2,Hot dog,manha,2026-01-18 05:32:00
+555,28,4,farofa,manha,2026-08-17 10:03:13
+556,28,2,Onion rings,almoco,2026-11-12 13:07:06
+557,28,9,oregano,tarde,2026-07-11 15:52:45
+558,28,1,Ramen,jantar,2026-05-08 20:03:47
+559,28,3,Charuto de folha,jantar,2026-09-02 00:09:51
+560,28,8,Forno da Esquina,jantar,2026-02-23 20:37:25
+561,28,3,Dobradinha,jantar,2026-02-24 00:03:29
+562,28,9,Hot dog,jantar,2026-06-25 19:13:13
+563,28,4,Smash burger,almoco,2026-08-08 13:37:38
+564,28,9,gengibre,manha,2026-10-08 07:00:49
+565,28,8,Omelete de claras,jantar,2026-05-01 20:38:39
+566,28,8,Escondidinho,jantar,2026-03-08 23:36:07
+567,28,4,Brasa do Largo,manha,2026-02-16 10:03:09
+568,29,9,Lasanha,manha,2026-01-01 10:58:13
+569,29,2,feijao,jantar,2026-05-19 23:19:26
+570,29,6,Casa da Praça,manha,2026-11-24 05:13:02
+571,29,2,Baião de dois,jantar,2026-06-14 01:24:48
+572,29,8,Moqueca,jantar,2026-09-25 20:59:52
+573,29,1,nori,jantar,2026-09-26 03:05:19
+574,29,2,Sushi combo,almoco,2026-03-08 11:11:00
+575,29,2,Cantina da Praça,jantar,2026-11-01 18:15:25
+576,29,5,Frango grelhado,almoco,2026-08-12 11:54:34
+577,29,8,Ramen,almoco,2026-04-09 13:11:22
+578,30,7,alface,tarde,2026-10-21 16:28:21
+579,30,7,Nachos,almoco,2026-04-27 14:48:07
+580,30,3,Focaccia,almoco,2026-03-24 11:16:01
+581,30,8,feijao,jantar,2026-04-06 23:29:45
+582,30,5,saudavel,tarde,2026-01-22 17:15:39
+583,30,10,Smash burger,jantar,2026-11-15 00:12:58
+584,30,6,Casa da Esquina,manha,2026-09-27 07:32:22
+585,30,10,Salada de quinoa,tarde,2026-04-08 17:52:02
+586,30,5,Guacamole,almoco,2026-03-08 13:59:59
+587,30,9,tomate,tarde,2026-11-01 16:06:14
+588,30,2,Chilli,manha,2026-11-13 05:11:07
+589,30,10,manjericao,manha,2026-07-04 09:03:29
+590,30,4,Quintal do Largo,almoco,2026-11-08 14:10:35
+591,30,7,Lasanha,jantar,2026-04-26 03:10:28
+592,30,2,Gyoza,manha,2026-09-22 08:18:31
+593,30,5,Fajita,jantar,2026-07-14 01:52:31
+594,30,9,gengibre,jantar,2026-08-09 21:13:02
+595,30,1,Escondidinho,jantar,2026-05-25 01:04:16
+596,30,7,Onion rings,manha,2026-03-10 05:57:41
+597,30,2,Focaccia,jantar,2026-11-12 03:52:37
+598,30,5,Forno da Esquina,jantar,2026-06-17 04:45:27
+599,30,8,Focaccia,tarde,2026-07-19 17:31:17
+600,30,1,Forno da Praça,almoco,2026-08-12 12:35:42
+601,30,5,Virado à paulista,manha,2026-05-23 08:50:17
+602,30,8,Focaccia,jantar,2026-05-24 03:27:05
+603,30,7,manjericao,jantar,2026-10-17 03:39:49
+604,31,3,Poke,manha,2026-06-26 09:30:13
+605,31,1,Lasanha,tarde,2026-05-14 15:41:51
+606,31,8,azeite,jantar,2026-03-07 04:19:27
+607,31,3,Frango grelhado,almoco,2026-07-11 14:19:15
+608,31,9,Bowl de grão-de-bico,jantar,2026-06-16 20:26:56
+609,31,2,Coalhada,manha,2026-10-28 05:31:41
+610,31,2,Casa da Esquina,jantar,2026-09-04 19:01:15
+611,31,9,Pizza de rúcula,manha,2026-05-21 09:21:05
+612,31,1,Quesadilla,jantar,2026-02-19 23:51:28
+613,31,4,Gyoza,manha,2026-07-28 10:13:29
+614,31,3,Mesa do Largo,manha,2026-09-07 05:17:52
+615,31,10,Quintal do Largo,jantar,2026-06-10 04:07:10
+616,31,9,folhas,almoco,2026-05-14 12:51:38
+617,31,5,Pizza de rúcula,manha,2026-10-15 08:50:17
+618,31,2,Guacamole,almoco,2026-01-21 14:52:33
+619,31,7,Ateliê da Esquina,almoco,2026-07-19 11:01:03
+620,31,10,Milk-shake,jantar,2026-01-03 21:17:23
+621,31,6,Espaguete ao sugo,jantar,2026-06-26 04:43:10
+622,31,5,Lasanha,jantar,2026-06-16 20:46:41
+623,31,10,Pizza margherita,jantar,2026-04-28 19:48:23
+624,31,6,Pizza margherita,manha,2026-11-09 07:45:53
+625,31,10,Smash burger,jantar,2026-08-25 21:52:28
+626,31,6,Onion rings,manha,2026-09-20 10:29:06
+627,31,1,Donburi,jantar,2026-01-11 03:45:14
+628,32,1,Burrito,jantar,2026-11-15 18:12:22
+629,32,4,Brasa da Praça,jantar,2026-01-26 21:47:04
+630,32,9,brasileira,almoco,2026-10-04 14:40:13
+631,32,10,Galinhada,jantar,2026-07-25 00:43:31
+632,32,3,Coalhada,almoco,2026-09-04 12:33:24
+633,32,5,Pizza de rúcula,manha,2026-06-05 06:52:20
+634,32,5,Salada de quinoa,jantar,2026-08-01 20:02:04
+635,32,1,Casa da Praça,almoco,2026-09-07 12:39:31
+636,32,10,Homus,jantar,2026-06-08 00:47:39
+637,32,3,Cheeseburger,tarde,2026-08-23 17:34:20
+638,32,2,Calzone,manha,2026-01-04 10:41:36
+639,32,2,folhas,almoco,2026-03-21 12:59:16
+640,32,10,Pizza portuguesa,jantar,2026-05-21 02:26:54
+641,32,1,Pizza calabresa,tarde,2026-02-01 17:34:16
+642,32,7,Pizza portuguesa,manha,2026-11-26 06:39:00
+643,32,6,Lume do Largo,manha,2026-04-01 06:15:11
+644,32,10,queijo,almoco,2026-03-12 14:09:29
+645,32,2,Focaccia,manha,2026-07-23 07:10:04
+646,32,4,Ramen,jantar,2026-04-25 18:23:11
+647,32,10,Tabule,manha,2026-08-17 06:44:38
+648,32,6,Salada de quinoa,jantar,2026-03-07 03:53:25
+649,32,6,Dobradinha,manha,2026-01-07 06:38:25
+650,32,2,Cantina da Esquina,tarde,2026-10-14 16:58:14
+651,32,9,Poke,manha,2026-07-13 09:46:29
+652,32,9,Pizza calabresa,manha,2026-11-21 06:27:44
+653,32,2,Focaccia,tarde,2026-10-10 16:59:20
+654,32,2,Cantina da Esquina,jantar,2026-08-19 04:41:41
+655,32,4,Bowl de grão-de-bico,jantar,2026-01-20 19:57:37
+656,33,2,Horta da Praça,tarde,2026-04-28 17:59:40
+657,33,8,nori,manha,2026-09-11 09:33:02
+658,33,8,Pizza calabresa,manha,2026-01-04 06:44:37
+659,33,10,Temaki,jantar,2026-07-19 20:22:15
+660,33,8,Gyoza,jantar,2026-04-08 21:45:12
+661,33,5,Ramen,manha,2026-04-08 06:21:27
+662,33,8,Uramaki,tarde,2026-09-28 15:50:47
+663,33,6,Ramen,tarde,2026-06-13 16:16:06
+664,33,7,Milk-shake,jantar,2026-10-11 18:37:10
+665,33,1,Virado à paulista,jantar,2026-06-01 02:29:28
+666,33,5,Taco,jantar,2026-07-02 00:16:45
+667,33,7,Açaí,almoco,2026-04-19 11:53:53
+668,33,3,mexicana,manha,2026-01-27 09:27:06
+669,33,5,Mesa da Praça,jantar,2026-02-16 21:32:24
+670,33,10,Quesadilla,manha,2026-11-26 10:41:50
+671,33,9,Dobradinha,jantar,2026-07-15 19:15:24
+672,33,9,Pizza margherita,almoco,2026-02-05 13:36:25
+673,33,10,molho de tomate,tarde,2026-04-18 17:11:47
+674,34,4,Enchilada,jantar,2026-02-06 20:07:49
+675,34,5,Guacamole,jantar,2026-08-24 00:29:28
+676,34,3,Enchilada,jantar,2026-04-01 02:25:38
+677,34,6,arroz,almoco,2026-08-20 12:57:05
+678,34,1,Moqueca,almoco,2026-11-18 13:52:01
+679,34,8,Coalhada,tarde,2026-10-18 16:27:32
+680,34,9,Focaccia,manha,2026-10-12 05:13:54
+681,34,10,Baião de dois,manha,2026-06-07 08:51:39
+682,34,2,farofa,manha,2026-10-04 05:22:49
+683,34,9,Fajita,tarde,2026-06-20 16:49:01
+684,34,4,Sushi combo,almoco,2026-03-18 14:14:41
+685,34,7,Quesadilla,jantar,2026-05-22 21:41:40
+686,34,7,Hambúrguer,manha,2026-09-06 09:40:49
+687,34,4,Cantina da Praça,almoco,2026-06-09 12:06:49
+688,34,8,Kibe,tarde,2026-01-15 15:28:24
+689,34,9,Onion rings,manha,2026-09-14 09:57:33
+690,34,2,Missoshiro,jantar,2026-04-27 01:14:19
+691,34,3,Uramaki,jantar,2026-11-24 03:20:38
+692,34,2,Baião de dois,manha,2026-06-12 08:43:07
+693,34,6,nori,jantar,2026-07-19 21:53:18
+694,34,8,Lume da Esquina,almoco,2026-11-24 13:47:08
+695,34,10,Charuto de folha,jantar,2026-07-26 00:22:13
+696,34,9,Cantina da Praça,tarde,2026-07-25 15:09:25
+697,34,9,Kibe,jantar,2026-08-06 21:58:21
+698,35,1,Calzone,manha,2026-07-07 08:56:19
+699,35,5,Pizza de rúcula,jantar,2026-10-19 03:17:15
+700,35,9,Guacamole,manha,2026-01-12 10:36:03
+701,35,8,Coalhada,almoco,2026-11-14 14:00:53
+702,35,3,Dobradinha,jantar,2026-08-20 01:07:05
+703,35,10,Enchilada,jantar,2026-07-07 19:01:48
+704,35,9,Chilli,almoco,2026-02-21 13:23:51
+705,35,8,Taco,jantar,2026-10-10 03:59:45
+706,35,4,Dobradinha,manha,2026-10-02 10:49:06
+707,35,7,couve,almoco,2026-09-15 13:01:52
+708,35,8,nori,manha,2026-08-06 05:00:12
+709,35,6,Pizza de rúcula,manha,2026-09-22 10:29:15
+710,35,6,Pizza margherita,manha,2026-03-14 05:13:16
+711,35,7,Donburi,jantar,2026-07-22 19:41:48
+712,35,7,Espaguete ao sugo,jantar,2026-05-23 19:30:34
+713,35,1,Quesadilla,tarde,2026-11-08 15:18:28
+714,35,4,Pizza napolitana,almoco,2026-06-07 12:11:58
+715,35,2,Focaccia,manha,2026-01-20 08:04:57
+716,35,7,Uramaki,jantar,2026-11-01 19:24:24
+717,35,8,Poke,jantar,2026-06-24 23:47:36
+718,35,1,Sushi combo,almoco,2026-05-14 11:44:10
+719,35,7,Hambúrguer,almoco,2026-04-15 13:49:11
+720,35,8,Moqueca,jantar,2026-08-12 23:59:49
+721,36,4,farofa,jantar,2026-04-11 02:50:56
+722,36,6,Pizza margherita,jantar,2026-07-05 21:28:42
+723,36,8,Burrito,manha,2026-05-09 08:22:26
+724,36,8,Espaguete ao sugo,manha,2026-03-18 08:14:08
+725,36,6,pizza,manha,2026-05-12 09:33:10
+726,36,10,Poke,manha,2026-01-08 07:18:37
+727,36,8,Nhoque,manha,2026-01-17 07:55:10
+728,36,1,Polpetone,jantar,2026-05-16 21:13:58
+729,36,1,Yakissoba,tarde,2026-02-18 15:40:22
+730,36,2,Poke,manha,2026-04-26 05:22:46
+731,36,2,oregano,jantar,2026-04-24 21:46:57
+732,36,8,Falafel,manha,2026-09-15 06:55:14
+733,36,7,Bowl de grão-de-bico,manha,2026-06-24 06:29:38
+734,36,6,tomate,jantar,2026-08-28 00:52:53
+735,36,5,Brasa do Largo,manha,2026-08-23 08:55:35
+736,36,5,pimenta,jantar,2026-01-20 02:41:23
+737,36,2,Salada de quinoa,jantar,2026-07-07 23:48:05
+738,36,1,pimenta,almoco,2026-05-08 12:04:48
+739,36,8,Hot dog,jantar,2026-04-25 03:35:42
+740,36,10,Focaccia,jantar,2026-05-02 02:19:30
+741,37,6,Kafta,jantar,2026-05-10 01:18:20
+742,37,8,carne,almoco,2026-01-15 13:51:30
+743,37,10,Smash burger,jantar,2026-01-14 01:15:48
+744,37,6,Batata frita,manha,2026-04-07 06:11:31
+745,37,8,Chilli,jantar,2026-01-01 03:50:40
+746,37,8,Tabule,manha,2026-03-07 10:11:45
+747,37,2,Sushi combo,jantar,2026-11-07 21:40:28
+748,37,2,manjericao,manha,2026-08-27 09:49:35
+749,37,3,Pizza calabresa,manha,2026-06-02 09:31:18
+750,37,4,Taco,jantar,2026-06-19 03:26:56
+751,37,3,Brasa da Praça,manha,2026-04-21 08:28:36
+752,37,2,pao,jantar,2026-09-16 20:04:22
+753,37,7,Tabule,jantar,2026-11-22 18:09:36
+754,37,6,Pizza portuguesa,jantar,2026-08-07 18:26:09
+755,37,7,Sushi combo,jantar,2026-07-28 18:50:10
+756,37,5,Quesadilla,jantar,2026-03-20 19:20:56
+757,37,10,Mesa do Largo,jantar,2026-10-04 23:22:21
+758,37,6,lanches,jantar,2026-05-12 04:27:48
+759,37,9,Smash burger,almoco,2026-04-13 14:22:40
+760,37,3,massa,manha,2026-04-12 05:51:35
+761,37,2,Pizza margherita,jantar,2026-11-15 22:06:17
+762,37,4,tomate,manha,2026-09-16 10:10:14
+763,37,5,Ateliê do Largo,tarde,2026-09-10 15:30:24
+764,37,9,Missoshiro,almoco,2026-01-10 12:02:18
+765,38,8,molho de tomate,jantar,2026-08-25 03:22:49
+766,38,2,pimenta,manha,2026-05-18 07:15:57
+767,38,7,Temaki,jantar,2026-08-05 21:07:48
+768,38,5,lanches,jantar,2026-05-15 20:15:18
+769,38,1,guacamole,almoco,2026-02-12 13:31:42
+770,38,9,Kafta,tarde,2026-07-01 15:42:37
+771,38,6,Pizza margherita,jantar,2026-06-19 22:35:55
+772,38,6,Quesadilla,jantar,2026-11-22 01:53:47
+773,38,8,Feijoada,almoco,2026-07-06 13:05:58
+774,38,10,Cantina da Esquina,tarde,2026-03-28 16:14:56
+775,38,1,Escondidinho,manha,2026-07-09 09:16:32
+776,38,9,Pizza de rúcula,manha,2026-09-18 07:36:57
+777,38,6,Ateliê da Praça,jantar,2026-10-14 23:43:15
+778,38,4,Quesadilla,jantar,2026-07-25 18:13:39
+779,38,8,Coalhada,tarde,2026-06-18 16:44:04
+780,38,2,Frango crocante,jantar,2026-01-15 20:43:51
+781,38,2,saudavel,jantar,2026-05-28 04:39:10
+782,38,3,tortilha,manha,2026-05-03 06:33:19
+783,38,8,Hot dog,manha,2026-11-07 07:57:24
+784,38,7,tahine,jantar,2026-04-17 19:52:53
+785,38,5,Dobradinha,jantar,2026-10-17 22:14:29
+786,38,9,Omelete de claras,jantar,2026-06-15 20:50:18
+787,38,4,Coalhada,tarde,2026-04-17 17:48:59
+788,38,1,Burrito,manha,2026-05-28 07:29:08
+789,38,9,Brasa do Largo,jantar,2026-02-21 04:23:54
+790,39,1,Quintal do Largo,manha,2026-05-06 10:45:29
+791,39,4,Horta da Praça,jantar,2026-09-14 22:05:08
+792,39,9,Gyoza,manha,2026-11-07 09:46:40
+793,39,7,Bowl de grão-de-bico,jantar,2026-02-28 01:24:53
+794,39,7,Temaki,jantar,2026-08-17 02:50:34
+795,39,5,Taco,manha,2026-01-15 08:44:05
+796,39,3,Feijoada,manha,2026-01-14 08:51:11
+797,39,8,Sushi combo,tarde,2026-07-23 17:21:17
+798,39,8,Mesa da Praça,jantar,2026-05-02 04:06:17
+799,39,5,Wrap integral,manha,2026-10-24 06:15:13
+800,39,3,Batata frita,manha,2026-04-17 08:02:06
+801,39,8,Yakissoba,manha,2026-04-12 05:44:07
+802,39,10,Salada de quinoa,jantar,2026-07-07 00:37:55
+803,39,7,Açaí,jantar,2026-05-22 04:43:53
+804,39,4,Wrap integral,jantar,2026-05-08 00:24:26
+805,39,6,Baião de dois,jantar,2026-08-18 03:00:58
+806,39,9,Dobradinha,tarde,2026-02-01 15:31:42
+807,39,7,Gyoza,manha,2026-05-17 09:04:36
+808,39,3,Forno da Praça,manha,2026-11-16 07:06:20
+809,39,4,Milk-shake,jantar,2026-10-05 19:39:48
+810,39,9,Focaccia,jantar,2026-06-14 21:28:46
+811,39,1,Ateliê da Praça,almoco,2026-04-13 12:31:04
+812,39,4,alface,jantar,2026-09-07 22:55:43
+813,39,9,Hot dog,jantar,2026-08-08 21:10:58
+814,40,8,Cantina da Esquina,jantar,2026-11-16 01:40:18
+815,40,2,Burrito,jantar,2026-11-04 21:48:55
+816,40,7,folhas,almoco,2026-07-22 12:39:38
+817,40,4,Guacamole,almoco,2026-05-06 14:36:07
+818,40,2,Salada de quinoa,tarde,2026-05-13 17:08:39
+819,40,4,Pizza portuguesa,tarde,2026-02-09 17:44:58
+820,40,3,Horta da Praça,almoco,2026-03-28 14:41:50
+821,40,7,Focaccia,manha,2026-05-11 05:42:40
+822,40,6,Pizza de rúcula,almoco,2026-01-24 12:36:03
+823,40,7,Fajita,manha,2026-10-16 10:51:33
+824,40,3,Chilli,jantar,2026-10-05 21:20:08
+825,40,10,Temaki,jantar,2026-07-25 18:31:48
+826,40,3,Calzone,jantar,2026-10-09 00:05:14
+827,40,9,Virado à paulista,almoco,2026-02-05 13:38:34
+828,40,7,Pizza de rúcula,manha,2026-10-18 10:13:51
+829,40,1,feijao,jantar,2026-03-17 04:51:26
+830,40,2,Guacamole,almoco,2026-02-04 12:47:26
+831,40,3,Lasanha,jantar,2026-01-15 03:32:34
+832,40,2,Donburi,jantar,2026-01-19 00:35:15
+833,40,5,Chilli,almoco,2026-03-21 13:53:22
+834,40,5,Nachos,tarde,2026-08-15 15:56:38
+835,40,1,Gyoza,almoco,2026-07-24 11:31:40
+836,40,10,Quesadilla,jantar,2026-06-10 03:28:04

@@ -2,8 +2,9 @@
 
 import collections
 import csv
+import importlib.util
 import re
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1]
@@ -14,10 +15,13 @@ FILES = [
     "restaurant_districts.csv",
     "restaurant_cuisines.csv",
     "dishes.csv",
+    "dish_ingredients.csv",
     "orders.csv",
     "order_items.csv",
     "preferences.csv",
     "relatos.csv",
+    "destaques.csv",
+    "searches.csv",
 ]
 EXPECTED_DISTRICTS = [
     "Pinheiros",
@@ -55,6 +59,13 @@ CUISINES = {
 }
 BANDS = {"baixa": (15, 40), "media": (35, 80), "alta": (70, 150)}
 PII = ("full_name", "cpf", "email", "phone", "street_address")
+TURNOS = {
+    "manha": set(range(5, 11)),
+    "almoco": set(range(11, 15)),
+    "tarde": set(range(15, 18)),
+    "jantar": set(range(18, 24)) | set(range(0, 5)),
+}
+TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
 
 
 def load(name):
@@ -94,9 +105,12 @@ def contract_errors():
     service_rows = load("restaurant_districts.csv")
     cuisine_rows = load("restaurant_cuisines.csv")
     dishes = load("dishes.csv")
+    ingredients = load("dish_ingredients.csv")
     orders = load("orders.csv")
     items = load("order_items.csv")
     preferences = load("preferences.csv")
+    destaques = load("destaques.csv")
+    searches = load("searches.csv")
     names = {row["district_id"]: row["name"] for row in districts}
     if [row["name"] for row in districts] != EXPECTED_DISTRICTS:
         errors.append("district names mismatch")
@@ -110,8 +124,12 @@ def contract_errors():
         ("consumers", consumers, "consumer_id"),
         ("restaurants", restaurants, "restaurant_id"),
         ("dishes", dishes, "dish_id"),
+        ("ingredients", ingredients, ("dish_id", "ingredient")),
         ("orders", orders, "order_id"),
         ("items", items, "order_item_id"),
+        ("destaques", destaques, "destaque_id"),
+        ("destaque keys", destaques, ("restaurant_id", "district_id", "turno")),
+        ("searches", searches, "search_id"),
         ("service", service_rows, ("restaurant_id", "district_id")),
         ("cuisines", cuisine_rows, ("restaurant_id", "cuisine")),
         ("preferences", preferences, ("consumer_id", "cuisine")),
@@ -156,6 +174,12 @@ def contract_errors():
             errors.append("rating range " + restaurant_id)
         if not 1 <= len(cuisines[restaurant_id]) <= 2:
             errors.append(f"cuisines {restaurant_id}")
+        if not restaurant["delivery_minutes"].isdigit() or int(restaurant["delivery_minutes"]) < 1:
+            errors.append("delivery_minutes " + restaurant_id)
+        if restaurant["free_delivery"] not in {"true", "false"}:
+            errors.append("free_delivery " + restaurant_id)
+        if restaurant["accepts_meal_voucher"] not in {"true", "false"}:
+            errors.append("meal voucher " + restaurant_id)
 
     dishes_by_restaurant = collections.defaultdict(list)
     dish_by_id = {}
@@ -198,12 +222,26 @@ def contract_errors():
         if orders_by_restaurant[str(restaurant_id)] != 0:
             errors.append(f"restaurant {restaurant_id} has orders")
 
+    covered = set()
+    for hours in TURNOS.values():
+        overlap = covered & hours
+        if overlap:
+            errors.append("turno overlap " + str(sorted(overlap)))
+        covered |= hours
+    if covered != set(range(24)):
+        errors.append("turno hours " + str(sorted(set(range(24)) - covered)))
+
     start, end = date(2026, 1, 1), date(2026, 11, 16)
     consumers_by_id = {row["consumer_id"]: row for row in consumers}
     for order in orders:
-        year, month, day = map(int, order["ordered_at"].split("-"))
-        if not start <= date(year, month, day) <= end:
+        if not TIMESTAMP.fullmatch(order["ordered_at"]):
+            errors.append("timestamp " + order["ordered_at"])
+            continue
+        moment = datetime.strptime(order["ordered_at"], "%Y-%m-%d %H:%M:%S")
+        if not start <= moment.date() <= end:
             errors.append("date " + order["ordered_at"])
+        if not any(moment.hour in hours for hours in TURNOS.values()):
+            errors.append("turno " + order["ordered_at"])
         consumer = consumers_by_id[order["consumer_id"]]
         allowed = {consumer["habitual_district_id"], consumer["session_district_id"]}
         if order["delivery_district_id"] not in allowed:
@@ -226,6 +264,9 @@ def contract_errors():
         low, high = BANDS[by_restaurant[order["restaurant_id"]]["price_band"]]
         if not low <= price <= high:
             errors.append(f"price {item['order_item_id']} {price}")
+        note = item["consumer_note"]
+        if note != "" and not (note.isdigit() and 1 <= int(note) <= 5):
+            errors.append("note " + item["order_item_id"])
         items_by_order[item["order_id"]] += 1
     for order_id in orders_by_id:
         if not 1 <= items_by_order[order_id] <= 3:
@@ -278,8 +319,52 @@ def contract_errors():
         if counts[str(restaurant_id)] != 0:
             errors.append(f"relatos {restaurant_id} should be empty")
 
+    for row in ingredients:
+        if row["dish_id"] not in dish_by_id or not row["ingredient"].strip():
+            errors.append("ingredient " + row["dish_id"])
+
+    for row in destaques:
+        if row["restaurant_id"] not in restaurant_ids:
+            errors.append("destaque restaurant " + row["destaque_id"])
+        elif row["district_id"] not in service[row["restaurant_id"]]:
+            errors.append("destaque district " + row["destaque_id"])
+        if not row["discount_percent"].isdigit() or not 1 <= int(row["discount_percent"]) <= 100:
+            errors.append("discount " + row["destaque_id"])
+        if row["turno"] not in {"", *TURNOS}:
+            errors.append("destaque turno " + row["destaque_id"])
+
+    for row in searches:
+        if row["consumer_id"] not in consumer_ids or row["district_id"] not in district_ids:
+            errors.append("search fk " + row["search_id"])
+        if not row["keyword"].strip():
+            errors.append("keyword " + row["search_id"])
+        if row["turno"] not in TURNOS:
+            errors.append("search turno " + row["search_id"])
+        if not TIMESTAMP.fullmatch(row["searched_at"]):
+            errors.append("searched_at " + row["search_id"])
+
     guide = (DATA / "csv-guide.txt").read_text(encoding="utf-8")
     relationships = (DATA / "relationships.txt").read_text(encoding="utf-8")
+    if "20261116" not in relationships:
+        errors.append("seed missing")
+    generator = DATA / "extend_session_feed.py"
+    spec = importlib.util.spec_from_file_location("extend_session_feed", generator)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if module.SEED != 20261116:
+        errors.append("generator seed")
+    fingerprints = [
+        (restaurants[0]["delivery_minutes"], "28"),
+        (restaurants[0]["free_delivery"], "true"),
+        (orders[0]["ordered_at"], "2026-06-15 05:01:38"),
+        (items[0]["consumer_note"], "1"),
+        (ingredients[0]["ingredient"], "guacamole"),
+        (destaques[0]["discount_percent"], "37"),
+        (searches[0]["searched_at"], "2026-06-02 17:08:12"),
+    ]
+    for actual, expected in fingerprints:
+        if actual != expected:
+            errors.append(f"seed row {actual} != {expected}")
     for name in FILES:
         if name not in guide:
             errors.append("guide missing " + name)

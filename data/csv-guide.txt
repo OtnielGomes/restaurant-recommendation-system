@@ -1,10 +1,13 @@
 districts.csv: os 10 distritos.
 consumers.csv: o consumidor, o dado sensível fictício, o endereço habitual e o local da sessão.
-restaurants.csv: o restaurante, a faixa de preço, a nota média e o distrito onde ele fica.
+restaurants.csv: o restaurante, a faixa de preço, a nota média, o distrito onde ele fica, o tempo de entrega em minutos, a entrega grátis e o vale-refeição. Tempo e entrega grátis valem para toda a área de atendimento.
 restaurant_districts.csv: os distritos que cada restaurante atende.
 restaurant_cuisines.csv: as cozinhas de cada restaurante.
 dishes.csv: os pratos que cada restaurante oferece.
-orders.csv: os pedidos concluídos.
-order_items.csv: o que foi consumido em cada pedido.
+dish_ingredients.csv: os ingredientes de cada prato. A busca só casa um ingrediente que esteja nesta lista.
+orders.csv: os pedidos concluídos, com data e hora, para o turno do pedido.
+order_items.csv: o que foi consumido em cada pedido e a nota do consumidor naquele item, de 1 a 5, ou vazia.
 preferences.csv: as preferências declaradas de cada consumidor.
 relatos.csv: opiniões anônimas sobre o restaurante. Sem autor, sem consumidor e sem pedido.
+searches.csv: as buscas registradas, com palavra, consumidor, distrito, turno e instante. O ranqueamento usa as últimas vinte daquele consumidor naquele distrito.
+destaques.csv: o destaque, com restaurante, distrito, desconto de 1 a 100 e turno opcional. Sem a linha, não há destaque.

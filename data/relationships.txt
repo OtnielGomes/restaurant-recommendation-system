@@ -1,10 +1,12 @@
-# PostgreSQL relationships
+# Dataset relationships
 
-These CSVs in `Data/` are the fictional restaurant-recommendation dataset.
+These CSVs in `data/` are the fictional restaurant-recommendation dataset.
 Load them in the order below so foreign keys resolve.
 `consumers.csv` is the only file with personal data. Every other file refers to a person by `consumer_id`.
 
-Generated with seed `20261116`.
+The shape below is the agreed contract, including `dish_ingredients.csv`, `searches.csv`, and `destaques.csv`. No current file is removed.
+
+Generated with seed `20261116`. New rows use the same seed when the dataset is regenerated.
 
 ## Load order
 
@@ -14,12 +16,15 @@ Generated with seed `20261116`.
 4. `restaurant_districts`
 5. `restaurant_cuisines`
 6. `dishes`
-7. `orders`
-8. `order_items`
-9. `preferences`
-10. `relatos`
+7. `dish_ingredients`
+8. `orders`
+9. `order_items`
+10. `preferences`
+11. `relatos`
+12. `destaques`
+13. `searches`
 
-Suggested types: `INTEGER` for every `*_id`, `DATE` for `ordered_at`, `NUMERIC(6,2)` for `unit_price`, `NUMERIC(2,1)` for `rating`, `TEXT` for names and codes.
+Suggested types: `INTEGER` for every `*_id`, `INTEGER` for `delivery_minutes`, `discount_percent`, and `consumer_note`, `BOOLEAN` for `free_delivery` and `accepts_meal_voucher`, `TIMESTAMP` for `ordered_at` and `searched_at`, `NUMERIC(6,2)` for `unit_price`, `NUMERIC(2,1)` for `rating`, `TEXT` for names, keywords, ingredients, and codes.
 
 ## districts
 
@@ -55,7 +60,8 @@ Sensitive columns, fictional and restricted to this table: `full_name`, `cpf`, `
 `email` ends with `@example.com`.
 `phone` matches `11 9NNNN-NNNN`.
 
-Do not copy these five columns into a recommendation query. Join on `consumer_id` only.
+Do not copy these five columns into a recommendation query or a prompt. Join on `consumer_id` only.
+`session_district_id` is the default local da sessão. A session may select another district from this table of ten.
 
 ## restaurants
 
@@ -65,9 +71,12 @@ Primary key: `restaurant_id`.
 | --- | --- |
 | `district_id` | `districts.district_id` |
 
-`district_id` is the district where the restaurant is located.
+`district_id` is the district where the restaurant is located. That is what proximity compares with the session district.
 `price_band` is `baixa`, `media`, or `alta`.
-`rating` is from 1.0 to 5.0, one decimal place.
+`rating` is the average rating, from 1.0 to 5.0, one decimal place, with no reviewer.
+`delivery_minutes` is a positive integer. It is the same for every district in the service area.
+`free_delivery` is true or false for the whole service area.
+`accepts_meal_voucher` is true or false for the restaurant.
 
 ## restaurant_districts
 
@@ -80,6 +89,7 @@ Primary key: (`restaurant_id`, `district_id`).
 
 This is the service area: 2 to 4 districts that share a border, including the restaurant's own district.
 A completed order's `delivery_district_id` must be one of these rows for that restaurant.
+A restaurant can appear in a session only when the session district is one of these rows.
 
 Borders used inside this set:
 
@@ -116,6 +126,16 @@ Primary key: `dish_id`.
 `cuisine` must equal a `restaurant_cuisines.cuisine` for the same `restaurant_id`.
 A dish exists even when no consumer has ordered it.
 
+## dish_ingredients
+
+Primary key: (`dish_id`, `ingredient`).
+
+| column | references |
+| --- | --- |
+| `dish_id` | `dishes.dish_id` |
+
+`ingredient` is free text stored on the dish. A search matches it only when this row exists. There is no ingredient lookup table.
+
 ## orders
 
 Primary key: `order_id`.
@@ -126,13 +146,15 @@ Primary key: `order_id`.
 | `restaurant_id` | `restaurants.restaurant_id` |
 | `delivery_district_id` | `districts.district_id` |
 
-`ordered_at` is a date from 2026-01-01 through 2026-11-16.
+`ordered_at` is a timestamp from 2026-01-01 through 2026-11-16. The turno of a past order is read from that clock: `manha` 05:00–10:59, `almoco` 11:00–14:59, `tarde` 15:00–17:59, `jantar` 18:00–04:59.
 Every row is a completed order: paid and delivered.
 `delivery_district_id` is the consumer's habitual district or session district, and it belongs to that restaurant's service area.
 
 Restaurants 27, 28, 29, and 30 have dishes and a service area and no orders. For every consumer they are a restaurant the consumer has not ordered from. The other 26 restaurants each appear in at least one order.
 
 Whether a restaurant is new for a consumer is not stored. It is true when no `orders` row exists for that (`consumer_id`, `restaurant_id`).
+
+Popularity of a restaurant in a district is the count of these rows with that `delivery_district_id`, in every turno.
 
 ## order_items
 
@@ -146,6 +168,8 @@ Primary key: `order_item_id`.
 `dishes.restaurant_id` must equal `orders.restaurant_id` for the same order.
 Each order has 1 to 3 items. `quantity` is 1 to 3.
 `unit_price` follows the restaurant price band: `baixa` 15.00–40.00, `media` 35.00–80.00, `alta` 70.00–150.00.
+`consumer_note` is an integer from 1 to 5, or empty when the consumer left no note. It is not copied into a prompt.
+Popularity of a dish in a district is the count of these rows whose order was delivered in that district, in every turno.
 
 ## preferences
 
@@ -158,3 +182,65 @@ Primary key: (`consumer_id`, `cuisine`).
 `cuisine` uses the same check list as `restaurant_cuisines`.
 Each consumer has 1 to 3 declared preferences.
 A preference may name a cuisine that never appears in that consumer's completed orders.
+
+## relatos
+
+Primary key: `relato_id`.
+
+| column | references |
+| --- | --- |
+| `restaurant_id` | `restaurants.restaurant_id` |
+
+`body` is at most 280 characters. It has no author, no `consumer_id`, and no `order_id`.
+It must not contain a consumer name, CPF, email, phone, or street.
+Restaurants 1 through 26 have 2 to 4 relatos. Restaurants 27 through 30 have none.
+
+## destaques
+
+Primary key: `destaque_id`.
+Unique: (`restaurant_id`, `district_id`, `turno`).
+
+| column | references |
+| --- | --- |
+| `restaurant_id` | `restaurants.restaurant_id` |
+| `district_id` | `districts.district_id` |
+
+`district_id` must belong to that restaurant's service area.
+`discount_percent` is an integer from 1 to 100.
+`turno` is empty when the offer applies all day, or one of `manha`, `almoco`, `tarde`, `jantar`.
+A session shows at most one row: the session district must match, a filled turno beats an empty turno, and the lowest `destaque_id` wins a remaining tie. Wording may cite the percent only.
+
+## searches
+
+Primary key: `search_id`.
+
+| column | references |
+| --- | --- |
+| `consumer_id` | `consumers.consumer_id` |
+| `district_id` | `districts.district_id` |
+
+`keyword` is the text the consumer typed.
+`turno` is the turno of that session.
+`searched_at` is a timestamp.
+Ranking uses the latest 20 rows for that `consumer_id` and `district_id`. A row for another district has no effect. The signal ranks below a consumed item and below a consumer note.
+The keyword matches, in code, a restaurant name, a dish name, a cuisine, or a `dish_ingredients.ingredient`.
+
+## How a session reads the rows
+
+A session is one consumer, one district, and one turno taken from the clock.
+The feed order is Para você, Seus pratos, Mais pedidos, Cozinhas. An empty section is omitted. Each section shows at most five items. A matching destaque is shown above Para você.
+
+Mais pedidos orders restaurants by popularity in the session district, then proximity, then `restaurant_id`.
+Proximity puts a restaurant whose `district_id` is the session district ahead of one that only delivers there.
+Para você and Seus pratos may change with the turno. Mais pedidos does not.
+
+The default order uses the first key that breaks the tie. An empty consumer note sorts last.
+
+Para você, per restaurant: consumer notes on its consumed items, consumed items in the session turno, a cuisine in the declared preferences, a registered search that matches the restaurant or one of its dishes or ingredients, popularity in the district, proximity, `restaurant_id`.
+
+Seus pratos, per dish: the consumer note on that dish, consumed in the session turno, declared cuisine, registered search, dish popularity, the restaurant's proximity, `dish_id`.
+
+Cozinhas: a cuisine of an item consumed in this turno, declared preference, registered search, popularity of that cuisine's dishes in the district, cuisine name.
+
+A filter removes restaurants that fail it. A dish or a cuisine remains only when one of its restaurants remains. The filters are cuisine, minimum rating, price band, already ordered or new only, free delivery, maximum delivery time, and meal voucher.
+Sort by `rating` or by `delivery_minutes` reorders restaurant sections, and Seus pratos follows the restaurant. Cozinhas keeps its own order. With no sort, each section keeps the default order above and proximity breaks ties.
