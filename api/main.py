@@ -1,11 +1,334 @@
-"""FastAPI application. The visitor interface is the Next.js page."""
+"""HTTP process entry. uvicorn serves api.main:app."""
 
 import os
 import sys
+import time
+import uuid
+from pathlib import Path
+from typing import Literal
 
-from recommendation.api import CHAT_MODEL, app
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, ConfigDict
 
-__all__ = ["app"]
+from recommendation.cards import card_paragraph, chosen_dish
+from recommendation.catalog import load_catalog
+from recommendation.filter_request import (
+    FilterDraft,
+    RefusedRequest,
+    interpret_request,
+    sentence_is_sensitive,
+)
+from recommendation.pricing import DAILY_CAP_USD, MONTHLY_CAP_USD, cost_usd, require_priced_models
+from recommendation.recommend import RecommendationFilter, recommend
+from recommendation.relatos import EMBEDDING_MODEL, embedder_for, rank_relatos, wording_for
+from recommendation.spend import SpendLedger
+
+
+def _load_env_file(path: Path) -> None:
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"'))
+
+
+def _runtime_models() -> tuple[str, str]:
+    if "pytest" not in sys.modules:
+        _load_env_file(Path(__file__).resolve().parents[1] / ".env")
+    chat = os.environ.get("OPENAI_CHAT_MODEL", "gpt-6-luna" if "pytest" in sys.modules else None)
+    embedding = os.environ.get(
+        "OPENAI_EMBEDDING_MODEL", EMBEDDING_MODEL if "pytest" in sys.modules else None
+    )
+    return require_priced_models(chat, embedding)
+
+
+CHAT_MODEL, EMBEDDING_MODEL_ID = _runtime_models()
+
+
+def _runtime_embedder():
+    if "pytest" in sys.modules:
+        return embedder_for("", EMBEDDING_MODEL_ID)
+    return embedder_for(os.environ.get("OPENAI_API_KEY", ""), EMBEDDING_MODEL_ID)
+
+
+EMBEDDER = _runtime_embedder()
+CATALOG = load_catalog(embedder=EMBEDDER)
+
+app = FastAPI(title="Recomendação")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+class ConsumerOption(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    consumer_id: int
+    fictional_name: str
+    session_district_id: int
+
+
+class DistrictOption(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    district_id: int
+    name: str
+
+
+class RecommendationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    consumer_id: int
+    session_district_id: int
+    cuisine: str | None = None
+    minimum_rating: float | None = None
+    price_band: Literal["baixa", "media", "alta"] | None = None
+    already_ordered: bool | None = None
+    sentence: str | None = None
+    exclude_restaurant_ids: list[int] = []
+
+
+class RestaurantOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    restaurant_id: int
+    name: str
+    price_band: str
+    rating: float
+    cuisines: list[str]
+    already_ordered: bool
+    dish: str = ""
+    paragraph: str = ""
+
+
+class RelatoOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    relato_id: int
+    restaurant_id: int
+    body: str
+
+
+class RecommendationOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    restaurants: list[RestaurantOut]
+    relatos: list[RelatoOut] = []
+    wording: str = ""
+    not_in_data: list[str] = []
+    empty_message: str = ""
+
+
+@app.get("/consumers")
+def list_consumers() -> list[ConsumerOption]:
+    return [
+        ConsumerOption(
+            consumer_id=consumer.consumer_id,
+            fictional_name=consumer.fictional_name,
+            session_district_id=consumer.session_district_id,
+        )
+        for consumer in CATALOG.consumers.values()
+    ]
+
+
+@app.get("/districts")
+def list_districts() -> list[DistrictOption]:
+    return [
+        DistrictOption(district_id=district_id, name=name)
+        for district_id, name in CATALOG.districts.items()
+    ]
+
+
+def unconfigured_completer(_instruction: str) -> FilterDraft:
+    raise RuntimeError("model is not configured")
+
+
+app.state.complete_filter = unconfigured_completer
+app.state.card_writer = None
+app.state.embedder = EMBEDDER
+app.state.ledger = SpendLedger(MONTHLY_CAP_USD, DAILY_CAP_USD)
+app.state.traces = []
+PAUSED = "A demonstração está pausada."
+
+
+@app.post("/recommendations")
+def create_recommendation(body: RecommendationRequest, request: Request) -> RecommendationOut:
+    not_in_data: tuple[str, ...] = ()
+    spans: list[dict] = []
+    if body.sentence is not None and sentence_is_sensitive(
+        body.sentence,
+        (consumer.fictional_name for consumer in CATALOG.consumers.values()),
+    ):
+        raise HTTPException(status_code=400, detail="Pedido recusado.")
+    if request.app.state.ledger.paused():
+        raise HTTPException(status_code=503, detail=PAUSED)
+    if body.sentence is not None:
+        started = time.perf_counter()
+        try:
+            interpreted = interpret_request(
+                body.sentence,
+                request.app.state.complete_filter,
+                names=(consumer.fictional_name for consumer in CATALOG.consumers.values()),
+                district_names=CATALOG.districts.values(),
+            )
+        except RefusedRequest:
+            raise HTTPException(status_code=400, detail="Pedido recusado.") from None
+        usage = getattr(request.app.state.complete_filter, "usage", None) or {}
+        spans.append(
+            _span(
+                "filter",
+                usage.get("model", CHAT_MODEL),
+                int(usage.get("input_tokens", 0)) + int(usage.get("output_tokens", 0)),
+                started,
+            )
+        )
+        _charge(request, usage)
+        recommendation_filter = interpreted.filter
+        not_in_data = interpreted.not_in_data
+    else:
+        started = time.perf_counter()
+        recommendation_filter = RecommendationFilter(
+            cuisine=body.cuisine,
+            minimum_rating=body.minimum_rating,
+            price_band=body.price_band,
+            already_ordered=body.already_ordered,
+        )
+        spans.append(_span("filter", CHAT_MODEL, 0, started))
+    sentence = body.sentence or ""
+    started = time.perf_counter()
+    results = recommend(
+        consumer_id=body.consumer_id,
+        session_district_id=body.session_district_id,
+        recommendation_filter=recommendation_filter,
+        catalog=CATALOG,
+        exclude_restaurant_ids=set(body.exclude_restaurant_ids),
+    )
+    embedder = request.app.state.embedder
+    query_tokens = len(sentence.split()) if sentence else 0
+    retrieved = rank_relatos(
+        CATALOG.relatos,
+        {item.restaurant_id for item in results},
+        sentence,
+        embedder,
+    )
+    spans.append(_span("query", EMBEDDING_MODEL_ID, query_tokens, started))
+    if query_tokens:
+        _charge(
+            request,
+            {"model": EMBEDDING_MODEL_ID, "input_tokens": query_tokens, "output_tokens": 0},
+        )
+    started = time.perf_counter()
+    wording = wording_for(results, retrieved)
+    cards = []
+    for item in results:
+        dish = chosen_dish(CATALOG.dishes, item.restaurant_id, recommendation_filter.cuisine)
+        quotes = [relato.body for relato in retrieved if relato.restaurant_id == item.restaurant_id]
+        paragraph = card_paragraph(
+            name=item.name,
+            cuisines=sorted(item.cuisines),
+            price_band=item.price_band,
+            rating=item.rating,
+            already_ordered=item.already_ordered,
+            dish=dish,
+            relato=quotes[0] if quotes else None,
+            writer=request.app.state.card_writer,
+        )
+        cards.append((item, dish, paragraph))
+        usage = getattr(request.app.state.card_writer, "usage", None)
+        if usage:
+            _charge(request, usage)
+    spans.append(_span("wording", CHAT_MODEL, 0, started))
+    request.app.state.traces.append(
+        {"consumer_id": body.consumer_id, "session_district_id": body.session_district_id, "spans": spans}
+    )
+    _publish_trace(request.app.state.traces[-1])
+    return RecommendationOut(
+        restaurants=[
+            RestaurantOut(
+                restaurant_id=item.restaurant_id,
+                name=item.name,
+                price_band=item.price_band,
+                rating=item.rating,
+                cuisines=sorted(item.cuisines),
+                already_ordered=item.already_ordered,
+                dish=dish,
+                paragraph=paragraph,
+            )
+            for item, dish, paragraph in cards
+        ],
+        relatos=[
+            RelatoOut(relato_id=item.relato_id, restaurant_id=item.restaurant_id, body=item.body)
+            for item in retrieved
+        ],
+        wording=wording,
+        not_in_data=list(not_in_data),
+        empty_message="" if results else "Nenhum restaurante atende esse local com esse filtro.",
+    )
+
+
+def _span(name: str, model: str, tokens: int, started: float) -> dict:
+    return {
+        "name": name,
+        "model": model,
+        "tokens": tokens,
+        "latency_ms": (time.perf_counter() - started) * 1000,
+    }
+
+
+def _charge(request: Request, usage: dict) -> None:
+    model = usage.get("model")
+    if model not in {CHAT_MODEL, EMBEDDING_MODEL_ID}:
+        return
+    request.app.state.ledger.add(
+        cost_usd(model, int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0)))
+    )
+
+
+def _publish_trace(trace: dict) -> None:
+    """Send the sanitized trace to LangSmith. Tests keep the in-memory fake."""
+    if "pytest" in sys.modules:
+        return
+    if os.environ.get("LANGSMITH_TRACING", "").lower() not in {"1", "true", "yes"}:
+        return
+    api_key = os.environ.get("LANGSMITH_API_KEY", "").strip()
+    if not api_key:
+        return
+    from langsmith import Client
+
+    client = Client(api_key=api_key)
+    parent = uuid.uuid4()
+    client.create_run(
+        id=str(parent),
+        name="recomendacao",
+        run_type="chain",
+        inputs={
+            "consumer_id": trace["consumer_id"],
+            "session_district_id": trace["session_district_id"],
+        },
+        outputs={"span_count": len(trace["spans"])},
+    )
+    for span in trace["spans"]:
+        client.create_run(
+            id=str(uuid.uuid4()),
+            parent_run_id=str(parent),
+            name=span["name"],
+            run_type="chain",
+            inputs={},
+            extra={
+                "metadata": {
+                    "model": span["model"],
+                    "tokens": span["tokens"],
+                    "latency_ms": span["latency_ms"],
+                }
+            },
+        )
 
 
 def write_with_luna(prompt: str) -> str:

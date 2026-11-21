@@ -1,8 +1,13 @@
 """HTTP seam: picker fields and a recommendation without sensitive columns."""
 
+import ast
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
-from recommendation.api import app
+from api.main import app
+
+ROOT = Path(__file__).resolve().parents[1]
 
 client = TestClient(app)
 SENSITIVE = {"full_name", "cpf", "email", "phone", "street_address", "habitual_district_id"}
@@ -105,6 +110,22 @@ def test_sensitive_sentence_is_refused_before_the_model():
     assert response.status_code == 400
     assert response.json()["detail"] == "Pedido recusado."
     assert "93259" not in response.text
+
+
+def test_recommendation_package_does_not_import_fastapi():
+    offenders = []
+    for path in (ROOT / "recommendation").rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names = [node.module]
+            else:
+                continue
+            if any(name == "fastapi" or name.startswith("fastapi.") for name in names):
+                offenders.append(path.name)
+    assert offenders == []
 
 
 def test_unknown_field_is_rejected():

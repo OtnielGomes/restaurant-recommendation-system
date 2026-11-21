@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from recommendation.api import app
+from api.main import app
 from recommendation.filter_request import FilterDraft
 from recommendation.pricing import require_priced_models
 
