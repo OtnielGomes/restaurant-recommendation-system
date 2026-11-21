@@ -1,0 +1,3 @@
+# Filters restrict and sort reorders
+
+The only filters are cuisine, minimum rating, price band, already ordered or new only, free delivery, a maximum delivery time, and meal voucher. Each is optional and recalculates the same feed by removing restaurants that fail it. A dish or a cuisine stays only when one of its restaurants stays. Sort by average rating or by delivery time reorders restaurant sections, and dish sections follow their restaurant. Cuisine sections keep their own order. With no sort, each section keeps its own order and proximity breaks ties. Letting the model reinterpret a filter was rejected because ADR 0003 keeps ordering in code.
