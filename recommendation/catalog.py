@@ -2,14 +2,44 @@
 
 import csv
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data"
+_TIMESTAMP = "%Y-%m-%d %H:%M:%S"
 
 
 def _rows(name: str, data_dir: Path = DATA) -> list[dict[str, str]]:
     with (data_dir / name).open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
+
+
+def turno_of(moment: datetime) -> str:
+    """Turno read from the clock: manha, almoco, tarde, or jantar."""
+    hour = moment.hour
+    if 5 <= hour <= 10:
+        return "manha"
+    if 11 <= hour <= 14:
+        return "almoco"
+    if 15 <= hour <= 17:
+        return "tarde"
+    return "jantar"
+
+
+def _flag(value: str) -> bool:
+    return value == "true"
+
+
+def _optional_int(value: str) -> int | None:
+    if value == "":
+        return None
+    return int(value)
+
+
+def _optional_text(value: str) -> str | None:
+    if value == "":
+        return None
+    return value
 
 
 @dataclass(frozen=True)
@@ -18,8 +48,54 @@ class Restaurant:
     name: str
     price_band: str
     rating: float
+    district_id: int
+    delivery_minutes: int
+    free_delivery: bool
+    accepts_meal_voucher: bool
     cuisines: frozenset[str]
     service_district_ids: frozenset[int]
+
+
+@dataclass(frozen=True)
+class Order:
+    order_id: int
+    consumer_id: int
+    restaurant_id: int
+    ordered_at: datetime
+    delivery_district_id: int
+
+    @property
+    def turno(self) -> str:
+        return turno_of(self.ordered_at)
+
+
+@dataclass(frozen=True)
+class OrderItem:
+    order_item_id: int
+    order_id: int
+    dish_id: int
+    quantity: int
+    unit_price: float
+    consumer_note: int | None
+
+
+@dataclass(frozen=True)
+class Search:
+    search_id: int
+    consumer_id: int
+    district_id: int
+    keyword: str
+    turno: str
+    searched_at: datetime
+
+
+@dataclass(frozen=True)
+class Destaque:
+    destaque_id: int
+    restaurant_id: int
+    district_id: int
+    discount_percent: int
+    turno: str | None
 
 
 @dataclass(frozen=True)
@@ -45,7 +121,11 @@ class Catalog:
     restaurants: dict[int, Restaurant]
     districts: dict[int, str]
     dishes: tuple[dict[str, str], ...]
-    order_items: tuple[dict[str, str], ...]
+    orders: dict[int, Order]
+    order_items: dict[int, OrderItem]
+    ingredients_by_dish: dict[int, frozenset[str]]
+    searches: dict[int, Search]
+    destaques: dict[int, Destaque]
     relatos: tuple[Relato, ...] = ()
 
 
@@ -54,9 +134,19 @@ def load_catalog(data_dir: Path = DATA, embedder=None) -> Catalog:
     for row in _rows("preferences.csv", data_dir):
         preferences.setdefault(int(row["consumer_id"]), set()).add(row["cuisine"])
 
+    orders = {
+        int(row["order_id"]): Order(
+            order_id=int(row["order_id"]),
+            consumer_id=int(row["consumer_id"]),
+            restaurant_id=int(row["restaurant_id"]),
+            ordered_at=datetime.strptime(row["ordered_at"], _TIMESTAMP),
+            delivery_district_id=int(row["delivery_district_id"]),
+        )
+        for row in _rows("orders.csv", data_dir)
+    }
     ordered: dict[int, set[int]] = {}
-    for row in _rows("orders.csv", data_dir):
-        ordered.setdefault(int(row["consumer_id"]), set()).add(int(row["restaurant_id"]))
+    for order in orders.values():
+        ordered.setdefault(order.consumer_id, set()).add(order.restaurant_id)
 
     consumers = {
         int(row["consumer_id"]): Consumer(
@@ -83,6 +173,10 @@ def load_catalog(data_dir: Path = DATA, embedder=None) -> Catalog:
             name=row["name"],
             price_band=row["price_band"],
             rating=float(row["rating"]),
+            district_id=int(row["district_id"]),
+            delivery_minutes=int(row["delivery_minutes"]),
+            free_delivery=_flag(row["free_delivery"]),
+            accepts_meal_voucher=_flag(row["accepts_meal_voucher"]),
             cuisines=frozenset(cuisines.get(int(row["restaurant_id"]), set())),
             service_district_ids=frozenset(service.get(int(row["restaurant_id"]), set())),
         )
@@ -90,7 +184,42 @@ def load_catalog(data_dir: Path = DATA, embedder=None) -> Catalog:
     }
     districts = {int(row["district_id"]): row["name"] for row in _rows("districts.csv", data_dir)}
     dishes = tuple(_rows("dishes.csv", data_dir))
-    order_items = tuple(_rows("order_items.csv", data_dir))
+    order_items = {
+        int(row["order_item_id"]): OrderItem(
+            order_item_id=int(row["order_item_id"]),
+            order_id=int(row["order_id"]),
+            dish_id=int(row["dish_id"]),
+            quantity=int(row["quantity"]),
+            unit_price=float(row["unit_price"]),
+            consumer_note=_optional_int(row["consumer_note"]),
+        )
+        for row in _rows("order_items.csv", data_dir)
+    }
+    ingredients: dict[int, set[str]] = {}
+    for row in _rows("dish_ingredients.csv", data_dir):
+        ingredients.setdefault(int(row["dish_id"]), set()).add(row["ingredient"])
+    ingredients_by_dish = {dish_id: frozenset(names) for dish_id, names in ingredients.items()}
+    searches = {
+        int(row["search_id"]): Search(
+            search_id=int(row["search_id"]),
+            consumer_id=int(row["consumer_id"]),
+            district_id=int(row["district_id"]),
+            keyword=row["keyword"],
+            turno=row["turno"],
+            searched_at=datetime.strptime(row["searched_at"], _TIMESTAMP),
+        )
+        for row in _rows("searches.csv", data_dir)
+    }
+    destaques = {
+        int(row["destaque_id"]): Destaque(
+            destaque_id=int(row["destaque_id"]),
+            restaurant_id=int(row["restaurant_id"]),
+            district_id=int(row["district_id"]),
+            discount_percent=int(row["discount_percent"]),
+            turno=_optional_text(row["turno"]),
+        )
+        for row in _rows("destaques.csv", data_dir)
+    }
     relatos = tuple(
         Relato(
             relato_id=int(row["relato_id"]),
@@ -112,6 +241,10 @@ def load_catalog(data_dir: Path = DATA, embedder=None) -> Catalog:
         restaurants=restaurants,
         districts=districts,
         dishes=dishes,
+        orders=orders,
         order_items=order_items,
+        ingredients_by_dish=ingredients_by_dish,
+        searches=searches,
+        destaques=destaques,
         relatos=relatos,
     )
