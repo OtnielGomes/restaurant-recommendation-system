@@ -10,7 +10,7 @@ from recommendation.catalog import (
     Restaurant,
     Search,
 )
-from recommendation.feed import session_feed
+from recommendation.feed import FeedFilters, session_feed
 
 MORNING = datetime(2026, 11, 21, 8, 0, 0)
 
@@ -120,3 +120,176 @@ def test_mais_pedidos_counts_night_orders_in_a_morning_session():
     mais = next(section for section in sections if section.name == "Mais pedidos")
 
     assert [item.restaurant_id for item in mais.items] == [1, 2, 4]
+
+
+def test_a_keyword_keeps_a_listed_ingredient_and_drops_a_restaurant_that_does_not_match():
+    catalog = _catalog()
+    catalog = Catalog(
+        consumers=catalog.consumers,
+        restaurants=catalog.restaurants,
+        districts=catalog.districts,
+        dishes=catalog.dishes,
+        orders=catalog.orders,
+        order_items=catalog.order_items,
+        ingredients_by_dish={100: frozenset({"mussarela"})},
+        searches=catalog.searches,
+        destaques=catalog.destaques,
+    )
+
+    sections = session_feed(1, 1, MORNING, catalog=catalog, keyword="Mussarela")
+    shown = [item.restaurant_id for section in sections if section.name == "Para você" for item in section.items]
+
+    assert shown == [1]
+    assert all(
+        item.restaurant_id == 1
+        for section in sections
+        if section.name == "Seus pratos"
+        for item in section.items
+    )
+
+
+def test_only_the_latest_twenty_searches_for_this_consumer_and_district_change_order():
+    restaurants = {
+        1: _restaurant(1, 1, {1}, set()),
+        2: _restaurant(2, 1, {1}, set()),
+    }
+    searches = {
+        index: Search(index, 1, 1, f"word{index}", "manha", datetime(2026, 11, 1, 12, index, 0))
+        for index in range(1, 21)
+    }
+    searches[21] = Search(21, 1, 1, "R2", "manha", datetime(2026, 10, 1, 12, 0, 0))
+    searches[22] = Search(22, 1, 9, "R2", "manha", datetime(2026, 11, 21, 12, 0, 0))
+    searches[23] = Search(23, 8, 1, "R2", "manha", datetime(2026, 11, 21, 12, 1, 0))
+    catalog = Catalog(
+        consumers={1: Consumer(1, "Ada", 1, frozenset(), frozenset())},
+        restaurants=restaurants,
+        districts={1: "Pinheiros", 9: "Moema"},
+        dishes=(),
+        orders={},
+        order_items={},
+        ingredients_by_dish={},
+        searches=searches,
+        destaques={},
+    )
+
+    sections = session_feed(1, 1, MORNING, catalog=catalog)
+    para_voce = next(section for section in sections if section.name == "Para você")
+
+    assert [item.restaurant_id for item in para_voce.items] == [1, 2]
+
+    searches[24] = Search(24, 1, 1, "R2", "manha", datetime(2026, 11, 21, 12, 2, 0))
+    matched = session_feed(1, 1, MORNING, catalog=catalog)
+    para_voce = next(section for section in matched if section.name == "Para você")
+    assert [item.restaurant_id for item in para_voce.items] == [2, 1]
+
+
+def test_a_minimum_rating_filter_drops_the_restaurant_and_its_dish_and_cuisine():
+    restaurants = {
+        1: _restaurant(1, 1, {1}, {"italiana"}),
+        2: Restaurant(
+            restaurant_id=2,
+            name="R2",
+            price_band="alta",
+            rating=4.8,
+            district_id=1,
+            delivery_minutes=15,
+            free_delivery=True,
+            accepts_meal_voucher=True,
+            cuisines=frozenset({"mexicana"}),
+            service_district_ids=frozenset({1}),
+        ),
+    }
+    catalog = Catalog(
+        consumers={1: Consumer(1, "Ada", 1, frozenset(), frozenset({1}))},
+        restaurants=restaurants,
+        districts={1: "Pinheiros"},
+        dishes=(
+            {"dish_id": "100", "restaurant_id": "1", "name": "Pizza", "cuisine": "italiana"},
+            {"dish_id": "200", "restaurant_id": "2", "name": "Taco", "cuisine": "mexicana"},
+        ),
+        orders={10: Order(10, 1, 1, datetime(2026, 11, 20, 8, 0, 0), 1)},
+        order_items={1: OrderItem(1, 10, 100, 1, 10.0, 4)},
+        ingredients_by_dish={},
+        searches={},
+        destaques={},
+    )
+
+    sections = session_feed(
+        1,
+        1,
+        MORNING,
+        catalog=catalog,
+        filters=FeedFilters(minimum_rating=4.5),
+    )
+
+    assert [item.restaurant_id for section in sections if section.name == "Para você" for item in section.items] == [2]
+    assert [section.name for section in sections if section.name == "Seus pratos"] == []
+    assert [item.name for section in sections if section.name == "Cozinhas" for item in section.items] == ["mexicana"]
+
+
+def test_delivery_time_sort_reorders_restaurants_and_dishes_follow_their_restaurant():
+    restaurants = {
+        1: Restaurant(
+            restaurant_id=1,
+            name="R1",
+            price_band="media",
+            rating=4.9,
+            district_id=1,
+            delivery_minutes=40,
+            free_delivery=False,
+            accepts_meal_voucher=False,
+            cuisines=frozenset({"italiana"}),
+            service_district_ids=frozenset({1}),
+        ),
+        2: Restaurant(
+            restaurant_id=2,
+            name="R2",
+            price_band="media",
+            rating=3.0,
+            district_id=1,
+            delivery_minutes=10,
+            free_delivery=False,
+            accepts_meal_voucher=False,
+            cuisines=frozenset({"mexicana"}),
+            service_district_ids=frozenset({1}),
+        ),
+    }
+    catalog = Catalog(
+        consumers={1: Consumer(1, "Ada", 1, frozenset({"italiana"}), frozenset())},
+        restaurants=restaurants,
+        districts={1: "Pinheiros"},
+        dishes=(
+            {"dish_id": "100", "restaurant_id": "1", "name": "Pizza", "cuisine": "italiana"},
+            {"dish_id": "200", "restaurant_id": "2", "name": "Taco", "cuisine": "mexicana"},
+        ),
+        orders={
+            10: Order(10, 1, 1, datetime(2026, 11, 20, 8, 0, 0), 1),
+            11: Order(11, 1, 2, datetime(2026, 11, 20, 8, 30, 0), 1),
+        },
+        order_items={
+            1: OrderItem(1, 10, 100, 1, 10.0, 5),
+            2: OrderItem(2, 11, 200, 1, 10.0, 1),
+        },
+        ingredients_by_dish={},
+        searches={},
+        destaques={},
+    )
+
+    plain = session_feed(1, 1, MORNING, catalog=catalog)
+    sorted_feed = session_feed(1, 1, MORNING, catalog=catalog, sort="delivery_time")
+
+    def ids(feed, name):
+        return [item.restaurant_id for section in feed if section.name == name for item in section.items]
+
+    def dish_ids(feed):
+        return [item.dish_id for section in feed if section.name == "Seus pratos" for item in section.items]
+
+    def cuisines(feed):
+        return [item.name for section in feed if section.name == "Cozinhas" for item in section.items]
+
+    assert ids(plain, "Para você") == [1, 2]
+    assert ids(sorted_feed, "Para você") == [2, 1]
+    assert ids(sorted_feed, "Mais pedidos") == [2, 1]
+    assert dish_ids(plain) == [100, 200]
+    assert dish_ids(sorted_feed) == [200, 100]
+    assert cuisines(plain) == cuisines(sorted_feed)

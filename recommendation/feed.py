@@ -37,28 +37,49 @@ class FeedSection:
     items: tuple[FeedRestaurant, ...] | tuple[FeedDish, ...] | tuple[FeedCuisine, ...]
 
 
+@dataclass(frozen=True)
+class FeedFilters:
+    cuisine: str | None = None
+    minimum_rating: float | None = None
+    price_band: str | None = None
+    already_ordered: bool | None = None
+    free_delivery: bool | None = None
+    maximum_delivery_minutes: int | None = None
+    meal_voucher: bool | None = None
+
+
 def session_feed(
     consumer_id: int,
     session_district_id: int,
     moment: datetime,
     catalog: Catalog | None = None,
+    keyword: str | None = None,
+    filters: FeedFilters | None = None,
+    sort: str | None = None,
 ) -> list[FeedSection]:
     loaded = catalog if catalog is not None else load_catalog()
     turno = turno_of(moment)
     consumer = loaded.consumers[consumer_id]
+    candidate_dishes = _dishes(loaded)
     serving = [
         restaurant
         for restaurant in loaded.restaurants.values()
         if session_district_id in restaurant.service_district_ids
     ]
+    if keyword:
+        folded = keyword.casefold()
+        serving = [
+            restaurant
+            for restaurant in serving
+            if _restaurant_matches(restaurant, candidate_dishes, loaded, (folded,))
+        ]
+    if filters is not None:
+        ordered = consumer.ordered_restaurant_ids
+        serving = [restaurant for restaurant in serving if _passes_filters(restaurant, filters, ordered)]
     serving_ids = {restaurant.restaurant_id for restaurant in serving}
-    dishes = [
-        dish
-        for dish in _dishes(loaded)
-        if dish.restaurant_id in serving_ids
-    ]
+    dishes = [dish for dish in candidate_dishes if dish.restaurant_id in serving_ids]
     dish_by_id = {dish.dish_id: dish for dish in dishes}
-    keywords = _district_keywords(loaded, session_district_id)
+    keywords = _district_keywords(loaded, consumer_id, session_district_id)
 
     restaurant_notes, dish_notes, turno_by_restaurant, turno_by_dish = _consumer_signals(
         loaded, consumer_id, turno, dish_by_id
@@ -67,7 +88,8 @@ def session_feed(
 
     for_you = sorted(
         serving,
-        key=lambda restaurant: (
+        key=lambda restaurant: _sort_prefix(restaurant, sort)
+        + (
             restaurant.restaurant_id not in restaurant_notes or restaurant_notes[restaurant.restaurant_id] is None,
             -(restaurant_notes.get(restaurant.restaurant_id) or 0),
             -turno_by_restaurant.get(restaurant.restaurant_id, 0),
@@ -80,7 +102,8 @@ def session_feed(
     )
     your_dishes = sorted(
         [dish for dish in dishes if dish.dish_id in dish_notes],
-        key=lambda dish: (
+        key=lambda dish: _sort_prefix(loaded.restaurants[dish.restaurant_id], sort)
+        + (
             dish_notes[dish.dish_id] is None,
             -(dish_notes[dish.dish_id] or 0),
             -turno_by_dish.get(dish.dish_id, 0),
@@ -93,7 +116,8 @@ def session_feed(
     )
     most_ordered = sorted(
         serving,
-        key=lambda restaurant: (
+        key=lambda restaurant: _sort_prefix(restaurant, sort)
+        + (
             -restaurant_popularity.get(restaurant.restaurant_id, 0),
             restaurant.district_id != session_district_id,
             restaurant.restaurant_id,
@@ -150,8 +174,12 @@ def _dishes(catalog: Catalog) -> list[_Dish]:
     ]
 
 
-def _district_keywords(catalog: Catalog, district_id: int) -> tuple[str, ...]:
-    local = [search for search in catalog.searches.values() if search.district_id == district_id]
+def _district_keywords(catalog: Catalog, consumer_id: int, district_id: int) -> tuple[str, ...]:
+    local = [
+        search
+        for search in catalog.searches.values()
+        if search.consumer_id == consumer_id and search.district_id == district_id
+    ]
     local.sort(key=lambda search: search.searched_at, reverse=True)
     return tuple(search.keyword.casefold() for search in local[:_LATEST_SEARCHES])
 
@@ -209,6 +237,34 @@ def _popularity(
             continue
         dish_counts[item.dish_id] = dish_counts.get(item.dish_id, 0) + item.quantity
     return restaurant_counts, dish_counts
+
+
+def _sort_prefix(restaurant, sort: str | None) -> tuple:
+    if sort == "delivery_time":
+        return (restaurant.delivery_minutes,)
+    if sort == "rating":
+        return (-restaurant.rating,)
+    return ()
+
+
+def _passes_filters(restaurant, filters: FeedFilters, ordered_ids: frozenset[int]) -> bool:
+    if filters.cuisine is not None and filters.cuisine.casefold() not in {name.casefold() for name in restaurant.cuisines}:
+        return False
+    if filters.minimum_rating is not None and restaurant.rating < filters.minimum_rating:
+        return False
+    if filters.price_band is not None and restaurant.price_band != filters.price_band:
+        return False
+    if filters.already_ordered is True and restaurant.restaurant_id not in ordered_ids:
+        return False
+    if filters.already_ordered is False and restaurant.restaurant_id in ordered_ids:
+        return False
+    if filters.free_delivery is True and not restaurant.free_delivery:
+        return False
+    if filters.maximum_delivery_minutes is not None and restaurant.delivery_minutes > filters.maximum_delivery_minutes:
+        return False
+    if filters.meal_voucher is True and not restaurant.accepts_meal_voucher:
+        return False
+    return True
 
 
 def _restaurant_matches(restaurant, dishes: list[_Dish], catalog: Catalog, keywords: tuple[str, ...]) -> bool:
