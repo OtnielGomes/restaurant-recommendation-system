@@ -6,10 +6,10 @@ from datetime import datetime
 from recommendation.catalog import Catalog, load_catalog, turno_of
 
 SECTION_LIMIT = 5
-PARA_VOCE = "Para você"
-SEUS_PRATOS = "Seus pratos"
-MAIS_PEDIDOS = "Mais pedidos"
-COZINHAS = "Cozinhas"
+FOR_YOU = "Para você"
+YOUR_DISHES = "Seus pratos"
+MOST_ORDERED = "Mais pedidos"
+CUISINES = "Cozinhas"
 _LATEST_SEARCHES = 20
 
 
@@ -60,15 +60,17 @@ def session_feed(
     dish_by_id = {dish.dish_id: dish for dish in dishes}
     keywords = _district_keywords(loaded, session_district_id)
 
-    restaurant_notes, dish_notes, turno_items = _consumer_signals(loaded, consumer_id, turno, dish_by_id)
+    restaurant_notes, dish_notes, turno_by_restaurant, turno_by_dish = _consumer_signals(
+        loaded, consumer_id, turno, dish_by_id
+    )
     restaurant_popularity, dish_popularity = _popularity(loaded, session_district_id, dish_by_id)
 
-    para_voce = sorted(
+    for_you = sorted(
         serving,
         key=lambda restaurant: (
             restaurant.restaurant_id not in restaurant_notes or restaurant_notes[restaurant.restaurant_id] is None,
             -(restaurant_notes.get(restaurant.restaurant_id) or 0),
-            -turno_items["restaurant"].get(restaurant.restaurant_id, 0),
+            -turno_by_restaurant.get(restaurant.restaurant_id, 0),
             not bool(restaurant.cuisines & consumer.preferences),
             not _restaurant_matches(restaurant, dishes, loaded, keywords),
             -restaurant_popularity.get(restaurant.restaurant_id, 0),
@@ -76,12 +78,12 @@ def session_feed(
             restaurant.restaurant_id,
         ),
     )
-    seus_pratos = sorted(
+    your_dishes = sorted(
         [dish for dish in dishes if dish.dish_id in dish_notes],
         key=lambda dish: (
             dish_notes[dish.dish_id] is None,
             -(dish_notes[dish.dish_id] or 0),
-            -turno_items["dish"].get(dish.dish_id, 0),
+            -turno_by_dish.get(dish.dish_id, 0),
             dish.cuisine not in consumer.preferences,
             not _text_matches(keywords, _dish_texts(dish, loaded)),
             -dish_popularity.get(dish.dish_id, 0),
@@ -89,7 +91,7 @@ def session_feed(
             dish.dish_id,
         ),
     )
-    mais_pedidos = sorted(
+    most_ordered = sorted(
         serving,
         key=lambda restaurant: (
             -restaurant_popularity.get(restaurant.restaurant_id, 0),
@@ -102,8 +104,8 @@ def session_feed(
         cuisine_popularity[dish.cuisine] = cuisine_popularity.get(dish.cuisine, 0) + dish_popularity.get(
             dish.dish_id, 0
         )
-    consumed_cuisines = {dish_by_id[dish_id].cuisine for dish_id in turno_items["dish"] if dish_id in dish_by_id}
-    cozinhas = sorted(
+    consumed_cuisines = {dish_by_id[dish_id].cuisine for dish_id in turno_by_dish if dish_id in dish_by_id}
+    cuisines = sorted(
         set(dish.cuisine for dish in dishes),
         key=lambda cuisine: (
             cuisine not in consumed_cuisines,
@@ -115,15 +117,15 @@ def session_feed(
     )
 
     sections = [
-        (PARA_VOCE, tuple(FeedRestaurant(item.restaurant_id, item.name) for item in para_voce[:SECTION_LIMIT])),
+        (FOR_YOU, tuple(FeedRestaurant(item.restaurant_id, item.name) for item in for_you[:SECTION_LIMIT])),
         (
-            SEUS_PRATOS,
+            YOUR_DISHES,
             tuple(
-                FeedDish(item.dish_id, item.name, item.restaurant_id) for item in seus_pratos[:SECTION_LIMIT]
+                FeedDish(item.dish_id, item.name, item.restaurant_id) for item in your_dishes[:SECTION_LIMIT]
             ),
         ),
-        (MAIS_PEDIDOS, tuple(FeedRestaurant(item.restaurant_id, item.name) for item in mais_pedidos[:SECTION_LIMIT])),
-        (COZINHAS, tuple(FeedCuisine(name) for name in cozinhas[:SECTION_LIMIT])),
+        (MOST_ORDERED, tuple(FeedRestaurant(item.restaurant_id, item.name) for item in most_ordered[:SECTION_LIMIT])),
+        (CUISINES, tuple(FeedCuisine(name) for name in cuisines[:SECTION_LIMIT])),
     ]
     return [FeedSection(name, items) for name, items in sections if items]
 
@@ -159,7 +161,7 @@ def _consumer_signals(
     consumer_id: int,
     turno: str,
     dish_by_id: dict[int, _Dish],
-) -> tuple[dict[int, int | None], dict[int, int | None], dict[str, dict[int, int]]]:
+) -> tuple[dict[int, int | None], dict[int, int | None], dict[int, int], dict[int, int]]:
     restaurant_notes: dict[int, int | None] = {}
     dish_notes: dict[int, int | None] = {}
     turno_restaurants: dict[int, int] = {}
@@ -176,10 +178,7 @@ def _consumer_signals(
         if order.turno == turno:
             turno_restaurants[dish.restaurant_id] = turno_restaurants.get(dish.restaurant_id, 0) + item.quantity
             turno_dishes[dish.dish_id] = turno_dishes.get(dish.dish_id, 0) + item.quantity
-    return restaurant_notes, dish_notes, {
-        "restaurant": turno_restaurants,
-        "dish": turno_dishes,
-    }
+    return restaurant_notes, dish_notes, turno_restaurants, turno_dishes
 
 
 def _keep_best_note(notes: dict[int, int | None], key: int, note: int | None) -> None:
@@ -229,4 +228,4 @@ def _dish_texts(dish: _Dish, catalog: Catalog) -> tuple[str, ...]:
 
 def _text_matches(keywords: tuple[str, ...], texts) -> bool:
     folded = [text.casefold() for text in texts]
-    return any(keyword in text or text in keyword for keyword in keywords for text in folded)
+    return any(keyword in text for keyword in keywords for text in folded)

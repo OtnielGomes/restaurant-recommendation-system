@@ -35,6 +35,7 @@ def _catalog() -> Catalog:
         1: _restaurant(1, 1, {1}, {"italiana"}),
         2: _restaurant(2, 2, {1}, {"mexicana"}),
         3: _restaurant(3, 9, {9}, {"japonesa"}),
+        4: _restaurant(4, 1, {1}, {"arabe"}),
     }
     orders = {
         10: Order(10, 1, 1, datetime(2026, 11, 20, 20, 0, 0), 1),
@@ -77,9 +78,9 @@ def test_morning_session_returns_the_four_sections_in_order():
         "Mais pedidos",
         "Cozinhas",
     ]
-    assert [item.restaurant_id for item in sections[0].items] == [1, 2]
+    assert [item.restaurant_id for item in sections[0].items] == [1, 2, 4]
     assert [item.dish_id for item in sections[1].items] == [100]
-    assert [item.restaurant_id for item in sections[2].items] == [1, 2]
+    assert [item.restaurant_id for item in sections[2].items] == [1, 2, 4]
     assert [item.name for item in sections[3].items] == ["italiana", "mexicana"]
 
 
@@ -118,4 +119,4 @@ def test_mais_pedidos_counts_night_orders_in_a_morning_session():
     sections = session_feed(1, 1, MORNING, catalog=_catalog())
     mais = next(section for section in sections if section.name == "Mais pedidos")
 
-    assert [item.restaurant_id for item in mais.items] == [1, 2]
+    assert [item.restaurant_id for item in mais.items] == [1, 2, 4]
