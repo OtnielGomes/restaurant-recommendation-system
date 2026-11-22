@@ -66,13 +66,6 @@ def session_feed(
         for restaurant in loaded.restaurants.values()
         if session_district_id in restaurant.service_district_ids
     ]
-    if keyword:
-        folded = keyword.casefold()
-        serving = [
-            restaurant
-            for restaurant in serving
-            if _restaurant_matches(restaurant, candidate_dishes, loaded, (folded,))
-        ]
     if filters is not None:
         ordered = consumer.ordered_restaurant_ids
         serving = [restaurant for restaurant in serving if _passes_filters(restaurant, filters, ordered)]
@@ -80,6 +73,8 @@ def session_feed(
     dishes = [dish for dish in candidate_dishes if dish.restaurant_id in serving_ids]
     dish_by_id = {dish.dish_id: dish for dish in dishes}
     keywords = _district_keywords(loaded, consumer_id, session_district_id)
+    if keyword:
+        keywords = (keyword.casefold(),) + keywords
 
     restaurant_notes, dish_notes, turno_by_restaurant, turno_by_dish = _consumer_signals(
         loaded, consumer_id, turno, dish_by_id

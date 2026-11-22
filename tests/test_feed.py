@@ -122,30 +122,30 @@ def test_mais_pedidos_counts_night_orders_in_a_morning_session():
     assert [item.restaurant_id for item in mais.items] == [1, 2, 4]
 
 
-def test_a_keyword_keeps_a_listed_ingredient_and_drops_a_restaurant_that_does_not_match():
-    catalog = _catalog()
+def test_a_keyword_ranks_a_listed_ingredient_and_keeps_a_restaurant_that_does_not_match():
+    restaurants = {
+        1: _restaurant(1, 1, {1}, set()),
+        2: _restaurant(2, 1, {1}, set()),
+    }
     catalog = Catalog(
-        consumers=catalog.consumers,
-        restaurants=catalog.restaurants,
-        districts=catalog.districts,
-        dishes=catalog.dishes,
-        orders=catalog.orders,
-        order_items=catalog.order_items,
-        ingredients_by_dish={100: frozenset({"mussarela"})},
-        searches=catalog.searches,
-        destaques=catalog.destaques,
+        consumers={1: Consumer(1, "Ada", 1, frozenset(), frozenset())},
+        restaurants=restaurants,
+        districts={1: "Pinheiros"},
+        dishes=(
+            {"dish_id": "100", "restaurant_id": "1", "name": "Pizza", "cuisine": "italiana"},
+            {"dish_id": "200", "restaurant_id": "2", "name": "Taco", "cuisine": "mexicana"},
+        ),
+        orders={},
+        order_items={},
+        ingredients_by_dish={200: frozenset({"mussarela"})},
+        searches={},
+        destaques={},
     )
 
     sections = session_feed(1, 1, MORNING, catalog=catalog, keyword="Mussarela")
     shown = [item.restaurant_id for section in sections if section.name == "Para você" for item in section.items]
 
-    assert shown == [1]
-    assert all(
-        item.restaurant_id == 1
-        for section in sections
-        if section.name == "Seus pratos"
-        for item in section.items
-    )
+    assert shown == [2, 1]
 
 
 def test_only_the_latest_twenty_searches_for_this_consumer_and_district_change_order():
