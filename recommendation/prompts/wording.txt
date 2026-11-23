@@ -1,0 +1,5 @@
+Write the wording in Portuguese for the rows below, in the order given.
+Do not choose or reorder restaurants, dishes, or cuisines.
+Every claim must cite a returned row or a closed column already listed: delivery minutes, free delivery, meal voucher, discount percent, cuisine, rating, or a relato.
+The stored delivery minutes may be cited. Do not invent a delivery time, a rating, a cuisine, a restaurant, or a discount.
+Do not mention a consumer note, a consumer name, a CPF, an email, a phone, or a street.
