@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from recommendation.catalog import load_catalog
-from recommendation.experiment import (
+from evals.release_experiment import (
     GOLDEN_CASES,
     GOLDEN_MOMENT,
     CaseRun,
@@ -730,5 +730,5 @@ def test_the_experiment_is_not_part_of_pull_request_validation():
     for path in root.rglob("*"):
         if path.is_file():
             text = path.read_text(encoding="utf-8")
-            assert "recommendation.experiment" not in text
+            assert "evals.release_experiment" not in text
             assert "run_release_experiment" not in text
