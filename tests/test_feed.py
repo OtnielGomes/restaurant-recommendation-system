@@ -5,6 +5,7 @@ from datetime import datetime
 from recommendation.catalog import (
     Catalog,
     Consumer,
+    Destaque,
     Order,
     OrderItem,
     Restaurant,
@@ -293,3 +294,49 @@ def test_delivery_time_sort_reorders_restaurants_and_dishes_follow_their_restaur
     assert dish_ids(plain) == [100, 200]
     assert dish_ids(sorted_feed) == [200, 100]
     assert cuisines(plain) == cuisines(sorted_feed)
+
+
+def test_one_destaque_sits_above_para_voce():
+    base = _catalog()
+    morning_row = Destaque(2, restaurant_id=2, district_id=1, discount_percent=15, turno="manha")
+    all_day = Destaque(1, restaurant_id=1, district_id=1, discount_percent=37, turno=None)
+    other_district = Destaque(3, restaurant_id=4, district_id=9, discount_percent=50, turno="manha")
+    tied = Destaque(8, restaurant_id=4, district_id=1, discount_percent=10, turno="manha")
+    lower_id = Destaque(5, restaurant_id=1, district_id=1, discount_percent=20, turno="manha")
+
+    turno_wins = session_feed(
+        1,
+        1,
+        MORNING,
+        catalog=_with_destaques(base, morning_row, all_day, other_district),
+    )
+    assert [section.name for section in turno_wins][0] == "Destaque"
+    assert turno_wins[0].items[0].discount_percent == 15
+    assert turno_wins[0].items[0].restaurant_id == 2
+    assert turno_wins[1].name == "Para você"
+
+    id_wins = session_feed(
+        1,
+        1,
+        MORNING,
+        catalog=_with_destaques(base, tied, lower_id),
+    )
+    assert id_wins[0].items[0].destaque_id == 5
+    assert id_wins[0].items[0].discount_percent == 20
+
+    empty = session_feed(1, 1, MORNING, catalog=_with_destaques(base, other_district))
+    assert [section.name for section in empty][0] == "Para você"
+
+
+def _with_destaques(catalog: Catalog, *rows: Destaque) -> Catalog:
+    return Catalog(
+        consumers=catalog.consumers,
+        restaurants=catalog.restaurants,
+        districts=catalog.districts,
+        dishes=catalog.dishes,
+        orders=catalog.orders,
+        order_items=catalog.order_items,
+        ingredients_by_dish=catalog.ingredients_by_dish,
+        searches=catalog.searches,
+        destaques={row.destaque_id: row for row in rows},
+    )

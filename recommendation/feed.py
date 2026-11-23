@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from recommendation.catalog import Catalog, load_catalog, turno_of
+from recommendation.catalog import Catalog, Destaque, load_catalog, turno_of
 
 SECTION_LIMIT = 5
 FOR_YOU = "Para você"
@@ -32,9 +32,16 @@ class FeedCuisine:
 
 
 @dataclass(frozen=True)
+class FeedDestaque:
+    destaque_id: int
+    restaurant_id: int
+    discount_percent: int
+
+
+@dataclass(frozen=True)
 class FeedSection:
     name: str
-    items: tuple[FeedRestaurant, ...] | tuple[FeedDish, ...] | tuple[FeedCuisine, ...]
+    items: tuple[FeedRestaurant, ...] | tuple[FeedDish, ...] | tuple[FeedCuisine, ...] | tuple[FeedDestaque, ...]
 
 
 @dataclass(frozen=True)
@@ -135,7 +142,14 @@ def session_feed(
         ),
     )
 
+    destaque = _select_destaque(loaded, session_district_id, turno)
     sections = [
+        (
+            "Destaque",
+            (FeedDestaque(destaque.destaque_id, destaque.restaurant_id, destaque.discount_percent),)
+            if destaque is not None
+            else (),
+        ),
         (FOR_YOU, tuple(FeedRestaurant(item.restaurant_id, item.name) for item in for_you[:SECTION_LIMIT])),
         (
             YOUR_DISHES,
@@ -155,6 +169,17 @@ class _Dish:
     restaurant_id: int
     name: str
     cuisine: str
+
+
+def _select_destaque(catalog: Catalog, district_id: int, turno: str) -> Destaque | None:
+    matches = [
+        row
+        for row in catalog.destaques.values()
+        if row.district_id == district_id and (row.turno is None or row.turno == turno)
+    ]
+    if not matches:
+        return None
+    return min(matches, key=lambda row: (row.turno is None, row.destaque_id))
 
 
 def _dishes(catalog: Catalog) -> list[_Dish]:
