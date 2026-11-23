@@ -230,9 +230,6 @@ export default function Page() {
           </p>
         </article>
       ) : null}
-      {feed && sections.length === 0 ? (
-        <p className="mt-8 text-white">Nenhuma seção tem itens com esse filtro.</p>
-      ) : null}
       {sections.map((section) => (
         <section key={section.name} className="mt-8">
           <h2 className="text-2xl text-white">{section.name}</h2>
