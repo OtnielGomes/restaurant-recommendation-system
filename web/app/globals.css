@@ -132,6 +132,7 @@ summary:focus-visible {
 
 .rail {
   display: flex;
+  max-width: 100%;
   gap: 0.75rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -177,6 +178,7 @@ summary:focus-visible {
 }
 
 .feed-in {
+  min-width: 0;
   animation: feed-in 400ms ease-out;
 }
 
