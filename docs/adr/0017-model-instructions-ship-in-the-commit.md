@@ -1,3 +1,5 @@
 # Model instructions ship in the commit
 
+ADR 0018 moves this folder to `api/recommendation/prompts/`, except `judge.txt`, which moves to `evals/prompts/` with the experiment that calls it. The rest of this note still applies.
+
 The model receives instruction text for the filter, a cuisine retry, the wording, and the judge. Each text is one current file in `recommendation/prompts/`: `filter.txt`, `filter_retry.txt`, `wording.txt`, and `judge.txt`. The version is the git commit that the release experiment scores, and a change ships in that same commit as the code that fills the file's slots. Older text stays in the file's git history. `filter.txt` includes the visitor sentence, and code fills that slot only after refusing a CPF, an email, a phone, a street, or a consumer name. On the feed the model receives only the wording and the judge. The commit that stops calling the filter deletes `filter.txt` and `filter_retry.txt`. Prompt Hub and a side-by-side `v1`/`v2`/`v3` set were rejected because ADR 0002 releases one commit and this application does not run two versions of the same instruction at once.
