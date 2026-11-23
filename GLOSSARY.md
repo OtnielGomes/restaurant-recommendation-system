@@ -12,6 +12,10 @@ _Avoid_: Cliente, plataforma
 The person who places orders and for whom a session is opened.
 _Avoid_: Cliente, usuário, conta
 
+**Visitante**:
+The person using the demo page, who picks which consumidor's feed to see. A visitante is not a consumidor and has no orders.
+_Avoid_: Cliente, usuário
+
 **Restaurante**:
 A food establishment that can be recommended. Markets, pharmacies, and pet shops are out of this context.
 _Avoid_: Estabelecimento, loja
@@ -29,7 +33,7 @@ A dish a restaurant serves. It exists even when a given consumer has never order
 _Avoid_: Cardápio, item do menu, SKU
 
 **Faixa de preço**:
-A restaurant's price level: baixa, media, or alta. The amount paid for a consumed item is a separate figure.
+A restaurant's price level: baixa, média, or alta. The amount paid for a consumed item is a separate figure.
 _Avoid_: Barato, médio, caro, ticket
 
 **Preferência declarada**:
@@ -113,7 +117,7 @@ One moment when a consumer looks for food in one district. It has a turno, and a
 _Avoid_: Visita, request
 
 **Turno**:
-The part of the day of a session, taken from the clock. Manhã is 05:00–10:59, almoço is 11:00–14:59, tarde is 15:00–17:59, and jantar is 18:00–04:59.
+The part of the day of a session, taken from the clock in São Paulo. Manhã is 05:00–10:59, almoço is 11:00–14:59, tarde is 15:00–17:59, and jantar is 18:00–04:59.
 _Avoid_: Horário, período
 
 **Busca**:
@@ -153,7 +157,7 @@ One offer shown above Para você when a stored row matches the session. The row 
 _Avoid_: Banner, cupom
 
 **Filtro**:
-An optional restriction that recalculates the same feed: cuisine, minimum rating, price band, already ordered or new only, free delivery, a maximum delivery time, or meal voucher.
+An optional restriction that recalculates the same feed: cuisine, minimum rating, price band, already ordered or new only, free delivery, a maximum delivery time, or meal voucher. It also hides a destaque whose restaurant fails it.
 _Avoid_: Faceta
 
 **Ordenação**:
