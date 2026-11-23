@@ -28,4 +28,10 @@ uv run python scripts/generate_relatos.py
 uv run python scripts/extend_session_feed.py
 ```
 
+With the Compose stack running, the feed page tests use `PLAYWRIGHT_BASE_URL` (default `http://localhost:3000`):
+
+```bash
+cd web && npx playwright install chromium && npx playwright test
+```
+
 Compose serves the API on port 8000 (`POST /feed`) and the web app on port 3000. Python dependencies come from `uv` (see [ADR 0012](docs/adr/0012-python-dependencies-use-uv.md)).
