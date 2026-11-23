@@ -107,6 +107,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
                           ? cuisineHref(query, session.consumer.consumer_id, session.districtId, item.name)
                           : undefined
                       }
+                      cuisineActive={item.kind === "cuisine" && first(query.cuisine)?.toLowerCase() === item.name.toLowerCase()}
                     />
                   ))}
                 </ul>
@@ -152,6 +153,10 @@ const CUISINE_ART: Record<string, string> = {
 
 function cuisineArt(name: string): string | undefined {
   return CUISINE_ART[name.toLowerCase()];
+}
+
+function cuisineLabel(name: string): string {
+  return CUISINE_LABEL[name.toLowerCase()] ?? name;
 }
 
 function FeedPage({
@@ -381,23 +386,24 @@ function itemKey(item: FeedItem): string {
   return `cuisine-${item.name}`;
 }
 
-function CuisineIllustration({ name, size = 96 }: { name: string; size?: 72 | 96 }) {
+function CuisineMarker({ name }: { name: string }) {
   const src = cuisineArt(name);
   if (!src) return null;
-  const box = size === 96 ? "absolute inset-0 h-24 w-24" : "h-[72px] w-[72px] shrink-0";
-  return <img src={src} alt="" width={size} height={size} className={`${box} object-cover`} />;
+  return <img src={src} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover" />;
 }
 
-function FeedCard({ item, cuisineHref: href }: { item: FeedItem; cuisineHref?: string }) {
+function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: FeedItem; cuisineHref?: string; cuisineActive?: boolean }) {
   if (item.kind === "cuisine") {
+    const src = cuisineArt(item.name);
     return (
       <li>
-        <a
-          className="control relative grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full bg-[#fff7f4] px-2 text-center text-sm break-words text-[#3b1515]"
-          href={href}
-        >
-          <CuisineIllustration name={item.name} />
-          <span className="relative">{item.name}</span>
+        <a className="cuisine-link control" href={href} aria-current={cuisineActive ? "true" : undefined}>
+          {src ? (
+            <img className="cuisine-art" src={src} alt="" width={96} height={96} />
+          ) : (
+            <span className="cuisine-art cuisine-art-plain" />
+          )}
+          <span className="cuisine-name">{cuisineLabel(item.name)}</span>
         </a>
       </li>
     );
@@ -405,7 +411,7 @@ function FeedCard({ item, cuisineHref: href }: { item: FeedItem; cuisineHref?: s
   if (item.kind === "dish") {
     return (
       <li className="flex w-72 shrink-0 gap-3 border-l-8 border-[#9f1d1d] bg-[#fff7f4] p-4">
-        <CuisineIllustration name={item.cuisine} size={72} />
+        <CuisineMarker name={item.cuisine} />
         <div>
           <p className="font-display text-xl break-words">{item.name}</p>
           <p className="text-sm break-words">{item.restaurant_name}</p>

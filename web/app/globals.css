@@ -24,6 +24,48 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
+.cuisine-link {
+  display: flex;
+  width: 6rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  color: #3b1515;
+  text-align: center;
+  text-decoration: none;
+}
+
+.cuisine-art {
+  width: 6rem;
+  height: 6rem;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+.cuisine-art-plain {
+  display: block;
+  box-sizing: border-box;
+  border: 1px solid #f3d6d0;
+  background: #fff7f4;
+}
+
+.cuisine-link[aria-current="true"] .cuisine-art {
+  outline: 2px solid #9f1d1d;
+  outline-offset: 2px;
+}
+
+.cuisine-name {
+  font-size: 0.875rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.cuisine-link:hover .cuisine-name {
+  text-decoration: underline;
+  text-decoration-color: #9f1d1d;
+  text-decoration-thickness: 2px;
+}
+
 .discount-stamp {
   display: inline-block;
   border: 2px solid #9f1d1d;
@@ -84,7 +126,7 @@ summary:focus-visible {
 
   .rail.tokens > li {
     width: 6rem !important;
-    height: 6rem;
+    height: auto;
   }
 }
 

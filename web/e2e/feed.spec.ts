@@ -111,6 +111,37 @@ test("the destaque names the restaurant and the discount", async ({ page }) => {
   await expect(band.locator("img")).toHaveCount(0);
 });
 
+test("a cuisine name is accented and sits below its illustration", async ({ page }) => {
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  const link = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").getByRole("link", { name: "saudável", exact: true });
+  await expect(link).toHaveAttribute("href", /[?&]cuisine=saudavel(?:&|$)/);
+  const image = link.locator("img");
+  const name = link.getByText("saudável", { exact: true });
+  const imageBox = await image.boundingBox();
+  const nameBox = await name.boundingBox();
+  expect(imageBox).not.toBeNull();
+  expect(nameBox).not.toBeNull();
+  expect(nameBox!.y).toBeGreaterThanOrEqual((imageBox?.y ?? 0) + (imageBox?.height ?? 0) - 1);
+});
+
+test("the active cuisine is outlined and the others stay available", async ({ page }) => {
+  await page.goto("/?consumer_id=1&session_district_id=1&cuisine=saudavel");
+  const section = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..");
+  const current = section.getByRole("link", { name: "saudável", exact: true });
+  await expect(current).toHaveAttribute("aria-current", "true");
+  await expect(current.locator("img")).toHaveCSS("outline-color", "rgb(159, 29, 29)");
+  const other = section.getByRole("link", { name: "mexicana", exact: true });
+  await expect(other).toBeVisible();
+  await expect(other).not.toHaveAttribute("aria-current", "true");
+});
+
+test("a cuisine link shows a hover state", async ({ page }) => {
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  const link = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").getByRole("link", { name: "saudável", exact: true });
+  await link.hover();
+  await expect(link.getByText("saudável")).toHaveCSS("text-decoration-line", "underline");
+});
+
 test("cuisine tokens and dish cards show a fixed illustration", async ({ page }) => {
   await page.goto("/");
   const token = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").locator("img").first();
@@ -119,8 +150,8 @@ test("cuisine tokens and dish cards show a fixed illustration", async ({ page })
   await expect(token).toHaveAttribute("height", "96");
   const dish = page.getByRole("heading", { name: "Seus pratos" }).locator("xpath=..").locator("img").first();
   await expect(dish).toHaveAttribute("alt", "");
-  await expect(dish).toHaveAttribute("width", "72");
-  await expect(dish).toHaveAttribute("height", "72");
+  await expect(dish).toHaveAttribute("width", "40");
+  await expect(dish).toHaveAttribute("height", "40");
   await expect(page.locator("#feed article img")).toHaveCount(0);
 });
 
