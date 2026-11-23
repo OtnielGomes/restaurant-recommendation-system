@@ -419,15 +419,23 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
       </li>
     );
   }
+  const extras = restaurantExtras(item);
   return (
-    <li className="flex w-56 shrink-0 flex-col gap-2 bg-[#fff7f4] p-4">
+    <li className="flex w-56 shrink-0 flex-col gap-1 bg-white p-4">
       <p className="font-display text-xl break-words">{item.name}</p>
-      <p className="tabular-nums">{ratingFormat.format(item.rating)}</p>
-      <p className="tabular-nums">{minutesFormat.format(item.delivery_minutes)} min</p>
-      <p>{PRICE_LABEL[item.price_band] ?? item.price_band}</p>
-      {item.free_delivery ? <p>Entrega grátis</p> : null}
-      {item.meal_voucher ? <p>Aceita vale-refeição</p> : null}
-      {item.already_ordered ? <p>Você já pediu aqui</p> : null}
+      <p className="tabular-nums">
+        nota {ratingFormat.format(item.rating)} · {minutesFormat.format(item.delivery_minutes)} min · faixa{" "}
+        {PRICE_LABEL[item.price_band] ?? item.price_band}
+      </p>
+      {extras ? <p className="text-sm">{extras}</p> : null}
+      {item.already_ordered ? <p className="text-sm italic">Você já pediu aqui</p> : null}
     </li>
   );
+}
+
+function restaurantExtras(item: RestaurantItem): string | null {
+  const parts = [item.free_delivery ? "Entrega grátis" : null, item.meal_voucher ? "Aceita vale-refeição" : null].filter(
+    (part) => part !== null,
+  );
+  return parts.length > 0 ? parts.join(" · ") : null;
 }

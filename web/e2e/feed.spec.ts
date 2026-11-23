@@ -111,6 +111,23 @@ test("the destaque names the restaurant and the discount", async ({ page }) => {
   await expect(band.locator("img")).toHaveCount(0);
 });
 
+test("a restaurant row labels the rating, the time, and the price band", async ({ page }) => {
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  const section = page.getByRole("heading", { name: "Para você" }).locator("xpath=..");
+  const mesa = section.getByRole("listitem").filter({ hasText: "Mesa da Praça" });
+  await expect(mesa).toContainText("nota 4,7 · 69 min · faixa média");
+  await expect(mesa.getByText("Você já pediu aqui")).toHaveCSS("font-style", "italic");
+  await expect(mesa).not.toContainText("Entrega grátis");
+  await expect(mesa).not.toContainText("Aceita vale-refeição");
+  await expect(mesa).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  const casa = section.getByRole("listitem").filter({ hasText: "Casa da Praça" });
+  await expect(casa).toContainText("nota 3,1 · 51 min · faixa alta");
+  await expect(casa).toContainText("Entrega grátis · Aceita vale-refeição");
+  const atelie = section.getByRole("listitem").filter({ hasText: "Ateliê do Largo" });
+  await expect(atelie).toContainText("Aceita vale-refeição");
+  await expect(atelie).not.toContainText("Entrega grátis");
+});
+
 test("a cuisine name is accented and sits below its illustration", async ({ page }) => {
   await page.goto("/?consumer_id=1&session_district_id=1");
   const link = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").getByRole("link", { name: "saudável", exact: true });
