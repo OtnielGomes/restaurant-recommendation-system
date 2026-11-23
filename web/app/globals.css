@@ -126,6 +126,10 @@ summary:focus-visible {
   padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 
+.session-bar select {
+  max-width: 11rem;
+}
+
 .section-title {
   text-wrap: balance;
 }

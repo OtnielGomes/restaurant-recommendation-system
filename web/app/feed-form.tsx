@@ -93,6 +93,7 @@ export function FeedForm({
             ))}
           </select>
         </label>
+        <span className="inline-flex items-center gap-2">
         <span>· em</span>
         <label>
           <span className="sr-only">Distrito</span>
@@ -113,6 +114,7 @@ export function FeedForm({
             ))}
           </select>
         </label>
+        </span>
       </header>
       <main className="safe grid gap-4 px-6 py-6">
       <div>
