@@ -80,10 +80,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       results={
         <>
           {feed.destaque ? (
-            <article className="bg-[#f3d6d0] p-6">
-              <h2 className="text-sm text-[#9f1d1d]">Destaque</h2>
-              <p className="font-display text-6xl tabular-nums text-[#9f1d1d]">{percent.format(feed.destaque.discount_percent / 100)}</p>
-              <p className="font-display text-2xl break-words text-[#3b1515]">{feed.destaque.restaurant_name}</p>
+            <article className="border-b border-[#f3d6d0] pb-6">
+              <p className="text-sm text-[#9f1d1d]">Destaque</p>
+              <h2 className="font-display mt-1 text-4xl break-words text-[#3b1515]">{feed.destaque.restaurant_name}</h2>
+              <p className="discount-stamp mt-3">{discountLabel(feed.destaque.discount_percent)}</p>
             </article>
           ) : null}
           {sections.length === 0 ? (
@@ -96,8 +96,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
           ) : (
             sections.map((section) => (
               <section key={section.name} className="mt-8">
-                <h2 className="text-2xl text-[#3b1515]">{section.name}</h2>
-                <ul className={section.name === "Cozinhas" ? "rail tokens mt-3" : "rail mt-3"}>
+                <h2 className="section-title text-2xl text-[#3b1515]">{section.name}</h2>
+                <ul className={railClass(section)} tabIndex={0}>
                   {section.items.map((item) => (
                     <FeedCard
                       key={itemKey(item)}
@@ -107,6 +107,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
                           ? cuisineHref(query, session.consumer.consumer_id, session.districtId, item.name)
                           : undefined
                       }
+                      cuisineActive={item.kind === "cuisine" && first(query.cuisine)?.toLowerCase() === item.name.toLowerCase()}
                     />
                   ))}
                 </ul>
@@ -119,7 +120,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   );
 }
 
-const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
+const wholeNumber = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+
+function discountLabel(discountPercent: number): string {
+  return `${wholeNumber.format(discountPercent)}% de desconto`;
+}
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const minutesFormat = new Intl.NumberFormat("pt-BR");
 
@@ -150,6 +155,10 @@ function cuisineArt(name: string): string | undefined {
   return CUISINE_ART[name.toLowerCase()];
 }
 
+function cuisineLabel(name: string): string {
+  return CUISINE_LABEL[name.toLowerCase()] ?? name;
+}
+
 function FeedPage({
   consumers,
   districts,
@@ -172,19 +181,18 @@ function FeedPage({
       <a className="skip control" href="#feed">
         Pular para o feed
       </a>
-      <main className="safe mx-auto max-w-5xl px-6 py-6 text-[#3b1515]">
-        <FeedForm
-          consumers={consumers}
-          districts={districts}
-          query={query}
-          chips={chips}
-          heading={heading}
-          deliveryLine={deliveryLine}
-        />
-        <div id="feed" className="feed-in mt-6" aria-live="polite">
+      <FeedForm
+        consumers={consumers}
+        districts={districts}
+        query={query}
+        chips={chips}
+        heading={heading}
+        deliveryLine={deliveryLine}
+      >
+        <div id="feed" className="feed-in mt-2" aria-live="polite">
           {results}
         </div>
-      </main>
+      </FeedForm>
     </>
   );
 }
@@ -342,7 +350,8 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
     rows.push({ label, removeLabel, href: `/?${params.toString()}` });
   };
   add("keyword", first(query.keyword)?.trim(), first(query.keyword)?.trim() ?? "", "Remover busca");
-  add("cuisine", first(query.cuisine), CUISINE_LABEL[first(query.cuisine) ?? ""] ?? first(query.cuisine) ?? "", "Remover cozinha");
+  const cuisine = first(query.cuisine);
+  add("cuisine", cuisine, cuisineLabel(cuisine ?? ""), `Remover cozinha: ${cuisineLabel(cuisine ?? "")}`);
   add("minimum_rating", first(query.minimum_rating), `nota ${first(query.minimum_rating)}`, "Remover nota média mínima");
   add("price_band", first(query.price_band), PRICE_LABEL[first(query.price_band) ?? ""] ?? "", "Remover faixa de preço");
   add("already_ordered", first(query.already_ordered), "histórico", "Remover histórico");
@@ -371,29 +380,36 @@ function cuisineHref(query: SearchParams, consumerId: number, districtId: number
   return `/?${params.toString()}`;
 }
 
+function railClass(section: { name: string; items: FeedItem[] }): string {
+  if (section.name === "Cozinhas") return "rail tokens mt-3";
+  if (section.items[0]?.kind === "restaurant") return "rail rows mt-3";
+  return "rail mt-3";
+}
+
 function itemKey(item: FeedItem): string {
   if (item.kind === "restaurant") return `restaurant-${item.restaurant_id}`;
   if (item.kind === "dish") return `dish-${item.dish_id}`;
   return `cuisine-${item.name}`;
 }
 
-function CuisineIllustration({ name, size = 96 }: { name: string; size?: 72 | 96 }) {
+function CuisineMarker({ name }: { name: string }) {
   const src = cuisineArt(name);
   if (!src) return null;
-  const box = size === 96 ? "absolute inset-0 h-24 w-24" : "h-[72px] w-[72px] shrink-0";
-  return <img src={src} alt="" width={size} height={size} className={`${box} object-cover`} />;
+  return <img src={src} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover" />;
 }
 
-function FeedCard({ item, cuisineHref: href }: { item: FeedItem; cuisineHref?: string }) {
+function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: FeedItem; cuisineHref?: string; cuisineActive?: boolean }) {
   if (item.kind === "cuisine") {
+    const src = cuisineArt(item.name);
     return (
       <li>
-        <a
-          className="control relative grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full bg-[#fff7f4] px-2 text-center text-sm break-words text-[#3b1515]"
-          href={href}
-        >
-          <CuisineIllustration name={item.name} />
-          <span className="relative">{item.name}</span>
+        <a className="cuisine-link control" href={href} aria-current={cuisineActive ? "true" : undefined}>
+          {src ? (
+            <img className="cuisine-art" src={src} alt="" width={96} height={96} />
+          ) : (
+            <span className="cuisine-art cuisine-art-plain" />
+          )}
+          <span className="cuisine-name">{cuisineLabel(item.name)}</span>
         </a>
       </li>
     );
@@ -401,7 +417,7 @@ function FeedCard({ item, cuisineHref: href }: { item: FeedItem; cuisineHref?: s
   if (item.kind === "dish") {
     return (
       <li className="flex w-72 shrink-0 gap-3 border-l-8 border-[#9f1d1d] bg-[#fff7f4] p-4">
-        <CuisineIllustration name={item.cuisine} size={72} />
+        <CuisineMarker name={item.cuisine} />
         <div>
           <p className="font-display text-xl break-words">{item.name}</p>
           <p className="text-sm break-words">{item.restaurant_name}</p>
@@ -409,15 +425,23 @@ function FeedCard({ item, cuisineHref: href }: { item: FeedItem; cuisineHref?: s
       </li>
     );
   }
+  const extras = restaurantExtras(item);
   return (
-    <li className="flex w-56 shrink-0 flex-col gap-2 bg-[#fff7f4] p-4">
+    <li className="flex w-56 shrink-0 flex-col gap-1 bg-white p-4">
       <p className="font-display text-xl break-words">{item.name}</p>
-      <p className="tabular-nums">{ratingFormat.format(item.rating)}</p>
-      <p className="tabular-nums">{minutesFormat.format(item.delivery_minutes)} min</p>
-      <p>{PRICE_LABEL[item.price_band] ?? item.price_band}</p>
-      {item.free_delivery ? <p>Entrega grátis</p> : null}
-      {item.meal_voucher ? <p>Aceita vale-refeição</p> : null}
-      {item.already_ordered ? <p>Você já pediu aqui</p> : null}
+      <p className="tabular-nums">
+        nota {ratingFormat.format(item.rating)} · {minutesFormat.format(item.delivery_minutes)} min · faixa{" "}
+        {PRICE_LABEL[item.price_band] ?? item.price_band}
+      </p>
+      {extras ? <p className="text-sm">{extras}</p> : null}
+      {item.already_ordered ? <p className="text-sm italic">Você já pediu aqui</p> : null}
     </li>
   );
+}
+
+function restaurantExtras(item: RestaurantItem): string | null {
+  const parts = [item.free_delivery ? "Entrega grátis" : null, item.meal_voucher ? "Aceita vale-refeição" : null].filter(
+    (part) => part !== null,
+  );
+  return parts.length > 0 ? parts.join(" · ") : null;
 }

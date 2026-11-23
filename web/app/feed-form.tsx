@@ -1,7 +1,6 @@
 "use client";
 
 import Form from "next/form";
-import { useState } from "react";
 
 const CUISINES = [
   ["brasileira", "brasileira"],
@@ -53,6 +52,7 @@ export function FeedForm({
   chips,
   heading,
   deliveryLine,
+  children,
 }: {
   consumers: ConsumerOption[];
   districts: DistrictOption[];
@@ -60,12 +60,12 @@ export function FeedForm({
   chips: FilterChip[];
   heading: string;
   deliveryLine: string;
+  children: React.ReactNode;
 }) {
-  const [filtersOpen, setFiltersOpen] = useState(false);
   return (
-    <Form action="/" className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#f3d6d0] pb-3 text-sm">
-        <span>Vendo como</span>
+    <Form action="/" className="mx-auto max-w-5xl text-[#3b1515]">
+      <header className="session-bar flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+        <span>Ver o feed de</span>
         <label>
           <span className="sr-only">Consumidor</span>
           <select
@@ -93,10 +93,12 @@ export function FeedForm({
             ))}
           </select>
         </label>
+        <span className="inline-flex items-center gap-2">
+        <span>· em</span>
         <label>
-          Distrito
+          <span className="sr-only">Distrito</span>
           <select
-            className="control ml-2 bg-white p-2 text-[#3b1515]"
+            className="control bg-white p-2 text-[#3b1515]"
             name="session_district_id"
             autoComplete="off"
             defaultValue={query.districtId}
@@ -112,21 +114,17 @@ export function FeedForm({
             ))}
           </select>
         </label>
-      </div>
+        </span>
+      </header>
+      <main className="safe grid gap-4 px-6 py-6">
       <div>
         <h1 className="text-4xl text-[#3b1515]">{heading}</h1>
         <p className="mt-1 text-[#3b1515]">{deliveryLine}</p>
       </div>
       <div>
-        <button
-          className="control px-4 py-2 text-[#9f1d1d]"
-          type="button"
-          aria-expanded={filtersOpen}
-          onClick={() => setFiltersOpen((open) => !open)}
-        >
-          Filtros
-        </button>
-        <div className="grid gap-3 p-4 sm:grid-cols-2" hidden={!filtersOpen}>
+        <details {...(chips.length > 0 ? { open: true } : {})}>
+        <summary className="control filter-summary" role="button">Filtros</summary>
+        <div className="grid gap-3 p-4 sm:grid-cols-2">
           <label>
             Busca
             <input
@@ -218,19 +216,22 @@ export function FeedForm({
             Aplicar filtros
           </button>
         </div>
+        </details>
       </div>
       {chips.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {chips.map((chip) => (
             <li key={chip.removeLabel}>
-              <a className="control inline-block bg-white px-3 py-1 text-[#3b1515]" href={chip.href}>
-                <span className="sr-only">{chip.removeLabel}</span>
-                {chip.label}
+              <a className="control inline-flex items-center gap-2 bg-white px-3 py-1 text-[#3b1515]" href={chip.href} aria-label={chip.removeLabel}>
+                <span>{chip.label}</span>
+                <span aria-hidden="true">×</span>
               </a>
             </li>
           ))}
         </ul>
       ) : null}
+      {children}
+      </main>
     </Form>
   );
 }
