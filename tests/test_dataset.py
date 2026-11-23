@@ -7,7 +7,8 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
 FILES = [
     "districts.csv",
     "consumers.csv",
@@ -347,7 +348,7 @@ def contract_errors():
     relationships = (DATA / "relationships.txt").read_text(encoding="utf-8")
     if "20261116" not in relationships:
         errors.append("seed missing")
-    generator = DATA / "extend_session_feed.py"
+    generator = ROOT / "scripts" / "extend_session_feed.py"
     spec = importlib.util.spec_from_file_location("extend_session_feed", generator)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

@@ -5,7 +5,7 @@ import random
 from pathlib import Path
 
 SEED = 20261116
-DATA = Path(__file__).resolve().parent
+DATA = Path(__file__).resolve().parents[1] / "data"
 OUT = DATA / "relatos.csv"
 
 NOTES = [

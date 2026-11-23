@@ -5,7 +5,7 @@ import random
 from pathlib import Path
 
 SEED = 20261116
-DATA = Path(__file__).resolve().parent
+DATA = Path(__file__).resolve().parents[1] / "data"
 TURNOS = ("manha", "almoco", "tarde", "jantar")
 INGREDIENTS = {
     "mexicana": ["tortilha", "queijo", "guacamole", "pimenta", "feijao"],
