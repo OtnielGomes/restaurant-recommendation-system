@@ -128,6 +128,31 @@ test("a restaurant row labels the rating, the time, and the price band", async (
   await expect(atelie).not.toContainText("Entrega grátis");
 });
 
+test("phone rails peek ahead and desktop restaurants stack", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  await expect(page.getByRole("heading", { name: "Para você" })).toHaveCSS("text-wrap", "balance");
+  const list = page.getByRole("heading", { name: "Para você" }).locator("xpath=../ul");
+  await expect(list).toHaveCSS("scroll-snap-type", "x mandatory");
+  const endSpace = await list.evaluate((element) => parseFloat(getComputedStyle(element).paddingInlineEnd));
+  expect(endSpace).toBeGreaterThan(0);
+  const railBox = await list.boundingBox();
+  const peek = await list.getByRole("listitem").nth(1).boundingBox();
+  expect(railBox).not.toBeNull();
+  expect(peek).not.toBeNull();
+  expect(peek!.x).toBeLessThan((railBox?.x ?? 0) + (railBox?.width ?? 0));
+  expect(peek!.x + peek!.width).toBeGreaterThan((railBox?.x ?? 0) + (railBox?.width ?? 0));
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const first = await list.getByRole("listitem").nth(0).boundingBox();
+  const second = await list.getByRole("listitem").nth(1).boundingBox();
+  expect(second!.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0) - 1);
+  const cuisines = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=../ul");
+  const left = await cuisines.getByRole("listitem").nth(0).boundingBox();
+  const right = await cuisines.getByRole("listitem").nth(1).boundingBox();
+  expect(Math.abs((left?.y ?? 0) - (right?.y ?? 0))).toBeLessThan(8);
+});
+
 test("a cuisine name is accented and sits below its illustration", async ({ page }) => {
   await page.goto("/?consumer_id=1&session_district_id=1");
   const link = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").getByRole("link", { name: "saudável", exact: true });

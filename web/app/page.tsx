@@ -96,8 +96,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
           ) : (
             sections.map((section) => (
               <section key={section.name} className="mt-8">
-                <h2 className="text-2xl text-[#3b1515]">{section.name}</h2>
-                <ul className={section.name === "Cozinhas" ? "rail tokens mt-3" : "rail mt-3"}>
+                <h2 className="section-title text-2xl text-[#3b1515]">{section.name}</h2>
+                <ul className={railClass(section)}>
                   {section.items.map((item) => (
                     <FeedCard
                       key={itemKey(item)}
@@ -378,6 +378,12 @@ function cuisineHref(query: SearchParams, consumerId: number, districtId: number
   const current = first(query.cuisine);
   if (current?.toLowerCase() !== cuisine.toLowerCase()) params.set("cuisine", cuisine);
   return `/?${params.toString()}`;
+}
+
+function railClass(section: { name: string; items: FeedItem[] }): string {
+  if (section.name === "Cozinhas") return "rail tokens mt-3";
+  if (section.items[0]?.kind === "restaurant") return "rail rows mt-3";
+  return "rail mt-3";
 }
 
 function itemKey(item: FeedItem): string {
