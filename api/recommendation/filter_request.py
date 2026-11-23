@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Callable, Iterable
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -30,6 +31,23 @@ _DECIMAL_RATING = re.compile(r"(?<!\d)([0-5][.,]\d)(?!\d)")
 _DELIVERY = re.compile(r"tempo de entrega|entrega em|\d+\s*minutos", re.IGNORECASE)
 _DISTRICT_MENTION = re.compile(r"distrito d[aeo]\s+([A-Za-zÀ-ÿ]+)", re.IGNORECASE)
 _SQL = re.compile(r"\b(?:SELECT|INSERT|UPDATE|DELETE|DROP)\b", re.IGNORECASE)
+_SLOT = re.compile(r"\{([a-z_]+)\}")
+_PROMPTS = Path(__file__).parent / "prompts"
+_FILTER = (_PROMPTS / "filter.txt").read_text(encoding="utf-8").strip()
+_FILTER_RETRY = (_PROMPTS / "filter_retry.txt").read_text(encoding="utf-8").strip()
+
+
+def _fill(template: str, **slots: str) -> str:
+    return _SLOT.sub(lambda match: slots.get(match.group(1), match.group(0)), template)
+
+
+def _filter_instruction(district_names: Iterable[str], visitor_sentence: str) -> str:
+    return _fill(
+        _FILTER,
+        cuisines=", ".join(sorted(CUISINES)),
+        districts=", ".join(sorted(district_names)),
+        visitor_sentence=visitor_sentence,
+    )
 
 
 class RefusedRequest(Exception):
@@ -106,16 +124,9 @@ def interpret_request(
     district_names: Iterable[str] = (),
 ) -> InterpretedRequest:
     if _sensitive(sentence, names):
-        raise RefusedRequest()
+        raise RefusedRequest(_filter_instruction(district_names, "\n" + sentence))
 
-    instruction = (
-        "Fill the restaurant filter from the Portuguese sentence. "
-        "Cuisines: " + ", ".join(sorted(CUISINES)) + ". "
-        "Districts in the data: " + ", ".join(sorted(district_names)) + ". "
-        "Leave a field empty when the sentence does not decide it. "
-        "Delivery time, an unknown cuisine, and a district outside that list "
-        "are not filters; report them as not_in_data. Do not write a query."
-    )
+    instruction = _filter_instruction(district_names, "")
     draft: FilterDraft | None = None
     dropped_cuisine = False
     for attempt in range(2):
@@ -129,10 +140,10 @@ def interpret_request(
         dropped_cuisine = True
         if attempt == 1:
             break
-        instruction = (
-            f"The cuisine {raw.cuisine} is outside the closed list. "
-            "Choose one of: " + ", ".join(sorted(CUISINES)) + ", or leave cuisine empty. "
-            "Do not write a query."
+        instruction = _fill(
+            _FILTER_RETRY,
+            cuisine="" if raw.cuisine is None else raw.cuisine,
+            cuisines=", ".join(sorted(CUISINES)),
         )
 
     chosen = draft or FilterDraft()

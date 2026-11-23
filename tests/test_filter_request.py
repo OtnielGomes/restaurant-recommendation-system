@@ -1,5 +1,7 @@
 """Portuguese sentence fills the structured filter. The model is faked."""
 
+from pathlib import Path
+
 import pytest
 
 from api.recommendation.catalog import load_catalog
@@ -111,8 +113,48 @@ def test_sensitive_sentence_never_calls_the_model(sentence: str):
     def complete(_instruction: str) -> FilterDraft:
         raise AssertionError("model was called")
 
-    with pytest.raises(RefusedRequest):
+    with pytest.raises(RefusedRequest) as refused:
         interpret_request(sentence, complete, names=NAMES)
+
+    assert sentence in str(refused.value)
+    assert "Fill the restaurant filter" in str(refused.value)
+
+
+def test_model_call_loads_filter_files_and_keeps_the_instruction_text():
+    complete, calls = _complete([FilterDraft(cuisine="mexicana")])
+
+    interpret_request(
+        "Quero mexicana",
+        complete,
+        names=NAMES,
+        district_names=["Pinheiros", "Moema"],
+    )
+
+    assert calls[0] == (
+        "Fill the restaurant filter from the Portuguese sentence. "
+        "Cuisines: arabe, brasileira, italiana, japonesa, lanches, mexicana, pizza, saudavel. "
+        "Districts in the data: Moema, Pinheiros. "
+        "Leave a field empty when the sentence does not decide it. "
+        "Delivery time, an unknown cuisine, and a district outside that list "
+        "are not filters; report them as not_in_data. Do not write a query."
+    )
+    assert "Quero mexicana" not in calls[0]
+    prompts = Path(__file__).resolve().parents[1] / "api" / "recommendation" / "prompts"
+    assert "{visitor_sentence}" in (prompts / "filter.txt").read_text(encoding="utf-8")
+    assert "{cuisine}" in (prompts / "filter_retry.txt").read_text(encoding="utf-8")
+
+    retry, retry_calls = _complete(
+        [
+            FilterDraft(cuisine="tailandesa"),
+            FilterDraft(cuisine="mexicana"),
+        ]
+    )
+    interpret_request("Quero tailandesa", retry, names=NAMES, district_names=["Moema"])
+    assert retry_calls[1] == (
+        "The cuisine tailandesa is outside the closed list. "
+        "Choose one of: arabe, brasileira, italiana, japonesa, lanches, mexicana, pizza, saudavel, "
+        "or leave cuisine empty. Do not write a query."
+    )
 
 
 def test_sql_from_the_model_is_not_executed():

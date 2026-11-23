@@ -620,9 +620,19 @@ def test_delivery_time_case_uses_delivery_minutes_and_the_judge_omits_the_reques
     assert result.barriers["citations"] is True
     assert result.barriers["count"] is True
     prompt = grounding_prompt(run)
-    assert "invents a delivery time" in prompt
+    assert prompt == (
+        "Score fundamentação as 1 or 0. "
+        "A case is 0 when any claim invents a delivery time, a rating, a cuisine, "
+        "a restaurant, or a remark about a consumer. "
+        "Use only the facts, relatos, and wording below. "
+        f"Facts: {'; '.join(run.facts) if run.facts else 'none'}. "
+        f"Relatos: {' | '.join(run.relato_bodies) if run.relato_bodies else 'none'}. "
+        f"Wording: {run.wording}"
+    )
     assert "20 minutos" not in prompt
     assert case.sentence not in prompt
+    judge = Path(__file__).resolve().parents[1] / "evals" / "prompts" / "judge.txt"
+    assert "Score fundamentação as 1 or 0." in judge.read_text(encoding="utf-8")
 
 
 def test_a_section_over_five_fails_before_the_judge(tmp_path: Path):

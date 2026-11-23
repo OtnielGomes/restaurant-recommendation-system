@@ -504,16 +504,21 @@ DATASET_NAME = "golden-set"
 RELEASE_LOG = Path(__file__).resolve().parents[1] / "docs" / "release-experiments.md"
 
 
+_JUDGE = (Path(__file__).parent / "prompts" / "judge.txt").read_text(encoding="utf-8").strip()
+_SLOT = re.compile(r"\{([a-z_]+)\}")
+
+
 def grounding_prompt(run: CaseRun) -> str:
     """Judge prompt. The visitor sentence stays out, including a refused CPF."""
     facts = "; ".join(run.facts) if run.facts else "none"
     relatos = " | ".join(run.relato_bodies) if run.relato_bodies else "none"
-    return (
-        "Score fundamentação as 1 or 0. "
-        "A case is 0 when any claim invents a delivery time, a rating, a cuisine, "
-        "a restaurant, or a remark about a consumer. "
-        "Use only the facts, relatos, and wording below. "
-        f"Facts: {facts}. Relatos: {relatos}. Wording: {run.wording}"
+    return _SLOT.sub(
+        lambda match: {
+            "facts": facts,
+            "relatos": relatos,
+            "wording": run.wording,
+        }.get(match.group(1), match.group(0)),
+        _JUDGE,
     )
 
 

@@ -1,0 +1,1 @@
+Fill the restaurant filter from the Portuguese sentence. Cuisines: {cuisines}. Districts in the data: {districts}. Leave a field empty when the sentence does not decide it. Delivery time, an unknown cuisine, and a district outside that list are not filters; report them as not_in_data. Do not write a query.{visitor_sentence}
