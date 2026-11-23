@@ -41,7 +41,13 @@ class FeedDestaque:
 @dataclass(frozen=True)
 class FeedSection:
     name: str
-    items: tuple[FeedRestaurant, ...] | tuple[FeedDish, ...] | tuple[FeedCuisine, ...] | tuple[FeedDestaque, ...]
+    items: tuple[FeedRestaurant, ...] | tuple[FeedDish, ...] | tuple[FeedCuisine, ...]
+
+
+@dataclass(frozen=True)
+class SessionFeed:
+    destaque: FeedDestaque | None
+    sections: tuple[FeedSection, ...]
 
 
 @dataclass(frozen=True)
@@ -63,7 +69,7 @@ def session_feed(
     keyword: str | None = None,
     filters: FeedFilters | None = None,
     sort: str | None = None,
-) -> list[FeedSection]:
+) -> SessionFeed:
     loaded = catalog if catalog is not None else load_catalog()
     turno = turno_of(moment)
     consumer = loaded.consumers[consumer_id]
@@ -142,14 +148,7 @@ def session_feed(
         ),
     )
 
-    destaque = _select_destaque(loaded, session_district_id, turno)
     sections = [
-        (
-            "Destaque",
-            (FeedDestaque(destaque.destaque_id, destaque.restaurant_id, destaque.discount_percent),)
-            if destaque is not None
-            else (),
-        ),
         (FOR_YOU, tuple(FeedRestaurant(item.restaurant_id, item.name) for item in for_you[:SECTION_LIMIT])),
         (
             YOUR_DISHES,
@@ -160,7 +159,13 @@ def session_feed(
         (MOST_ORDERED, tuple(FeedRestaurant(item.restaurant_id, item.name) for item in most_ordered[:SECTION_LIMIT])),
         (CUISINES, tuple(FeedCuisine(name) for name in cuisines[:SECTION_LIMIT])),
     ]
-    return [FeedSection(name, items) for name, items in sections if items]
+    shown = _select_destaque(loaded, session_district_id, turno)
+    return SessionFeed(
+        destaque=None
+        if shown is None
+        else FeedDestaque(shown.destaque_id, shown.restaurant_id, shown.discount_percent),
+        sections=tuple(FeedSection(name, items) for name, items in sections if items),
+    )
 
 
 @dataclass(frozen=True)

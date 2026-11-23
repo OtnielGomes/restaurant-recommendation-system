@@ -71,7 +71,7 @@ def _catalog() -> Catalog:
 
 
 def test_morning_session_returns_the_four_sections_in_order():
-    sections = session_feed(1, 1, MORNING, catalog=_catalog())
+    sections = session_feed(1, 1, MORNING, catalog=_catalog()).sections
 
     assert [section.name for section in sections] == [
         "Para você",
@@ -101,7 +101,7 @@ def test_each_section_stops_at_five_and_an_empty_one_is_omitted():
         destaques={},
     )
 
-    sections = session_feed(1, 1, MORNING, catalog=catalog)
+    sections = session_feed(1, 1, MORNING, catalog=catalog).sections
 
     assert [section.name for section in sections] == ["Para você", "Mais pedidos", "Cozinhas"]
     assert [len(section.items) for section in sections] == [5, 5, 1]
@@ -109,7 +109,7 @@ def test_each_section_stops_at_five_and_an_empty_one_is_omitted():
 
 
 def test_a_restaurant_outside_the_service_area_stays_out_and_proximity_is_first():
-    sections = session_feed(1, 1, MORNING, catalog=_catalog())
+    sections = session_feed(1, 1, MORNING, catalog=_catalog()).sections
     shown = [item.restaurant_id for section in sections if section.name == "Mais pedidos" for item in section.items]
 
     assert 3 not in shown
@@ -117,7 +117,7 @@ def test_a_restaurant_outside_the_service_area_stays_out_and_proximity_is_first(
 
 
 def test_mais_pedidos_counts_night_orders_in_a_morning_session():
-    sections = session_feed(1, 1, MORNING, catalog=_catalog())
+    sections = session_feed(1, 1, MORNING, catalog=_catalog()).sections
     mais = next(section for section in sections if section.name == "Mais pedidos")
 
     assert [item.restaurant_id for item in mais.items] == [1, 2, 4]
@@ -143,7 +143,7 @@ def test_a_keyword_ranks_a_listed_ingredient_and_keeps_a_restaurant_that_does_no
         destaques={},
     )
 
-    sections = session_feed(1, 1, MORNING, catalog=catalog, keyword="Mussarela")
+    sections = session_feed(1, 1, MORNING, catalog=catalog, keyword="Mussarela").sections
     shown = [item.restaurant_id for section in sections if section.name == "Para você" for item in section.items]
 
     assert shown == [2, 1]
@@ -173,13 +173,13 @@ def test_only_the_latest_twenty_searches_for_this_consumer_and_district_change_o
         destaques={},
     )
 
-    sections = session_feed(1, 1, MORNING, catalog=catalog)
+    sections = session_feed(1, 1, MORNING, catalog=catalog).sections
     para_voce = next(section for section in sections if section.name == "Para você")
 
     assert [item.restaurant_id for item in para_voce.items] == [1, 2]
 
     searches[24] = Search(24, 1, 1, "R2", "manha", datetime(2026, 11, 21, 12, 2, 0))
-    matched = session_feed(1, 1, MORNING, catalog=catalog)
+    matched = session_feed(1, 1, MORNING, catalog=catalog).sections
     para_voce = next(section for section in matched if section.name == "Para você")
     assert [item.restaurant_id for item in para_voce.items] == [2, 1]
 
@@ -221,7 +221,7 @@ def test_a_minimum_rating_filter_drops_the_restaurant_and_its_dish_and_cuisine()
         MORNING,
         catalog=catalog,
         filters=FeedFilters(minimum_rating=4.5),
-    )
+    ).sections
 
     assert [item.restaurant_id for section in sections if section.name == "Para você" for item in section.items] == [2]
     assert [section.name for section in sections if section.name == "Seus pratos"] == []
@@ -276,8 +276,8 @@ def test_delivery_time_sort_reorders_restaurants_and_dishes_follow_their_restaur
         destaques={},
     )
 
-    plain = session_feed(1, 1, MORNING, catalog=catalog)
-    sorted_feed = session_feed(1, 1, MORNING, catalog=catalog, sort="delivery_time")
+    plain = session_feed(1, 1, MORNING, catalog=catalog).sections
+    sorted_feed = session_feed(1, 1, MORNING, catalog=catalog, sort="delivery_time").sections
 
     def ids(feed, name):
         return [item.restaurant_id for section in feed if section.name == name for item in section.items]
@@ -310,10 +310,10 @@ def test_one_destaque_sits_above_para_voce():
         MORNING,
         catalog=_with_destaques(base, morning_row, all_day, other_district),
     )
-    assert [section.name for section in turno_wins][0] == "Destaque"
-    assert turno_wins[0].items[0].discount_percent == 15
-    assert turno_wins[0].items[0].restaurant_id == 2
-    assert turno_wins[1].name == "Para você"
+    assert turno_wins.destaque is not None
+    assert turno_wins.destaque.discount_percent == 15
+    assert turno_wins.destaque.restaurant_id == 2
+    assert turno_wins.sections[0].name == "Para você"
 
     id_wins = session_feed(
         1,
@@ -321,11 +321,13 @@ def test_one_destaque_sits_above_para_voce():
         MORNING,
         catalog=_with_destaques(base, tied, lower_id),
     )
-    assert id_wins[0].items[0].destaque_id == 5
-    assert id_wins[0].items[0].discount_percent == 20
+    assert id_wins.destaque is not None
+    assert id_wins.destaque.destaque_id == 5
+    assert id_wins.destaque.discount_percent == 20
 
     empty = session_feed(1, 1, MORNING, catalog=_with_destaques(base, other_district))
-    assert [section.name for section in empty][0] == "Para você"
+    assert empty.destaque is None
+    assert empty.sections[0].name == "Para você"
 
 
 def _with_destaques(catalog: Catalog, *rows: Destaque) -> Catalog:
