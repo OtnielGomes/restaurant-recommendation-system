@@ -97,7 +97,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
             sections.map((section) => (
               <section key={section.name} className="mt-8">
                 <h2 className="text-2xl text-[#3b1515]">{section.name}</h2>
-                <ul className="rail mt-3">{section.items.map((item) => <FeedCard key={itemKey(item)} item={item} />)}</ul>
+                <ul className={section.name === "Cozinhas" ? "rail tokens mt-3" : "rail mt-3"}>
+                  {section.items.map((item) => (
+                    <FeedCard key={itemKey(item)} item={item} />
+                  ))}
+                </ul>
               </section>
             ))
           )}
@@ -112,6 +116,16 @@ const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, 
 const minutesFormat = new Intl.NumberFormat("pt-BR");
 
 const PRICE_LABEL: Record<string, string> = { baixa: "baixa", media: "média", alta: "alta" };
+const CUISINE_LABEL: Record<string, string> = {
+  brasileira: "brasileira",
+  japonesa: "japonesa",
+  italiana: "italiana",
+  pizza: "pizza",
+  lanches: "lanches",
+  mexicana: "mexicana",
+  arabe: "árabe",
+  saudavel: "saudável",
+};
 
 function FeedPage({
   consumers,
@@ -305,7 +319,7 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
     rows.push({ label, removeLabel, href: `/?${params.toString()}` });
   };
   add("keyword", first(query.keyword)?.trim(), first(query.keyword)?.trim() ?? "", "Remover busca");
-  add("cuisine", first(query.cuisine), first(query.cuisine) ?? "", "Remover cozinha");
+  add("cuisine", first(query.cuisine), CUISINE_LABEL[first(query.cuisine) ?? ""] ?? first(query.cuisine) ?? "", "Remover cozinha");
   add("minimum_rating", first(query.minimum_rating), `nota ${first(query.minimum_rating)}`, "Remover nota média mínima");
   add("price_band", first(query.price_band), PRICE_LABEL[first(query.price_band) ?? ""] ?? "", "Remover faixa de preço");
   add("already_ordered", first(query.already_ordered), "histórico", "Remover histórico");

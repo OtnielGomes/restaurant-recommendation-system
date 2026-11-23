@@ -39,6 +39,8 @@ summary:focus-visible {
 }
 
 .safe {
+  padding-top: max(1.5rem, env(safe-area-inset-top));
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
   padding-left: max(1.5rem, env(safe-area-inset-left));
   padding-right: max(1.5rem, env(safe-area-inset-right));
 }
@@ -63,6 +65,16 @@ summary:focus-visible {
   .rail > li {
     width: auto !important;
     min-width: 0;
+  }
+
+  .rail.tokens {
+    grid-template-columns: repeat(5, 6rem);
+    justify-content: start;
+  }
+
+  .rail.tokens > li {
+    width: 6rem !important;
+    height: 6rem;
   }
 }
 

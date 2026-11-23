@@ -117,7 +117,7 @@ export function FeedForm({
         <h1 className="text-4xl text-[#3b1515]">{heading}</h1>
         <p className="mt-1 text-[#3b1515]">{deliveryLine}</p>
       </div>
-      <div className="bg-white">
+      <div>
         <button
           className="control px-4 py-2 text-[#9f1d1d]"
           type="button"
@@ -199,11 +199,11 @@ export function FeedForm({
             />
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="free_delivery" value="true" autoComplete="off" defaultChecked={query.freeDelivery} />
+            <input className="control" type="checkbox" name="free_delivery" value="true" autoComplete="off" defaultChecked={query.freeDelivery} />
             Somente com entrega grátis
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="meal_voucher" value="true" autoComplete="off" defaultChecked={query.mealVoucher} />
+            <input className="control" type="checkbox" name="meal_voucher" value="true" autoComplete="off" defaultChecked={query.mealVoucher} />
             Somente com vale-refeição
           </label>
           <label>
