@@ -64,6 +64,25 @@ test("the feed reads as that consumer delivery", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Pular para o feed" })).toHaveAttribute("href", "#feed");
 });
 
+test("a cuisine token sets the filter and its chip removes it", async ({ page }) => {
+  await page.goto("/");
+  const cozinhas = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..");
+  const token = cozinhas.getByRole("link").first();
+  const name = (await token.innerText()).trim();
+  await token.click();
+  await expect(page).toHaveURL(new RegExp(`[?&]cuisine=${name}(?:&|$)`));
+  await expect(cozinhas.getByRole("link", { name, exact: true })).toBeVisible();
+  await cozinhas.getByRole("link", { name, exact: true }).click();
+  await expect(page).not.toHaveURL(/[?&]cuisine=/);
+  await cozinhas.getByRole("link", { name, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`[?&]cuisine=${name}(?:&|$)`));
+  const chip = page.getByRole("link", { name: "Remover cozinha" });
+  await expect(chip).toBeVisible();
+  await chip.click();
+  await expect(page).not.toHaveURL(/[?&]cuisine=/);
+  await expect(chip).toHaveCount(0);
+});
+
 test("an active filter is a chip that removes it", async ({ page }) => {
   await page.goto("/?minimum_rating=4");
   const chip = page.getByRole("link", { name: "Remover nota média mínima" });
@@ -71,6 +90,19 @@ test("an active filter is a chip that removes it", async ({ page }) => {
   await chip.click();
   await expect(page).not.toHaveURL(/minimum_rating/);
   await expect(chip).toHaveCount(0);
+});
+
+test("cuisine tokens and dish cards show a fixed illustration", async ({ page }) => {
+  await page.goto("/");
+  const token = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").locator("img").first();
+  await expect(token).toHaveAttribute("alt", "");
+  await expect(token).toHaveAttribute("width", "96");
+  await expect(token).toHaveAttribute("height", "96");
+  const dish = page.getByRole("heading", { name: "Seus pratos" }).locator("xpath=..").locator("img").first();
+  await expect(dish).toHaveAttribute("alt", "");
+  await expect(dish).toHaveAttribute("width", "72");
+  await expect(dish).toHaveAttribute("height", "72");
+  await expect(page.getByRole("heading", { name: "Destaque" }).locator("xpath=..").locator("img")).toHaveCount(0);
 });
 
 test("axe reports no serious or critical violation", async ({ page }) => {

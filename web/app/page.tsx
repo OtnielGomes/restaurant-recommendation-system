@@ -14,7 +14,7 @@ type RestaurantItem = {
   meal_voucher: boolean;
   already_ordered: boolean;
 };
-type DishItem = { kind: "dish"; dish_id: number; name: string; restaurant_name: string };
+type DishItem = { kind: "dish"; dish_id: number; name: string; restaurant_name: string; cuisine: string };
 type CuisineItem = { kind: "cuisine"; name: string };
 type FeedItem = RestaurantItem | DishItem | CuisineItem;
 type SessionFeed = {
@@ -99,7 +99,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
                 <h2 className="text-2xl text-[#3b1515]">{section.name}</h2>
                 <ul className={section.name === "Cozinhas" ? "rail tokens mt-3" : "rail mt-3"}>
                   {section.items.map((item) => (
-                    <FeedCard key={itemKey(item)} item={item} />
+                    <FeedCard
+                      key={itemKey(item)}
+                      item={item}
+                      cuisineHref={
+                        item.kind === "cuisine"
+                          ? cuisineHref(query, session.consumer.consumer_id, session.districtId, item.name)
+                          : undefined
+                      }
+                    />
                   ))}
                 </ul>
               </section>
@@ -126,6 +134,21 @@ const CUISINE_LABEL: Record<string, string> = {
   arabe: "árabe",
   saudavel: "saudável",
 };
+
+const CUISINE_ART: Record<string, string> = {
+  brasileira: "/cuisines/brasileira.jpg",
+  japonesa: "/cuisines/japonesa.jpg",
+  italiana: "/cuisines/italiana.jpg",
+  pizza: "/cuisines/pizza.jpg",
+  lanches: "/cuisines/lanches.jpg",
+  mexicana: "/cuisines/mexicana.jpg",
+  arabe: "/cuisines/arabe.jpg",
+  saudavel: "/cuisines/saudavel.jpg",
+};
+
+function cuisineArt(name: string): string | undefined {
+  return CUISINE_ART[name.toLowerCase()];
+}
 
 function FeedPage({
   consumers,
@@ -334,25 +357,55 @@ function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
+function cuisineHref(query: SearchParams, consumerId: number, districtId: number, cuisine: string): string {
+  const params = new URLSearchParams();
+  params.set("consumer_id", String(consumerId));
+  params.set("session_district_id", String(districtId));
+  for (const [name, value] of Object.entries(query)) {
+    const text = first(value);
+    if (!text || name === "consumer_id" || name === "session_district_id" || name === "cuisine") continue;
+    params.set(name, text);
+  }
+  const current = first(query.cuisine);
+  if (current?.toLowerCase() !== cuisine.toLowerCase()) params.set("cuisine", cuisine);
+  return `/?${params.toString()}`;
+}
+
 function itemKey(item: FeedItem): string {
   if (item.kind === "restaurant") return `restaurant-${item.restaurant_id}`;
   if (item.kind === "dish") return `dish-${item.dish_id}`;
   return `cuisine-${item.name}`;
 }
 
-function FeedCard({ item }: { item: FeedItem }) {
+function CuisineIllustration({ name, size = 96 }: { name: string; size?: 72 | 96 }) {
+  const src = cuisineArt(name);
+  if (!src) return null;
+  const box = size === 96 ? "absolute inset-0 h-24 w-24" : "h-[72px] w-[72px] shrink-0";
+  return <img src={src} alt="" width={size} height={size} className={`${box} object-cover`} />;
+}
+
+function FeedCard({ item, cuisineHref: href }: { item: FeedItem; cuisineHref?: string }) {
   if (item.kind === "cuisine") {
     return (
-      <li className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-[#fff7f4] px-2 text-center text-sm break-words">
-        {item.name}
+      <li>
+        <a
+          className="control relative grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full bg-[#fff7f4] px-2 text-center text-sm break-words text-[#3b1515]"
+          href={href}
+        >
+          <CuisineIllustration name={item.name} />
+          <span className="relative">{item.name}</span>
+        </a>
       </li>
     );
   }
   if (item.kind === "dish") {
     return (
       <li className="flex w-72 shrink-0 gap-3 border-l-8 border-[#9f1d1d] bg-[#fff7f4] p-4">
-        <p className="font-display text-xl break-words">{item.name}</p>
-        <p className="text-sm break-words">{item.restaurant_name}</p>
+        <CuisineIllustration name={item.cuisine} size={72} />
+        <div>
+          <p className="font-display text-xl break-words">{item.name}</p>
+          <p className="text-sm break-words">{item.restaurant_name}</p>
+        </div>
       </li>
     );
   }
