@@ -128,6 +128,67 @@ def test_recommendation_package_does_not_import_fastapi():
     assert offenders == []
 
 
+SECTION_ORDER = ("Para você", "Seus pratos", "Mais pedidos", "Cozinhas")
+SECTION_KIND = {
+    "Para você": "restaurant",
+    "Seus pratos": "dish",
+    "Mais pedidos": "restaurant",
+    "Cozinhas": "cuisine",
+}
+
+
+def _section(body: dict, name: str) -> dict:
+    return next(section for section in body["sections"] if section["name"] == name)
+
+
+def test_session_feed_returns_destaque_then_four_kinds_without_sensitive_columns():
+    response = client.post("/feed", json={"consumer_id": 1, "session_district_id": 1, "keyword": "pizza"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [section["name"] for section in body["sections"]] == list(SECTION_ORDER)
+    assert body["destaque"] in (
+        {"restaurant_name": "Mesa do Largo", "discount_percent": 50},
+        {"restaurant_name": "Mesa do Largo", "discount_percent": 28},
+        {"restaurant_name": "Cantina da Esquina", "discount_percent": 56},
+    )
+    for section in body["sections"]:
+        assert 1 <= len(section["items"]) <= 5
+        assert {item["kind"] for item in section["items"]} == {SECTION_KIND[section["name"]]}
+    dumped = response.text
+    assert "853.055.965-81" not in dumped
+    assert "ana.alencar" not in dumped
+    assert "93259" not in dumped
+    assert "Rua do Cedro" not in dumped
+    assert "consumer_note" not in dumped
+    assert SENSITIVE.isdisjoint(body)
+
+
+def test_session_feed_sort_reorders_restaurants_and_keeps_cuisines():
+    plain = client.post("/feed", json={"consumer_id": 1, "session_district_id": 1}).json()
+    by_time = client.post(
+        "/feed",
+        json={"consumer_id": 1, "session_district_id": 1, "sort": "delivery_time"},
+    ).json()
+
+    plain_ids = [item["restaurant_id"] for item in _section(plain, "Para você")["items"]]
+    timed_ids = [item["restaurant_id"] for item in _section(by_time, "Para você")["items"]]
+    assert plain_ids != timed_ids
+    assert [item["name"] for item in _section(plain, "Cozinhas")["items"]] == [
+        item["name"] for item in _section(by_time, "Cozinhas")["items"]
+    ]
+
+
+def test_session_feed_omits_sections_when_the_filter_matches_nothing():
+    response = client.post(
+        "/feed",
+        json={"consumer_id": 1, "session_district_id": 1, "minimum_rating": 6},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["sections"] == []
+
+
 def test_unknown_field_is_rejected():
     response = client.post(
         "/recommendations",

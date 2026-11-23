@@ -4,15 +4,23 @@ import os
 import sys
 import time
 import uuid
+from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from recommendation.cards import card_paragraph, chosen_dish
 from recommendation.catalog import load_catalog
+from recommendation.feed import (
+    FeedCuisine,
+    FeedDish,
+    FeedFilters,
+    FeedRestaurant,
+    session_feed,
+)
 from recommendation.filter_request import (
     FilterDraft,
     RefusedRequest,
@@ -116,6 +124,70 @@ class RelatoOut(BaseModel):
     body: str
 
 
+class SessionFeedRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    consumer_id: int
+    session_district_id: int
+    keyword: str | None = None
+    cuisine: str | None = None
+    minimum_rating: float | None = None
+    price_band: Literal["baixa", "media", "alta"] | None = None
+    already_ordered: bool | None = None
+    free_delivery: bool | None = None
+    maximum_delivery_minutes: int | None = None
+    meal_voucher: bool | None = None
+    sort: Literal["rating", "delivery_time"] | None = None
+
+
+class RestaurantItemOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["restaurant"]
+    restaurant_id: int
+    name: str
+    price_band: str
+    rating: float
+    delivery_minutes: int
+
+
+class DishItemOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["dish"]
+    dish_id: int
+    name: str
+    restaurant_name: str
+
+
+class CuisineItemOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["cuisine"]
+    name: str
+
+
+class DestaqueOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    restaurant_name: str
+    discount_percent: int
+
+
+class FeedSectionOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    items: list[Annotated[RestaurantItemOut | DishItemOut | CuisineItemOut, Field(discriminator="kind")]]
+
+
+class SessionFeedOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    destaque: DestaqueOut | None
+    sections: list[FeedSectionOut]
+
+
 class RecommendationOut(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -156,6 +228,64 @@ app.state.embedder = EMBEDDER
 app.state.ledger = SpendLedger(MONTHLY_CAP_USD, DAILY_CAP_USD)
 app.state.traces = []
 PAUSED = "A demonstração está pausada."
+
+
+@app.post("/feed")
+def create_session_feed(body: SessionFeedRequest) -> SessionFeedOut:
+    if body.consumer_id not in CATALOG.consumers or body.session_district_id not in CATALOG.districts:
+        raise HTTPException(status_code=404, detail="Sessão não encontrada.")
+    keyword = body.keyword.strip() if body.keyword else None
+    feed = session_feed(
+        consumer_id=body.consumer_id,
+        session_district_id=body.session_district_id,
+        moment=datetime.now(),
+        catalog=CATALOG,
+        keyword=keyword or None,
+        filters=FeedFilters(
+            cuisine=body.cuisine,
+            minimum_rating=body.minimum_rating,
+            price_band=body.price_band,
+            already_ordered=body.already_ordered,
+            free_delivery=body.free_delivery,
+            maximum_delivery_minutes=body.maximum_delivery_minutes,
+            meal_voucher=body.meal_voucher,
+        ),
+        sort=body.sort,
+    )
+    destaque = None
+    if feed.destaque is not None:
+        destaque = DestaqueOut(
+            restaurant_name=CATALOG.restaurants[feed.destaque.restaurant_id].name,
+            discount_percent=feed.destaque.discount_percent,
+        )
+    return SessionFeedOut(
+        destaque=destaque,
+        sections=[
+            FeedSectionOut(name=section.name, items=[_feed_item(item) for item in section.items])
+            for section in feed.sections
+        ],
+    )
+
+
+def _feed_item(item: FeedRestaurant | FeedDish | FeedCuisine) -> RestaurantItemOut | DishItemOut | CuisineItemOut:
+    if isinstance(item, FeedRestaurant):
+        restaurant = CATALOG.restaurants[item.restaurant_id]
+        return RestaurantItemOut(
+            kind="restaurant",
+            restaurant_id=restaurant.restaurant_id,
+            name=restaurant.name,
+            price_band=restaurant.price_band,
+            rating=restaurant.rating,
+            delivery_minutes=restaurant.delivery_minutes,
+        )
+    if isinstance(item, FeedDish):
+        return DishItemOut(
+            kind="dish",
+            dish_id=item.dish_id,
+            name=item.name,
+            restaurant_name=CATALOG.restaurants[item.restaurant_id].name,
+        )
+    return CuisineItemOut(kind="cuisine", name=item.name)
 
 
 @app.post("/recommendations")

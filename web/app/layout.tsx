@@ -6,7 +6,7 @@ import "./globals.css";
 const literata = Literata({ subsets: ["latin"], variable: "--font-literata" });
 
 export const metadata: Metadata = {
-  title: "Recomendação",
+  title: "Feed da sessão",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
