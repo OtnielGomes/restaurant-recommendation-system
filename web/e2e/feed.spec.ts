@@ -87,9 +87,38 @@ test("an active filter is a chip that removes it", async ({ page }) => {
   await page.goto("/?minimum_rating=4");
   const chip = page.getByRole("link", { name: "Remover nota média mínima" });
   await expect(chip).toBeVisible();
+  await expect(chip).toContainText("×");
   await chip.click();
   await expect(page).not.toHaveURL(/minimum_rating/);
   await expect(chip).toHaveCount(0);
+});
+
+test("filters start open when one is active", async ({ page }) => {
+  await page.goto("/?consumer_id=1&session_district_id=1&cuisine=arabe");
+  await expect(page.locator("select[name='cuisine']")).toBeVisible();
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  await expect(page.locator("select[name='cuisine']")).toBeHidden();
+});
+
+test("a filter summary shows a hover state", async ({ page }) => {
+  await page.goto("/");
+  const summary = page.getByRole("button", { name: "Filtros" });
+  await summary.hover();
+  await expect(summary).toHaveCSS("text-decoration-line", "underline");
+});
+
+test("applying a filter without JavaScript reloads the feed", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  await page.getByRole("button", { name: "Filtros" }).click();
+  await page.locator("select[name='cuisine']").selectOption("arabe");
+  await page.getByRole("button", { name: "Aplicar filtros" }).click();
+  await expect(page).toHaveURL(/[?&]cuisine=arabe(?:&|$)/);
+  const chip = page.getByRole("link", { name: "Remover cozinha: árabe" });
+  await expect(chip).toBeVisible();
+  await expect(chip).toContainText("×");
+  await context.close();
 });
 
 test("the destaque names the restaurant and the discount", async ({ page }) => {

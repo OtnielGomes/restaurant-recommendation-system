@@ -351,7 +351,8 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
     rows.push({ label, removeLabel, href: `/?${params.toString()}` });
   };
   add("keyword", first(query.keyword)?.trim(), first(query.keyword)?.trim() ?? "", "Remover busca");
-  add("cuisine", first(query.cuisine), CUISINE_LABEL[first(query.cuisine) ?? ""] ?? first(query.cuisine) ?? "", "Remover cozinha");
+  const cuisine = first(query.cuisine);
+  add("cuisine", cuisine, cuisineLabel(cuisine ?? ""), `Remover cozinha: ${cuisineLabel(cuisine ?? "")}`);
   add("minimum_rating", first(query.minimum_rating), `nota ${first(query.minimum_rating)}`, "Remover nota média mínima");
   add("price_band", first(query.price_band), PRICE_LABEL[first(query.price_band) ?? ""] ?? "", "Remover faixa de preço");
   add("already_ordered", first(query.already_ordered), "histórico", "Remover histórico");

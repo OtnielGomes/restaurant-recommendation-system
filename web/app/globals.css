@@ -60,6 +60,28 @@ summary:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.filter-summary {
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+  padding: 0.5rem 1rem;
+  color: #9f1d1d;
+}
+
+.filter-summary::-webkit-details-marker {
+  display: none;
+}
+
+.filter-summary::marker {
+  content: "";
+}
+
+.filter-summary:hover {
+  background: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
 .cuisine-link:hover .cuisine-name {
   text-decoration: underline;
   text-decoration-color: #9f1d1d;
