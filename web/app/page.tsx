@@ -97,7 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
             sections.map((section) => (
               <section key={section.name} className="mt-8">
                 <h2 className="section-title text-2xl text-[#3b1515]">{section.name}</h2>
-                <ul className={railClass(section)}>
+                <ul className={railClass(section)} tabIndex={0}>
                   {section.items.map((item) => (
                     <FeedCard
                       key={itemKey(item)}
