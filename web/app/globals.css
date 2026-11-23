@@ -24,6 +24,16 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
+.discount-stamp {
+  display: inline-block;
+  border: 2px solid #9f1d1d;
+  background: transparent;
+  color: #9f1d1d;
+  padding: 0.2rem 0.55rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
 .skip {
   position: absolute;
   left: 0.75rem;

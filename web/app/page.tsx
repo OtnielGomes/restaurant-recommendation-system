@@ -80,10 +80,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       results={
         <>
           {feed.destaque ? (
-            <article className="bg-[#f3d6d0] p-6">
-              <h2 className="text-sm text-[#9f1d1d]">Destaque</h2>
-              <p className="font-display text-6xl tabular-nums text-[#9f1d1d]">{percent.format(feed.destaque.discount_percent / 100)}</p>
-              <p className="font-display text-2xl break-words text-[#3b1515]">{feed.destaque.restaurant_name}</p>
+            <article className="border-b border-[#f3d6d0] pb-6">
+              <p className="text-sm text-[#9f1d1d]">Destaque</p>
+              <h2 className="font-display mt-1 text-4xl break-words text-[#3b1515]">{feed.destaque.restaurant_name}</h2>
+              <p className="discount-stamp mt-3">{discountLabel(feed.destaque.discount_percent)}</p>
             </article>
           ) : null}
           {sections.length === 0 ? (
@@ -119,7 +119,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   );
 }
 
-const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
+const wholeNumber = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+
+function discountLabel(discountPercent: number): string {
+  return `${wholeNumber.format(discountPercent)}% de desconto`;
+}
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const minutesFormat = new Intl.NumberFormat("pt-BR");
 

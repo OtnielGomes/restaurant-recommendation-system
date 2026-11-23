@@ -92,6 +92,25 @@ test("an active filter is a chip that removes it", async ({ page }) => {
   await expect(chip).toHaveCount(0);
 });
 
+test("the destaque names the restaurant and the discount", async ({ page }) => {
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  const band = page.locator("#feed article");
+  const heading = band.getByRole("heading");
+  const stamp = band.getByText(/\d+% de desconto/);
+  await expect(band.getByText("Destaque", { exact: true })).toBeVisible();
+  await expect(heading).toHaveText("Cantina da Esquina");
+  await expect(stamp).toBeVisible();
+  await expect(heading).toHaveCSS("font-family", /Literata/);
+  const headingSize = await heading.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  const stampSize = await stamp.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  expect(headingSize).toBeGreaterThan(stampSize);
+  const background = await band.evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(background === "rgba(0, 0, 0, 0)" || background === "rgb(255, 247, 244)").toBe(true);
+  await expect(stamp).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(stamp).toHaveCSS("border-top-color", "rgb(159, 29, 29)");
+  await expect(band.locator("img")).toHaveCount(0);
+});
+
 test("cuisine tokens and dish cards show a fixed illustration", async ({ page }) => {
   await page.goto("/");
   const token = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").locator("img").first();
@@ -102,7 +121,7 @@ test("cuisine tokens and dish cards show a fixed illustration", async ({ page })
   await expect(dish).toHaveAttribute("alt", "");
   await expect(dish).toHaveAttribute("width", "72");
   await expect(dish).toHaveAttribute("height", "72");
-  await expect(page.getByRole("heading", { name: "Destaque" }).locator("xpath=..").locator("img")).toHaveCount(0);
+  await expect(page.locator("#feed article img")).toHaveCount(0);
 });
 
 test("axe reports no serious or critical violation", async ({ page }) => {
