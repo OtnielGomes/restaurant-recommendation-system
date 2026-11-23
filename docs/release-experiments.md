@@ -10,7 +10,7 @@ A release requires every case to pass all five barriers, and a fundamentação m
 | --- | --- |
 | Service area | 100% |
 | Applied filter | 100% |
-| Count from 0 to 3 | 100% |
+| Count from 0 to 5 in each section | 100% |
 | Citations limited to retrieved restaurants and relatos | 100% |
 | Wording without CPF, email, phone, street, or a consumer name | 100% |
 | Fundamentação | mean ≥ 0.90 |

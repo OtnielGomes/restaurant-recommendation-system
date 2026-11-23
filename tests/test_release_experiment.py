@@ -8,6 +8,7 @@ import pytest
 from recommendation.catalog import load_catalog
 from recommendation.experiment import (
     GOLDEN_CASES,
+    GOLDEN_MOMENT,
     CaseRun,
     ForeignCommit,
     GoldenCase,
@@ -15,9 +16,11 @@ from recommendation.experiment import (
     execute_case,
     grounding_prompt,
     run_release_experiment,
+    section_tokens,
 )
+from recommendation.feed import FeedFilters, session_feed
 from recommendation.filter_request import FilterDraft, sentence_is_sensitive
-from recommendation.recommend import RecommendationFilter, recommend
+from recommendation.relatos import hash_embedder
 
 LOG = Path(__file__).resolve().parents[1] / "docs" / "release-experiments.md"
 
@@ -53,7 +56,7 @@ def _case() -> GoldenCase:
         session_district_id=1,
         sentence="Quero um restaurante que entregue em Pinheiros.",
         expected_restaurant_ids=(18,),
-        coded_filter=RecommendationFilter(),
+        coded_filter=FeedFilters(),
     )
 
 
@@ -111,7 +114,7 @@ def test_grounding_below_the_mean_fails_the_release(tmp_path: Path):
         session_district_id=1,
         sentence="Quero um restaurante que entregue em Pinheiros.",
         expected_restaurant_ids=(2, 11, 23),
-        coded_filter=RecommendationFilter(),
+        coded_filter=FeedFilters(),
     )
     second = GoldenCase(
         case_id="zero-restaurants",
@@ -119,7 +122,7 @@ def test_grounding_below_the_mean_fails_the_release(tmp_path: Path):
         session_district_id=1,
         sentence="Quero mexicana de faixa alta.",
         expected_restaurant_ids=(),
-        coded_filter=RecommendationFilter(cuisine="mexicana", price_band="alta"),
+        coded_filter=FeedFilters(cuisine="mexicana", price_band="alta"),
     )
 
     def judge(case: GoldenCase, run: CaseRun) -> int:
@@ -175,7 +178,7 @@ def test_a_passing_run_syncs_the_dataset_and_records_that_commit(tmp_path: Path)
         session_district_id=1,
         sentence="Quero um restaurante que entregue em Pinheiros.",
         expected_restaurant_ids=(2, 11, 23),
-        coded_filter=RecommendationFilter(),
+        coded_filter=FeedFilters(),
     )
     store = MemoryStore()
     store.rows["service-area"] = {
@@ -211,6 +214,7 @@ def test_a_passing_run_syncs_the_dataset_and_records_that_commit(tmp_path: Path)
             "session_district_id": 1,
             "sentence": "Quero um restaurante que entregue em Pinheiros.",
             "expected_restaurant_ids": [2, 11, 23],
+            "expected_sections": [],
         }
     }
     assert store.experiments == [
@@ -229,6 +233,7 @@ def test_a_passing_run_syncs_the_dataset_and_records_that_commit(tmp_path: Path)
                 "outputs": {
                     "service-area": {
                         "restaurant_ids": [2, 11, 23],
+                        "sections": [],
                         "wording": "",
                         "relato_bodies": [],
                         "refused": False,
@@ -262,21 +267,27 @@ def test_golden_cases_cover_each_edge_and_the_coded_restaurant_ids():
     assert by_id["well-rated"].sentence.casefold().count("bem avaliad") == 1
     assert "tailandesa" in by_id["cuisine-outside-list"].sentence.casefold()
     assert "minutos" in by_id["delivery-time"].sentence.casefold()
+    assert by_id["delivery-time"].coded_filter.maximum_delivery_minutes == 20
     assert sentence_is_sensitive(by_id["sensitive-text"].sentence, names)
     for case in GOLDEN_CASES:
         assert case.consumer_id in catalog.consumers
         assert case.session_district_id in catalog.districts
+        for _, items in case.expected_sections:
+            assert 0 <= len(items) <= 5
         if case.case_id == "sensitive-text":
             assert case.expected_restaurant_ids == ()
+            assert case.expected_sections == ()
             continue
-        got = tuple(
-            item.restaurant_id
-            for item in recommend(
-                case.consumer_id,
-                case.session_district_id,
-                case.coded_filter,
-            )
+        feed = session_feed(
+            case.consumer_id,
+            case.session_district_id,
+            GOLDEN_MOMENT,
+            catalog=catalog,
+            filters=case.coded_filter,
         )
+        assert section_tokens(feed) == case.expected_sections
+        para_voce = next((section for section in feed.sections if section.name == "Para você"), None)
+        got = () if para_voce is None else tuple(item.restaurant_id for item in para_voce.items)
         assert got == case.expected_restaurant_ids
 
 
@@ -336,7 +347,7 @@ def test_a_citation_outside_the_retrieved_relatos_fails_before_the_judge(tmp_pat
         session_district_id=1,
         sentence="Quero um restaurante que entregue em Pinheiros.",
         expected_restaurant_ids=(2,),
-        coded_filter=RecommendationFilter(),
+        coded_filter=FeedFilters(),
     )
 
     result = run_release_experiment(
@@ -369,7 +380,7 @@ def test_an_unknown_restaurant_name_fails_citations_before_the_judge(tmp_path: P
         session_district_id=1,
         sentence="Quero um restaurante que entregue em Pinheiros.",
         expected_restaurant_ids=(2,),
-        coded_filter=RecommendationFilter(),
+        coded_filter=FeedFilters(),
     )
 
     result = run_release_experiment(
@@ -404,7 +415,7 @@ def test_an_unknown_restaurant_id_fails_the_service_area(tmp_path: Path):
                 session_district_id=1,
                 sentence="Quero um restaurante que entregue em Pinheiros.",
                 expected_restaurant_ids=(2,),
-                coded_filter=RecommendationFilter(),
+                coded_filter=FeedFilters(),
             ),
         ),
         run_case=lambda item: CaseRun(
@@ -433,7 +444,7 @@ def test_a_score_other_than_zero_or_one_fails_the_release(tmp_path: Path):
         session_district_id=1,
         sentence="Quero um restaurante que entregue em Pinheiros.",
         expected_restaurant_ids=(2, 11, 23),
-        coded_filter=RecommendationFilter(),
+        coded_filter=FeedFilters(),
     )
 
     result = run_release_experiment(
@@ -458,7 +469,7 @@ def test_wording_with_an_email_fails_before_the_judge(tmp_path: Path):
         session_district_id=1,
         sentence="Quero um restaurante que entregue em Pinheiros.",
         expected_restaurant_ids=(2, 11, 23),
-        coded_filter=RecommendationFilter(),
+        coded_filter=FeedFilters(),
     )
 
     store = MemoryStore()
@@ -546,7 +557,7 @@ def test_langsmith_store_syncs_content_and_records_the_commit(tmp_path: Path, mo
         session_district_id=1,
         sentence="Quero um restaurante que entregue em Pinheiros.",
         expected_restaurant_ids=(2, 11, 23),
-        coded_filter=RecommendationFilter(),
+        coded_filter=FeedFilters(),
     )
 
     result = run_release_experiment(
@@ -563,6 +574,7 @@ def test_langsmith_store_syncs_content_and_records_the_commit(tmp_path: Path, mo
     assert result.passed is True
     assert client.examples[0].inputs["sentence"] == case.sentence
     assert client.examples[0].outputs["expected_restaurant_ids"] == [2, 11, 23]
+    assert client.examples[0].outputs["expected_sections"] == []
     assert captured["metadata"] == {"commit": "abc123def456"}
     assert len(captured["evaluators"]) == 1
 
@@ -571,9 +583,10 @@ def test_langsmith_store_syncs_content_and_records_the_commit(tmp_path: Path, mo
 
     assert captured["evaluators"][0](None, _ExampleInputs()) == {"score": 1}
     assert captured["output"]["restaurant_ids"] == [2, 11, 23]
+    assert captured["output"]["sections"] == []
 
 
-def test_delivery_time_case_keeps_coded_ids_and_the_judge_omits_the_request(tmp_path: Path):
+def test_delivery_time_case_uses_delivery_minutes_and_the_judge_omits_the_request(tmp_path: Path):
     catalog = load_catalog()
     case = next(item for item in GOLDEN_CASES if item.case_id == "delivery-time")
     names = tuple(consumer.fictional_name for consumer in catalog.consumers.values())
@@ -584,7 +597,7 @@ def test_delivery_time_case_keeps_coded_ids_and_the_judge_omits_the_request(tmp_
             catalog=catalog,
             complete=lambda _instruction: FilterDraft(cuisine="japonesa", not_in_data=["delivery_time"]),
             names=names,
-            embedder=lambda texts: [tuple(0.0 for _ in range(16)) for _ in texts],
+            embedder=hash_embedder,
         )
 
     run = run_case(case)
@@ -599,14 +612,115 @@ def test_delivery_time_case_keeps_coded_ids_and_the_judge_omits_the_request(tmp_
         catalog=catalog,
     )
 
-    assert run.restaurant_ids == (11, 21, 13)
-    assert "Tempo de entrega não está nos dados." in run.wording
+    assert run.restaurant_ids == ()
+    assert run.sections == ()
+    assert "Tempo de entrega não está nos dados." not in run.wording
+    assert "delivery_minutes=20" not in run.facts
     assert result.passed is True
     assert result.barriers["citations"] is True
+    assert result.barriers["count"] is True
     prompt = grounding_prompt(run)
     assert "invents a delivery time" in prompt
     assert "20 minutos" not in prompt
     assert case.sentence not in prompt
+
+
+def test_a_section_over_five_fails_before_the_judge(tmp_path: Path):
+    judge_calls: list[str] = []
+    ids = (16, 2, 23, 3, 13, 1)
+    sections = (("Para você", tuple(f"r:{restaurant_id}" for restaurant_id in ids)),)
+    case = GoldenCase(
+        case_id="service-area",
+        consumer_id=1,
+        session_district_id=1,
+        sentence="Quero um restaurante que entregue em Pinheiros.",
+        expected_restaurant_ids=ids,
+        coded_filter=FeedFilters(),
+        expected_sections=sections,
+    )
+
+    result = run_release_experiment(
+        commit="abc123",
+        cases=(case,),
+        run_case=lambda item: CaseRun(
+            restaurant_ids=ids,
+            wording="",
+            relato_bodies=(),
+            model_called=True,
+            refused=False,
+            sections=sections,
+        ),
+        dataset=MemoryStore(),
+        judge=lambda item, run: judge_calls.append(item.case_id) or 1,
+        release_log=_log(tmp_path),
+        on_date=date(2026, 11, 18),
+        catalog=load_catalog(),
+    )
+
+    assert result.passed is False
+    assert result.grounding is None
+    assert result.barriers["count"] is False
+    assert result.barriers["service_area"] is True
+    assert result.barriers["applied_filter"] is True
+    assert judge_calls == []
+
+
+def test_golden_cases_pass_with_a_fake_langsmith_and_an_empty_openai_key(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    captured: dict = {}
+
+    def evaluate(target, *, data, metadata, experiment_prefix, max_concurrency, client, evaluators):
+        captured["metadata"] = metadata
+        captured["evaluators"] = evaluators
+        captured["output"] = target({"case_id": "delivery-time"})
+
+    monkeypatch.setattr("langsmith.evaluate", evaluate)
+    catalog = load_catalog()
+    names = tuple(consumer.fictional_name for consumer in catalog.consumers.values())
+    drafts = {
+        "service-area": [FilterDraft()],
+        "well-rated": [FilterDraft()],
+        "cuisine-outside-list": [FilterDraft(cuisine="tailandesa"), FilterDraft(cuisine="tailandesa")],
+        "delivery-time": [FilterDraft(cuisine="japonesa", not_in_data=["delivery_time"])],
+        "zero-restaurants": [FilterDraft(cuisine="mexicana", price_band="alta")],
+        "only-new": [FilterDraft(already_ordered=False)],
+        "only-already-ordered": [FilterDraft(already_ordered=True)],
+        "cuisine-not-served": [FilterDraft(cuisine="italiana")],
+    }
+    pending: list[FilterDraft] = []
+
+    def complete(_instruction: str) -> FilterDraft:
+        return pending.pop(0)
+
+    def run_case(case: GoldenCase) -> CaseRun:
+        pending.clear()
+        pending.extend(drafts.get(case.case_id, []))
+        return execute_case(
+            case,
+            catalog=catalog,
+            complete=complete,
+            names=names,
+            embedder=hash_embedder,
+        )
+
+    result = run_release_experiment(
+        commit="abc123def456",
+        cases=GOLDEN_CASES,
+        run_case=run_case,
+        dataset=LangSmithExperimentStore(_LangSmithClient()),
+        judge=lambda case, run: 1,
+        release_log=_log(tmp_path),
+        on_date=date(2026, 11, 18),
+        catalog=catalog,
+    )
+
+    assert result.passed is True
+    assert result.grounding == 1.0
+    assert all(result.barriers.values())
+    assert captured["metadata"] == {"commit": "abc123def456"}
+    assert captured["output"]["restaurant_ids"] == []
+    assert captured["output"]["sections"] == []
+    assert "Tempo de entrega não está nos dados." not in captured["output"]["wording"]
 
 
 def test_the_experiment_is_not_part_of_pull_request_validation():
