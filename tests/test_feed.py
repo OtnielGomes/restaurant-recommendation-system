@@ -330,6 +330,50 @@ def test_one_destaque_sits_above_para_voce():
     assert empty.sections[0].name == "Para você"
 
 
+def test_a_filter_the_chosen_restaurant_fails_hides_the_destaque():
+    base = _catalog()
+    voucher_restaurant = Restaurant(
+        restaurant_id=4,
+        name="R4",
+        price_band="media",
+        rating=4.0,
+        district_id=1,
+        delivery_minutes=30,
+        free_delivery=False,
+        accepts_meal_voucher=True,
+        cuisines=frozenset({"arabe"}),
+        service_district_ids=frozenset({1}),
+    )
+    restaurants = {**base.restaurants, 4: voucher_restaurant}
+    chosen = Destaque(2, restaurant_id=2, district_id=1, discount_percent=15, turno="manha")
+    other = Destaque(5, restaurant_id=4, district_id=1, discount_percent=40, turno="manha")
+    catalog = _with_destaques(
+        Catalog(
+            consumers=base.consumers,
+            restaurants=restaurants,
+            districts=base.districts,
+            dishes=base.dishes,
+            orders=base.orders,
+            order_items=base.order_items,
+            ingredients_by_dish=base.ingredients_by_dish,
+            searches=base.searches,
+            destaques={},
+        ),
+        chosen,
+        other,
+    )
+
+    hidden = session_feed(1, 1, MORNING, catalog=catalog, filters=FeedFilters(meal_voucher=True))
+    kept = session_feed(1, 1, MORNING, catalog=catalog, filters=FeedFilters(minimum_rating=3.0))
+    untouched = session_feed(1, 1, MORNING, catalog=catalog, keyword="sem-match", sort="rating")
+
+    assert hidden.destaque is None
+    assert kept.destaque is not None
+    assert kept.destaque.destaque_id == 2
+    assert untouched.destaque is not None
+    assert untouched.destaque.destaque_id == 2
+
+
 def _with_destaques(catalog: Catalog, *rows: Destaque) -> Catalog:
     return Catalog(
         consumers=catalog.consumers,

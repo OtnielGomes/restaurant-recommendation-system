@@ -160,6 +160,12 @@ def session_feed(
         (CUISINES, tuple(FeedCuisine(name) for name in cuisines[:SECTION_LIMIT])),
     ]
     shown = _select_destaque(loaded, session_district_id, turno)
+    if (
+        shown is not None
+        and filters is not None
+        and not _passes_filters(loaded.restaurants[shown.restaurant_id], filters, consumer.ordered_restaurant_ids)
+    ):
+        shown = None
     return SessionFeed(
         destaque=None
         if shown is None
