@@ -1,6 +1,6 @@
 # Restaurant recommendation
 
-Language for who orders food, which restaurants can be suggested, and where that suggestion applies. This context exists so a future recommender can be discussed without mixing the platform operator, the person who orders, and the restaurant.
+Language for who orders food, what a session shows, and where that showing applies. This context exists so a future recommender can be discussed without mixing the platform operator, the person who orders, and the restaurant.
 
 ## Language
 
@@ -9,7 +9,7 @@ The company that owns the delivery platform and commissions the recommender.
 _Avoid_: Cliente, plataforma
 
 **Consumidor**:
-The person who places orders and receives restaurant recommendations.
+The person who places orders and for whom a session is opened.
 _Avoid_: Cliente, usuário, conta
 
 **Restaurante**:
@@ -41,7 +41,7 @@ The consumer's usual address.
 _Avoid_: Casa, endereço principal, localização
 
 **Local da sessão**:
-The place where the consumer is when a recommendation is requested.
+The district of a session. It may differ from the consumer's habitual address.
 _Avoid_: Região, localização atual, GPS
 
 **Restaurante novo para o consumidor**:
@@ -72,13 +72,93 @@ _Avoid_: Culinária, categoria, tipo de comida
 A restaurant's average rating as a single number, with no reviewer identity.
 _Avoid_: Avaliação, review, estrelas
 
+**Nota do consumidor**:
+The score a consumer gave to one consumed item, an integer from 1 to 5. It is not the restaurant's average rating.
+_Avoid_: Avaliação, review, nota média
+
 **Relato**:
 A short anonymous opinion about a restaurant. It is not a rating and it has no author.
 _Avoid_: Avaliação, review, comentário, depoimento
 
 **Recomendação**:
-At most three restaurants offered to a consumer for one session location. Each restaurant delivers to that district.
+The feed section of at most five restaurants for one session. Each restaurant delivers to the session district, and the section has fundamentação.
 _Avoid_: Sugestão, ranking, resultado
+
+**Feed**:
+The sequence of sections a session shows, in this order: Para você, Seus pratos, Mais pedidos, Cozinhas. An empty section is left out. A matching destaque is shown above Para você.
+_Avoid_: Lista, home, timeline
+
+**Para você**:
+The recommendation section.
+_Avoid_: Destaque, sugestão
+
+**Seus pratos**:
+The section of offered dishes tied to items that consumer has consumed.
+_Avoid_: Cardápio, favoritos
+
+**Mais pedidos**:
+The section of restaurants ordered by popularity in the session district.
+_Avoid_: Em alta, trending
+
+**Cozinhas**:
+The section of cuisines for that consumer.
+_Avoid_: Categorias, ícones
+
+**Seção**:
+A named part of a feed. Its items are all restaurants, all offered dishes, or all cuisines. It shows at most five of them.
+_Avoid_: Carrossel, bloco, widget
+
+**Sessão**:
+One moment when a consumer looks for food in one district. It has a turno, and a search, a cuisine choice, and filters apply inside it.
+_Avoid_: Visita, request
+
+**Turno**:
+The part of the day of a session, taken from the clock. Manhã is 05:00–10:59, almoço is 11:00–14:59, tarde is 15:00–17:59, and jantar is 18:00–04:59.
+_Avoid_: Horário, período
+
+**Busca**:
+The keyword a consumer types in a session.
+_Avoid_: Pesquisa, query
+
+**Proximidade**:
+The closeness of a restaurant to a session. A restaurant in the session district is closer than one in another district, and both must deliver there.
+_Avoid_: Raio, quilômetro, GPS
+
+**Popularidade**:
+How much a restaurant or a dish is ordered in a district, across every turno. For a restaurant, the count of completed orders delivered there. For a dish, the count of consumed items of that dish in those orders.
+_Avoid_: Tendência, hype
+
+**Busca registrada**:
+A keyword a consumer typed in one district, stored with the turno of that session. The latest twenty in that district are kept.
+_Avoid_: Log, histórico de pesquisa
+
+**Ingrediente**:
+A component listed on an offered dish. A search matches it only when the dish lists it.
+_Avoid_: Componente, tag
+
+**Tempo de entrega**:
+The delivery duration of a restaurant, in minutes, the same for every district in its service area.
+_Avoid_: ETA, prazo
+
+**Entrega grátis**:
+Whether a restaurant delivers at no charge in every district of its service area.
+_Avoid_: Frete
+
+**Vale-refeição**:
+Whether a restaurant accepts a meal voucher.
+_Avoid_: VR, ticket
+
+**Destaque**:
+One offer shown above Para você when a stored row matches the session. The row names a restaurant, the districts where it applies, a discount from 1 to 100 percent, and an optional turno. A row for the session turno beats a row that applies all day.
+_Avoid_: Banner, cupom
+
+**Filtro**:
+An optional restriction that recalculates the same feed: cuisine, minimum rating, price band, already ordered or new only, free delivery, a maximum delivery time, or meal voucher.
+_Avoid_: Faceta
+
+**Ordenação**:
+A request to reorder restaurant sections by average rating or by delivery time. Dish sections follow their restaurant. Without one, each section keeps its own order and proximity breaks ties.
+_Avoid_: Sort, ranking
 
 **Conjunto de ouro**:
 The fixed list of recommendation cases used to decide whether a release may go out.
@@ -89,5 +169,5 @@ A pass/fail check on one recommendation, decided by code. One failure blocks a r
 _Avoid_: Métrica, score, KPI
 
 **Fundamentação**:
-The property that every claim in the wording is supported by the restaurants and relatos returned for that recommendation.
+The property that every claim in the wording is supported by the rows and closed columns returned for that section.
 _Avoid_: Groundedness, alucinação, relevância
