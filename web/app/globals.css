@@ -119,6 +119,13 @@ summary:focus-visible {
   padding-right: max(1.5rem, env(safe-area-inset-right));
 }
 
+.session-bar {
+  border-bottom: 1px solid #f3d6d0;
+  background: #fff;
+  padding: 0.75rem max(1.5rem, env(safe-area-inset-right)) 0.75rem max(1.5rem, env(safe-area-inset-left));
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
 .section-title {
   text-wrap: balance;
 }

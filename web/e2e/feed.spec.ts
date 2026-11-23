@@ -56,7 +56,11 @@ test("the feed reads as that consumer delivery", async ({ page }) => {
   await page.goto("/");
   const name = await page.locator("select[name='consumer_id'] option:checked").innerText();
   const district = await page.locator("select[name='session_district_id'] option:checked").innerText();
-  await expect(page.getByText("Vendo como")).toBeVisible();
+  const bar = page.getByRole("banner");
+  await expect(page.getByText("Vendo como")).toHaveCount(0);
+  await expect(bar).toContainText("Ver o feed de");
+  await expect(bar).toContainText("· em");
+  await expect(bar).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   await expect(page.getByText(`Entrega em ${district}`)).toBeVisible();
   await expect(page.getByText(/bairro/i)).toHaveCount(0);

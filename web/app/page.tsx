@@ -181,19 +181,18 @@ function FeedPage({
       <a className="skip control" href="#feed">
         Pular para o feed
       </a>
-      <main className="safe mx-auto max-w-5xl px-6 py-6 text-[#3b1515]">
-        <FeedForm
-          consumers={consumers}
-          districts={districts}
-          query={query}
-          chips={chips}
-          heading={heading}
-          deliveryLine={deliveryLine}
-        />
-        <div id="feed" className="feed-in mt-6" aria-live="polite">
+      <FeedForm
+        consumers={consumers}
+        districts={districts}
+        query={query}
+        chips={chips}
+        heading={heading}
+        deliveryLine={deliveryLine}
+      >
+        <div id="feed" className="feed-in mt-2" aria-live="polite">
           {results}
         </div>
-      </main>
+      </FeedForm>
     </>
   );
 }

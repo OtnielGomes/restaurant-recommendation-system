@@ -52,6 +52,7 @@ export function FeedForm({
   chips,
   heading,
   deliveryLine,
+  children,
 }: {
   consumers: ConsumerOption[];
   districts: DistrictOption[];
@@ -59,11 +60,12 @@ export function FeedForm({
   chips: FilterChip[];
   heading: string;
   deliveryLine: string;
+  children: React.ReactNode;
 }) {
   return (
-    <Form action="/" className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#f3d6d0] pb-3 text-sm">
-        <span>Vendo como</span>
+    <Form action="/" className="mx-auto max-w-5xl text-[#3b1515]">
+      <header className="session-bar flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+        <span>Ver o feed de</span>
         <label>
           <span className="sr-only">Consumidor</span>
           <select
@@ -91,10 +93,11 @@ export function FeedForm({
             ))}
           </select>
         </label>
+        <span>· em</span>
         <label>
-          Distrito
+          <span className="sr-only">Distrito</span>
           <select
-            className="control ml-2 bg-white p-2 text-[#3b1515]"
+            className="control bg-white p-2 text-[#3b1515]"
             name="session_district_id"
             autoComplete="off"
             defaultValue={query.districtId}
@@ -110,7 +113,8 @@ export function FeedForm({
             ))}
           </select>
         </label>
-      </div>
+      </header>
+      <main className="safe grid gap-4 px-6 py-6">
       <div>
         <h1 className="text-4xl text-[#3b1515]">{heading}</h1>
         <p className="mt-1 text-[#3b1515]">{deliveryLine}</p>
@@ -224,6 +228,8 @@ export function FeedForm({
           ))}
         </ul>
       ) : null}
+      {children}
+      </main>
     </Form>
   );
 }
