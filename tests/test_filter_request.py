@@ -113,11 +113,8 @@ def test_sensitive_sentence_never_calls_the_model(sentence: str):
     def complete(_instruction: str) -> FilterDraft:
         raise AssertionError("model was called")
 
-    with pytest.raises(RefusedRequest) as refused:
+    with pytest.raises(RefusedRequest):
         interpret_request(sentence, complete, names=NAMES)
-
-    assert sentence in str(refused.value)
-    assert "Fill the restaurant filter" in str(refused.value)
 
 
 def test_model_call_loads_filter_files_and_keeps_the_instruction_text():

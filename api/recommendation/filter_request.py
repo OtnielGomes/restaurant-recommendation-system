@@ -124,7 +124,7 @@ def interpret_request(
     district_names: Iterable[str] = (),
 ) -> InterpretedRequest:
     if _sensitive(sentence, names):
-        raise RefusedRequest(_filter_instruction(district_names, "\n" + sentence))
+        raise RefusedRequest()
 
     instruction = _filter_instruction(district_names, "")
     draft: FilterDraft | None = None
