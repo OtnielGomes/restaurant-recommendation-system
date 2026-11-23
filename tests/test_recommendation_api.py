@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from api.main import app
+from api.main import CATALOG, app
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -158,6 +158,18 @@ def test_session_feed_returns_destaque_then_four_kinds_without_sensitive_columns
     for section in body["sections"]:
         assert 1 <= len(section["items"]) <= 5
         assert {item["kind"] for item in section["items"]} == {SECTION_KIND[section["name"]]}
+    ordered = CATALOG.consumers[1].ordered_restaurant_ids
+    dishes = {int(row["dish_id"]): row for row in CATALOG.dishes}
+    for section in body["sections"]:
+        for item in section["items"]:
+            if item["kind"] == "restaurant":
+                restaurant = CATALOG.restaurants[item["restaurant_id"]]
+                assert item["cuisines"] == sorted(restaurant.cuisines)
+                assert item["free_delivery"] is restaurant.free_delivery
+                assert item["meal_voucher"] is restaurant.accepts_meal_voucher
+                assert item["already_ordered"] is (restaurant.restaurant_id in ordered)
+            if item["kind"] == "dish":
+                assert item["cuisine"] == dishes[item["dish_id"]]["cuisine"]
     dumped = response.text
     assert "853.055.965-81" not in dumped
     assert "ana.alencar" not in dumped

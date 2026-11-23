@@ -148,6 +148,10 @@ class RestaurantItemOut(BaseModel):
     price_band: str
     rating: float
     delivery_minutes: int
+    cuisines: list[str]
+    free_delivery: bool
+    meal_voucher: bool
+    already_ordered: bool
 
 
 class DishItemOut(BaseModel):
@@ -157,6 +161,7 @@ class DishItemOut(BaseModel):
     dish_id: int
     name: str
     restaurant_name: str
+    cuisine: str
 
 
 class CuisineItemOut(BaseModel):
@@ -260,15 +265,22 @@ def create_session_feed(body: SessionFeedRequest) -> SessionFeedOut:
     return SessionFeedOut(
         destaque=destaque,
         sections=[
-            FeedSectionOut(name=section.name, items=[_feed_item(item) for item in section.items])
+            FeedSectionOut(
+                name=section.name,
+                items=[_feed_item(item, body.consumer_id) for item in section.items],
+            )
             for section in feed.sections
         ],
     )
 
 
-def _feed_item(item: FeedRestaurant | FeedDish | FeedCuisine) -> RestaurantItemOut | DishItemOut | CuisineItemOut:
+def _feed_item(
+    item: FeedRestaurant | FeedDish | FeedCuisine,
+    consumer_id: int,
+) -> RestaurantItemOut | DishItemOut | CuisineItemOut:
     if isinstance(item, FeedRestaurant):
         restaurant = CATALOG.restaurants[item.restaurant_id]
+        ordered = CATALOG.consumers[consumer_id].ordered_restaurant_ids
         return RestaurantItemOut(
             kind="restaurant",
             restaurant_id=restaurant.restaurant_id,
@@ -276,13 +288,19 @@ def _feed_item(item: FeedRestaurant | FeedDish | FeedCuisine) -> RestaurantItemO
             price_band=restaurant.price_band,
             rating=restaurant.rating,
             delivery_minutes=restaurant.delivery_minutes,
+            cuisines=sorted(restaurant.cuisines),
+            free_delivery=restaurant.free_delivery,
+            meal_voucher=restaurant.accepts_meal_voucher,
+            already_ordered=restaurant.restaurant_id in ordered,
         )
     if isinstance(item, FeedDish):
+        dish = next(row for row in CATALOG.dishes if int(row["dish_id"]) == item.dish_id)
         return DishItemOut(
             kind="dish",
             dish_id=item.dish_id,
             name=item.name,
             restaurant_name=CATALOG.restaurants[item.restaurant_id].name,
+            cuisine=dish["cuisine"],
         )
     return CuisineItemOut(kind="cuisine", name=item.name)
 
