@@ -4,7 +4,6 @@ import os
 import sys
 import time
 import uuid
-from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -13,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from api.recommendation.cards import card_paragraph, chosen_dish
-from api.recommendation.catalog import load_catalog
+from api.recommendation.catalog import load_catalog, session_moment
 from api.recommendation.feed import (
     FeedCuisine,
     FeedDish,
@@ -238,7 +237,7 @@ def create_session_feed(body: SessionFeedRequest) -> SessionFeedOut:
     feed = session_feed(
         consumer_id=body.consumer_id,
         session_district_id=body.session_district_id,
-        moment=datetime.now(),
+        moment=session_moment(),
         catalog=CATALOG,
         keyword=keyword or None,
         filters=FeedFilters(

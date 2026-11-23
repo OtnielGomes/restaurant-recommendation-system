@@ -2,11 +2,19 @@
 
 import csv
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 _TIMESTAMP = "%Y-%m-%d %H:%M:%S"
+SAO_PAULO = ZoneInfo("America/Sao_Paulo")
+
+
+def session_moment(instant: datetime | None = None) -> datetime:
+    """Clock reading for a session, in São Paulo, independent of the host zone."""
+    when = datetime.now(timezone.utc) if instant is None else instant
+    return when.astimezone(SAO_PAULO)
 
 
 def _rows(name: str, data_dir: Path = DATA) -> list[dict[str, str]]:

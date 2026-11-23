@@ -8,6 +8,7 @@ dependencies = [
     "langsmith==0.11.1",
     "openai==2.54.0",
     "pydantic==2.13.4",
+    "tzdata==2026.2",
     "uvicorn==0.51.0",
 ]
 

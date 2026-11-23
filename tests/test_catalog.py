@@ -1,7 +1,9 @@
 """The catalog loads every feed column without calling a model."""
 
+from datetime import datetime, timezone
+
 from api.recommendation.cards import card_paragraph
-from api.recommendation.catalog import load_catalog
+from api.recommendation.catalog import load_catalog, session_moment, turno_of
 
 
 def test_loaded_catalog_exposes_one_of_each_new_feed_fact():
@@ -46,3 +48,8 @@ def test_loaded_catalog_exposes_one_of_each_new_feed_fact():
     )
     assert "consumer_note" not in seen[0]
     assert "nota do consumidor" not in seen[0].casefold()
+
+
+def test_seventeen_forty_two_utc_is_almoco_in_sao_paulo():
+    instant = datetime(2026, 1, 15, 17, 42, tzinfo=timezone.utc)
+    assert turno_of(session_moment(instant)) == "almoco"
