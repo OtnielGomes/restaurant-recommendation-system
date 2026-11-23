@@ -1,6 +1,86 @@
 @import "tailwindcss";
 
+html {
+  color-scheme: light;
+}
+
 body {
-  background: #9f1d1d;
-  color: #2a1212;
+  background: #fff7f4;
+  color: #3b1515;
+  font-family: var(--font-sans), sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-literata), serif;
+}
+
+.control {
+  touch-action: manipulation;
+}
+
+.control:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #9f1d1d;
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 10;
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.safe {
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+}
+
+.rail {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+}
+
+.rail > li {
+  flex: 0 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .rail {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .rail > li {
+    width: auto !important;
+    min-width: 0;
+  }
+}
+
+.feed-in {
+  animation: feed-in 400ms ease-out;
+}
+
+@keyframes feed-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-in {
+    animation: none;
+  }
 }

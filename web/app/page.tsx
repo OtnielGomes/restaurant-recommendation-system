@@ -1,4 +1,4 @@
-import { FeedForm, type ConsumerOption, type DistrictOption, type FeedQuery } from "./feed-form";
+import { FeedForm, type ConsumerOption, type DistrictOption, type FeedQuery, type FilterChip } from "./feed-form";
 
 const SECTION_LIMIT = 5;
 const UNAVAILABLE = "Não foi possível mostrar este feed. Escolha um consumidor da lista e tente de novo.";
@@ -10,6 +10,9 @@ type RestaurantItem = {
   price_band: string;
   rating: number;
   delivery_minutes: number;
+  free_delivery: boolean;
+  meal_voucher: boolean;
+  already_ordered: boolean;
 };
 type DishItem = { kind: "dish"; dish_id: number; name: string; restaurant_name: string };
 type CuisineItem = { kind: "cuisine"; name: string };
@@ -28,7 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const loaded = await loadCatalog();
   if (!loaded) {
     return (
-      <FeedPage consumers={[]} districts={[]} query={blankQuery()} results={<Unavailable />} />
+      <FeedPage consumers={[]} districts={[]} query={blankQuery()} chips={[]} heading="Feed" deliveryLine="Entrega em" results={<Unavailable />} />
     );
   }
 
@@ -39,6 +42,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         consumers={loaded.consumers}
         districts={loaded.districts}
         query={rawQuery(query)}
+        chips={chipsFor(query)}
+        heading="Consumidor fora da lista"
+        deliveryLine="Entrega em"
         results={<Unavailable />}
       />
     );
@@ -51,6 +57,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         consumers={loaded.consumers}
         districts={loaded.districts}
         query={toQuery(session.consumer, session.districtId, query)}
+        chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
+        heading={session.consumer.fictional_name}
+        deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
         results={<Unavailable />}
       />
     );
@@ -65,44 +74,30 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       consumers={loaded.consumers}
       districts={loaded.districts}
       query={toQuery(session.consumer, session.districtId, query)}
+      chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
+      heading={session.consumer.fictional_name}
+      deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
       results={
         <>
           {feed.destaque ? (
-            <article className="mt-8 bg-white p-4">
+            <article className="bg-[#f3d6d0] p-6">
               <h2 className="text-sm text-[#9f1d1d]">Destaque</h2>
-              <p className="text-2xl">
-                {feed.destaque.restaurant_name} com {feed.destaque.discount_percent}% de desconto
-              </p>
+              <p className="font-display text-6xl tabular-nums text-[#9f1d1d]">{percent.format(feed.destaque.discount_percent / 100)}</p>
+              <p className="font-display text-2xl break-words text-[#3b1515]">{feed.destaque.restaurant_name}</p>
             </article>
           ) : null}
           {sections.length === 0 ? (
-            <p className="mt-8 text-white">
+            <p className="mt-8 text-[#3b1515]">
               Nenhuma seção neste feed.{" "}
-              <a className="underline" href={clearFiltersHref(session.consumer.consumer_id, session.districtId)}>
+              <a className="control underline" href={clearFiltersHref(session.consumer.consumer_id, session.districtId)}>
                 Limpar os filtros
               </a>
             </p>
           ) : (
             sections.map((section) => (
               <section key={section.name} className="mt-8">
-                <h2 className="text-2xl text-white">{section.name}</h2>
-                {section.name === "Cozinhas" ? (
-                  <ul className="mt-3 flex flex-wrap gap-2">
-                    {section.items.map((item) =>
-                      item.kind === "cuisine" ? (
-                        <li key={item.name} className="bg-[#fff7f4] px-3 py-2">
-                          {item.name}
-                        </li>
-                      ) : null,
-                    )}
-                  </ul>
-                ) : (
-                  <ul className="mt-3 grid gap-3">
-                    {section.items.map((item) => (
-                      <FeedCard key={itemKey(item)} item={item} />
-                    ))}
-                  </ul>
-                )}
+                <h2 className="text-2xl text-[#3b1515]">{section.name}</h2>
+                <ul className="rail mt-3">{section.items.map((item) => <FeedCard key={itemKey(item)} item={item} />)}</ul>
               </section>
             ))
           )}
@@ -112,28 +107,53 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   );
 }
 
+const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
+const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const minutesFormat = new Intl.NumberFormat("pt-BR");
+
+const PRICE_LABEL: Record<string, string> = { baixa: "baixa", media: "média", alta: "alta" };
+
 function FeedPage({
   consumers,
   districts,
   query,
+  chips,
+  heading,
+  deliveryLine,
   results,
 }: {
   consumers: ConsumerOption[];
   districts: DistrictOption[];
   query: FeedQuery;
+  chips: FilterChip[];
+  heading: string;
+  deliveryLine: string;
   results: React.ReactNode;
 }) {
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10 text-[#3b1515]">
-      <h1 className="text-4xl text-white">Feed da sessão</h1>
-      <FeedForm consumers={consumers} districts={districts} query={query} />
-      <div aria-live="polite">{results}</div>
-    </main>
+    <>
+      <a className="skip control" href="#feed">
+        Pular para o feed
+      </a>
+      <main className="safe mx-auto max-w-5xl px-6 py-6 text-[#3b1515]">
+        <FeedForm
+          consumers={consumers}
+          districts={districts}
+          query={query}
+          chips={chips}
+          heading={heading}
+          deliveryLine={deliveryLine}
+        />
+        <div id="feed" className="feed-in mt-6" aria-live="polite">
+          {results}
+        </div>
+      </main>
+    </>
   );
 }
 
 function Unavailable() {
-  return <p className="mt-8 text-white">{UNAVAILABLE}</p>;
+  return <p className="mt-8 text-[#3b1515]">{UNAVAILABLE}</p>;
 }
 
 function apiUrl(): string {
@@ -263,6 +283,39 @@ function clearFiltersHref(consumerId: number, districtId: number): string {
   return `/?consumer_id=${consumerId}&session_district_id=${districtId}`;
 }
 
+function districtName(districts: DistrictOption[], districtId: number): string {
+  return districts.find((row) => row.district_id === districtId)?.name ?? "";
+}
+
+function chipsFor(query: SearchParams, consumerId?: number, districtId?: number): FilterChip[] {
+  const kept = new URLSearchParams();
+  if (consumerId !== undefined) kept.set("consumer_id", String(consumerId));
+  else if (first(query.consumer_id)) kept.set("consumer_id", first(query.consumer_id) ?? "");
+  if (districtId !== undefined) kept.set("session_district_id", String(districtId));
+  else if (first(query.session_district_id)) kept.set("session_district_id", first(query.session_district_id) ?? "");
+  const base = Object.fromEntries(kept.entries());
+  const rows: FilterChip[] = [];
+  const add = (key: string, value: string | undefined, label: string, removeLabel: string) => {
+    if (!value) return;
+    const params = new URLSearchParams(base);
+    for (const [name, current] of Object.entries(query)) {
+      const text = first(current);
+      if (text && name !== key && name !== "consumer_id" && name !== "session_district_id") params.set(name, text);
+    }
+    rows.push({ label, removeLabel, href: `/?${params.toString()}` });
+  };
+  add("keyword", first(query.keyword)?.trim(), first(query.keyword)?.trim() ?? "", "Remover busca");
+  add("cuisine", first(query.cuisine), first(query.cuisine) ?? "", "Remover cozinha");
+  add("minimum_rating", first(query.minimum_rating), `nota ${first(query.minimum_rating)}`, "Remover nota média mínima");
+  add("price_band", first(query.price_band), PRICE_LABEL[first(query.price_band) ?? ""] ?? "", "Remover faixa de preço");
+  add("already_ordered", first(query.already_ordered), "histórico", "Remover histórico");
+  add("maximum_delivery_minutes", first(query.maximum_delivery_minutes), `${first(query.maximum_delivery_minutes)} min`, "Remover tempo máximo de entrega");
+  add("free_delivery", first(query.free_delivery) === "true" ? "true" : undefined, "Entrega grátis", "Remover entrega grátis");
+  add("meal_voucher", first(query.meal_voucher) === "true" ? "true" : undefined, "vale-refeição", "Remover vale-refeição");
+  add("sort", first(query.sort), first(query.sort) === "rating" ? "nota média" : "tempo de entrega", "Remover ordenação");
+  return rows;
+}
+
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
@@ -274,23 +327,30 @@ function itemKey(item: FeedItem): string {
 }
 
 function FeedCard({ item }: { item: FeedItem }) {
+  if (item.kind === "cuisine") {
+    return (
+      <li className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-[#fff7f4] px-2 text-center text-sm break-words">
+        {item.name}
+      </li>
+    );
+  }
   if (item.kind === "dish") {
     return (
-      <li className="border-l-8 border-[#9f1d1d] bg-[#fff7f4] p-4">
-        <p className="text-xl italic">{item.name}</p>
-        <p>no {item.restaurant_name}</p>
+      <li className="flex w-72 shrink-0 gap-3 border-l-8 border-[#9f1d1d] bg-[#fff7f4] p-4">
+        <p className="font-display text-xl break-words">{item.name}</p>
+        <p className="text-sm break-words">{item.restaurant_name}</p>
       </li>
     );
   }
-  if (item.kind === "restaurant") {
-    return (
-      <li className="bg-[#fff7f4] p-4">
-        <p className="text-2xl">{item.name}</p>
-        <p>
-          Faixa {item.price_band}, nota média {item.rating}, {item.delivery_minutes} min
-        </p>
-      </li>
-    );
-  }
-  return null;
+  return (
+    <li className="flex w-56 shrink-0 flex-col gap-2 bg-[#fff7f4] p-4">
+      <p className="font-display text-xl break-words">{item.name}</p>
+      <p className="tabular-nums">{ratingFormat.format(item.rating)}</p>
+      <p className="tabular-nums">{minutesFormat.format(item.delivery_minutes)} min</p>
+      <p>{PRICE_LABEL[item.price_band] ?? item.price_band}</p>
+      {item.free_delivery ? <p>Entrega grátis</p> : null}
+      {item.meal_voucher ? <p>Aceita vale-refeição</p> : null}
+      {item.already_ordered ? <p>Você já pediu aqui</p> : null}
+    </li>
+  );
 }
