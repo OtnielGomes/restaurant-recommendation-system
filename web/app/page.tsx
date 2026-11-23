@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       <FeedPage
         consumers={loaded.consumers}
         districts={loaded.districts}
-        query={blankQuery()}
+        query={rawQuery(query)}
         results={<Unavailable />}
       />
     );
@@ -215,6 +215,22 @@ function toQuery(consumer: ConsumerOption, districtId: number, query: SearchPara
   return {
     consumerId: String(consumer.consumer_id),
     districtId: String(districtId),
+    keyword: first(query.keyword) ?? "",
+    cuisine: first(query.cuisine) ?? "",
+    minimumRating: first(query.minimum_rating) ?? "",
+    priceBand: first(query.price_band) ?? "",
+    alreadyOrdered: first(query.already_ordered) ?? "",
+    freeDelivery: first(query.free_delivery) === "true",
+    maximumDelivery: first(query.maximum_delivery_minutes) ?? "",
+    mealVoucher: first(query.meal_voucher) === "true",
+    sort: first(query.sort) ?? "",
+  };
+}
+
+function rawQuery(query: SearchParams): FeedQuery {
+  return {
+    consumerId: first(query.consumer_id) ?? "",
+    districtId: first(query.session_district_id) ?? "",
     keyword: first(query.keyword) ?? "",
     cuisine: first(query.cuisine) ?? "",
     minimumRating: first(query.minimum_rating) ?? "",

@@ -54,6 +54,9 @@ export function FeedForm({
             event.currentTarget.form?.requestSubmit();
           }}
         >
+          {consumers.some((row) => String(row.consumer_id) === query.consumerId) || query.consumerId === "" ? null : (
+            <option value={query.consumerId}>consumidor fora da lista</option>
+          )}
           {consumers.map((row) => (
             <option key={row.consumer_id} value={row.consumer_id} data-session-district={row.session_district_id}>
               {row.fictional_name}

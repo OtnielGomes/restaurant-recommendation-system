@@ -32,7 +32,9 @@ test("changing the district reloads the feed", async ({ page }) => {
   await page.goto("/");
   const district = page.locator("select[name='session_district_id']");
   const current = await district.inputValue();
-  const values = await district.locator("option").evaluateAll((options) => options.map((option) => option.value));
+  const values = await district.locator("option").evaluateAll((options) =>
+    options.map((option) => (option as HTMLOptionElement).value),
+  );
   const next = values.find((value) => value !== current);
   await district.selectOption(next ?? "");
   await expect(page).toHaveURL(new RegExp(`session_district_id=${next}`));
@@ -51,4 +53,5 @@ test("minimum rating 5 and one minute of delivery shows the empty feed", async (
 test("an unknown consumer says what to do next", async ({ page }) => {
   await page.goto("/?consumer_id=999");
   await expect(page.getByText("Escolha um consumidor da lista e tente de novo.")).toBeVisible();
+  await expect(page.locator("select[name='consumer_id']")).toHaveValue("999");
 });
