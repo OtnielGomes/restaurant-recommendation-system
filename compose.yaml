@@ -25,6 +25,7 @@ services:
       - "3000:3000"
     environment:
       API_URL: http://api:8000
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
     depends_on:
       api:
         condition: service_healthy
