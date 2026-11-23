@@ -7,7 +7,6 @@ RUN useradd --create-home appuser
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 COPY api ./api
-COPY recommendation ./recommendation
 COPY data ./data
 ENV PATH="/app/.venv/bin:$PATH"
 USER appuser

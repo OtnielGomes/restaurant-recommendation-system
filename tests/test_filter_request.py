@@ -2,13 +2,13 @@
 
 import pytest
 
-from recommendation.catalog import load_catalog
-from recommendation.filter_request import (
+from api.recommendation.catalog import load_catalog
+from api.recommendation.filter_request import (
     FilterDraft,
     RefusedRequest,
     interpret_request,
 )
-from recommendation.recommend import RecommendationFilter, recommend
+from api.recommendation.recommend import RecommendationFilter, recommend
 
 NAMES = [consumer.fictional_name for consumer in load_catalog().consumers.values()]
 

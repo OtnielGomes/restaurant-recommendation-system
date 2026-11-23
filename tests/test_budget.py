@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.main import app
-from recommendation.filter_request import FilterDraft
-from recommendation.pricing import require_priced_models
+from api.recommendation.filter_request import FilterDraft
+from api.recommendation.pricing import require_priced_models
 
 client = TestClient(app)
 

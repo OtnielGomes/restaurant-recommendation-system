@@ -5,8 +5,8 @@ import math
 import urllib.request
 from collections.abc import Callable, Sequence
 
-from recommendation.catalog import Relato
-from recommendation.recommend import RecommendedRestaurant
+from api.recommendation.catalog import Relato
+from api.recommendation.recommend import RecommendedRestaurant
 
 EMBEDDING_MODEL = "text-embedding-3-small"
 Embedder = Callable[[Sequence[str]], list[tuple[float, ...]]]

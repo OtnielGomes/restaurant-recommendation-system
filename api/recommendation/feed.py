@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from recommendation.catalog import Catalog, Destaque, load_catalog, turno_of
+from api.recommendation.catalog import Catalog, Destaque, load_catalog, turno_of
 
 SECTION_LIMIT = 5
 FOR_YOU = "Para você"

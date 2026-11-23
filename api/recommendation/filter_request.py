@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from recommendation.recommend import RecommendationFilter
+from api.recommendation.recommend import RecommendationFilter
 
 CUISINES = frozenset(
     {"brasileira", "japonesa", "italiana", "pizza", "lanches", "mexicana", "arabe", "saudavel"}

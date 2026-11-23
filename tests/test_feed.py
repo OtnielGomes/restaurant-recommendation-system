@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from recommendation.catalog import (
+from api.recommendation.catalog import (
     Catalog,
     Consumer,
     Destaque,
@@ -11,7 +11,7 @@ from recommendation.catalog import (
     Restaurant,
     Search,
 )
-from recommendation.feed import FeedFilters, session_feed
+from api.recommendation.feed import FeedFilters, session_feed
 
 MORNING = datetime(2026, 11, 21, 8, 0, 0)
 

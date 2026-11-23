@@ -12,25 +12,25 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
-from recommendation.cards import card_paragraph, chosen_dish
-from recommendation.catalog import load_catalog
-from recommendation.feed import (
+from api.recommendation.cards import card_paragraph, chosen_dish
+from api.recommendation.catalog import load_catalog
+from api.recommendation.feed import (
     FeedCuisine,
     FeedDish,
     FeedFilters,
     FeedRestaurant,
     session_feed,
 )
-from recommendation.filter_request import (
+from api.recommendation.filter_request import (
     FilterDraft,
     RefusedRequest,
     interpret_request,
     sentence_is_sensitive,
 )
-from recommendation.pricing import DAILY_CAP_USD, MONTHLY_CAP_USD, cost_usd, require_priced_models
-from recommendation.recommend import RecommendationFilter, recommend
-from recommendation.relatos import EMBEDDING_MODEL, embedder_for, rank_relatos, wording_for
-from recommendation.spend import SpendLedger
+from api.recommendation.pricing import DAILY_CAP_USD, MONTHLY_CAP_USD, cost_usd, require_priced_models
+from api.recommendation.recommend import RecommendationFilter, recommend
+from api.recommendation.relatos import EMBEDDING_MODEL, embedder_for, rank_relatos, wording_for
+from api.recommendation.spend import SpendLedger
 
 
 def _load_env_file(path: Path) -> None:

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parents[1] / "data"
+DATA = Path(__file__).resolve().parents[2] / "data"
 _TIMESTAMP = "%Y-%m-%d %H:%M:%S"
 
 
@@ -230,10 +230,10 @@ def load_catalog(data_dir: Path = DATA, embedder=None) -> Catalog:
     )
     if relatos:
         if embedder is None:
-            from recommendation.relatos import hash_embedder
+            from api.recommendation.relatos import hash_embedder
 
             embedder = hash_embedder
-        from recommendation.relatos import attach_embeddings
+        from api.recommendation.relatos import attach_embeddings
 
         relatos = attach_embeddings(relatos, embedder)
     return Catalog(

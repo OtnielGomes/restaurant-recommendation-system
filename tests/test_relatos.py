@@ -2,9 +2,9 @@
 
 import json
 
-from recommendation.catalog import Relato, load_catalog
-from recommendation.recommend import RecommendationFilter, recommend
-from recommendation.relatos import EMBEDDING_MODEL, embed_with_model, embedder_for, openai_transport, rank_relatos, wording_for
+from api.recommendation.catalog import Relato, load_catalog
+from api.recommendation.recommend import RecommendationFilter, recommend
+from api.recommendation.relatos import EMBEDDING_MODEL, embed_with_model, embedder_for, openai_transport, rank_relatos, wording_for
 
 
 def test_embedding_model_is_text_embedding_3_small_and_a_request_embeds_only_the_sentence():

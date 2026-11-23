@@ -70,7 +70,7 @@ def test_recommendation_response_omits_sensitive_columns():
 
 def test_portuguese_sentence_uses_the_coded_list_and_names_a_missing_constraint():
     def complete(_instruction: str):
-        from recommendation.filter_request import FilterDraft
+        from api.recommendation.filter_request import FilterDraft
 
         return FilterDraft(cuisine="mexicana", not_in_data=["delivery_time"])
 
@@ -113,8 +113,11 @@ def test_sensitive_sentence_is_refused_before_the_model():
 
 
 def test_recommendation_package_does_not_import_fastapi():
+    package = ROOT / "api" / "recommendation"
+    sources = list(package.rglob("*.py"))
+    assert sources, "api/recommendation has no Python modules to scan"
     offenders = []
-    for path in (ROOT / "recommendation").rglob("*.py"):
+    for path in sources:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):

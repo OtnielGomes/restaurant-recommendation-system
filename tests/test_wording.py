@@ -1,6 +1,6 @@
 """The wording prompt cites stored columns and leaves the consumer note out."""
 
-from recommendation.wording import WordingRow, cite_wording
+from api.recommendation.wording import WordingRow, cite_wording
 
 _NOTE = "nota pessoal do molho da ana"
 

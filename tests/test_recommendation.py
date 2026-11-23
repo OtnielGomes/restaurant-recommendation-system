@@ -1,6 +1,6 @@
 """Coded recommendation for one consumer and one session district."""
 
-from recommendation import RecommendationFilter, recommend
+from api.recommendation import RecommendationFilter, recommend
 
 
 def test_session_district_ranks_matching_preference_then_rating():

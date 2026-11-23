@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from recommendation.catalog import load_catalog
+from api.recommendation.catalog import load_catalog
 from evals.release_experiment import (
     GOLDEN_CASES,
     GOLDEN_MOMENT,
@@ -18,9 +18,9 @@ from evals.release_experiment import (
     run_release_experiment,
     section_tokens,
 )
-from recommendation.feed import FeedFilters, session_feed
-from recommendation.filter_request import FilterDraft, sentence_is_sensitive
-from recommendation.relatos import hash_embedder
+from api.recommendation.feed import FeedFilters, session_feed
+from api.recommendation.filter_request import FilterDraft, sentence_is_sensitive
+from api.recommendation.relatos import hash_embedder
 
 LOG = Path(__file__).resolve().parents[1] / "docs" / "release-experiments.md"
 

@@ -1,7 +1,7 @@
 """The catalog loads every feed column without calling a model."""
 
-from recommendation.cards import card_paragraph
-from recommendation.catalog import load_catalog
+from api.recommendation.cards import card_paragraph
+from api.recommendation.catalog import load_catalog
 
 
 def test_loaded_catalog_exposes_one_of_each_new_feed_fact():

@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from recommendation.catalog import Catalog, load_catalog
+from api.recommendation.catalog import Catalog, load_catalog
 
 LIMIT = 3
 

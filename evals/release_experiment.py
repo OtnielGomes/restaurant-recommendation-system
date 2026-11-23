@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
-from recommendation.catalog import Catalog
-from recommendation.feed import (
+from api.recommendation.catalog import Catalog
+from api.recommendation.feed import (
     SECTION_LIMIT,
     FeedCuisine,
     FeedDish,
@@ -16,9 +16,9 @@ from recommendation.feed import (
     SessionFeed,
     session_feed,
 )
-from recommendation.filter_request import NOT_IN_DATA, interpret_request, sentence_is_sensitive
-from recommendation.recommend import RecommendedRestaurant
-from recommendation.relatos import rank_relatos, wording_for
+from api.recommendation.filter_request import NOT_IN_DATA, interpret_request, sentence_is_sensitive
+from api.recommendation.recommend import RecommendedRestaurant
+from api.recommendation.relatos import rank_relatos, wording_for
 
 MINIMUM_MEAN = 0.90
 # Fixed session clock so the golden feed does not move with the wall clock. Morning.
@@ -624,10 +624,10 @@ def main() -> None:
     from openai import OpenAI
     from pydantic import BaseModel, ConfigDict
 
-    from recommendation.catalog import load_catalog
-    from recommendation.filter_request import FilterDraft
-    from recommendation.pricing import require_priced_models
-    from recommendation.relatos import EMBEDDING_MODEL, embedder_for
+    from api.recommendation.catalog import load_catalog
+    from api.recommendation.filter_request import FilterDraft
+    from api.recommendation.pricing import require_priced_models
+    from api.recommendation.relatos import EMBEDDING_MODEL, embedder_for
 
     class GroundingGrade(BaseModel):
         model_config = ConfigDict(extra="forbid")
