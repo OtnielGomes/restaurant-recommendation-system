@@ -135,7 +135,8 @@ def interpret_request(
             break
         draft, bad_cuisine = _accept(raw)
         if not bad_cuisine:
-            dropped_cuisine = False
+            if not (attempt == 1 and dropped_cuisine and draft.cuisine is None):
+                dropped_cuisine = False
             break
         dropped_cuisine = True
         if attempt == 1:

@@ -81,6 +81,21 @@ def test_cuisine_outside_the_closed_list_is_asked_once_more_then_dropped():
     assert "SELECT" not in calls[1]
 
 
+def test_cuisine_left_empty_on_retry_is_still_dropped():
+    complete, calls = _complete(
+        [
+            FilterDraft(cuisine="tailandesa", price_band="baixa"),
+            FilterDraft(price_band="baixa"),
+        ]
+    )
+
+    interpreted = interpret_request("Quero tailandesa barata", complete, names=NAMES)
+
+    assert len(calls) == 2
+    assert interpreted.filter == RecommendationFilter(price_band="baixa")
+    assert interpreted.not_in_data == ("Essa cozinha não está nos dados.",)
+
+
 def test_delivery_time_and_outside_district_are_omitted_and_named():
     complete, _ = _complete([FilterDraft()])
 
