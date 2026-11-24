@@ -21,3 +21,5 @@ Fundamentação is 1 or 0 per case. A case is 0 when any claim invents a deliver
 
 | Commit | Date | Service area | Filter | Count | Citations | Sensitive wording | Fundamentação | Deployed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1cd1eb580de280dbf80699a57d36b552edcdbfd4 | 2026-11-24 | pass | fail | pass | pass | pass |  | no |
+| 672c66bef89ec1557c3840724a02d124414e8d57 | 2026-11-24 | pass | pass | pass | pass | pass | 0.78 | no |
