@@ -126,7 +126,7 @@ def interpret_request(
     if _sensitive(sentence, names):
         raise RefusedRequest()
 
-    instruction = _filter_instruction(district_names, "")
+    instruction = _filter_instruction(district_names, sentence)
     draft: FilterDraft | None = None
     dropped_cuisine = False
     for attempt in range(2):

@@ -131,11 +131,20 @@ def test_model_call_loads_filter_files_and_keeps_the_instruction_text():
         "Fill the restaurant filter from the Portuguese sentence. "
         "Cuisines: arabe, brasileira, italiana, japonesa, lanches, mexicana, pizza, saudavel. "
         "Districts in the data: Moema, Pinheiros. "
+        "Price bands: baixa, media, alta. "
+        "Set already_ordered true when the sentence asks for a restaurant the consumer "
+        "already ordered, and false when it asks for a restaurant new to the consumer. "
         "Leave a field empty when the sentence does not decide it. "
+        "If the named cuisine is not in the list, return that name and do not replace it. "
         "Delivery time, an unknown cuisine, and a district outside that list "
-        "are not filters; report them as not_in_data. Do not write a query."
+        "are not filters; report them as not_in_data. Do not write a query. "
+        "Sentence: Quero mexicana"
     )
-    assert "Quero mexicana" not in calls[0]
+    assert "Quero mexicana" in calls[0]
+    assert "baixa, media, alta" in calls[0]
+    assert "already_ordered true" in calls[0]
+    assert "already ordered" in calls[0]
+    assert "new to the consumer" in calls[0]
     prompts = Path(__file__).resolve().parents[1] / "api" / "recommendation" / "prompts"
     assert "{visitor_sentence}" in (prompts / "filter.txt").read_text(encoding="utf-8")
     assert "{cuisine}" in (prompts / "filter_retry.txt").read_text(encoding="utf-8")
@@ -149,8 +158,7 @@ def test_model_call_loads_filter_files_and_keeps_the_instruction_text():
     interpret_request("Quero tailandesa", retry, names=NAMES, district_names=["Moema"])
     assert retry_calls[1] == (
         "The cuisine tailandesa is outside the closed list. "
-        "Choose one of: arabe, brasileira, italiana, japonesa, lanches, mexicana, pizza, saudavel, "
-        "or leave cuisine empty. Do not write a query."
+        "Leave cuisine empty. Do not choose a different cuisine. Do not write a query."
     )
 
 

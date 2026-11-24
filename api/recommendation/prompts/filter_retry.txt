@@ -1,1 +1,1 @@
-The cuisine {cuisine} is outside the closed list. Choose one of: {cuisines}, or leave cuisine empty. Do not write a query.
+The cuisine {cuisine} is outside the closed list. Leave cuisine empty. Do not choose a different cuisine. Do not write a query.
