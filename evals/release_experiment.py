@@ -16,7 +16,12 @@ from api.recommendation.feed import (
     SessionFeed,
     session_feed,
 )
-from api.recommendation.filter_request import NOT_IN_DATA, interpret_request, sentence_is_sensitive
+from api.recommendation.filter_request import (
+    CUISINES,
+    NOT_IN_DATA,
+    interpret_request,
+    sentence_is_sensitive,
+)
 from api.recommendation.recommend import RecommendedRestaurant
 from api.recommendation.relatos import rank_relatos, wording_for
 
@@ -59,6 +64,7 @@ class CaseRun:
     model_called: bool
     refused: bool
     facts: tuple[str, ...] = ()
+    relato_lines: tuple[str, ...] = ()
     sections: tuple[tuple[str, tuple[str, ...]], ...] = ()
     destaque_restaurant_id: int | None = None
 
@@ -354,6 +360,23 @@ def _append_row(
     path.write_text(text + line + "\n", encoding="utf-8")
 
 
+def _relato_lines(
+    restaurants: Sequence[RecommendedRestaurant],
+    relatos: Sequence,
+) -> tuple[str, ...]:
+    """Judge lines in wording order: the restaurant that owns each relato, then its body."""
+    by_restaurant: dict[int, list] = {}
+    allowed = {restaurant.restaurant_id for restaurant in restaurants}
+    for relato in relatos:
+        if relato.restaurant_id in allowed:
+            by_restaurant.setdefault(relato.restaurant_id, []).append(relato)
+    return tuple(
+        f"{restaurant.name} — {relato.body}"
+        for restaurant in restaurants
+        for relato in by_restaurant.get(restaurant.restaurant_id, [])
+    )
+
+
 def _maximum_delivery_minutes(sentence: str) -> int | None:
     match = _MINUTES.search(sentence)
     if match is None:
@@ -439,10 +462,16 @@ def execute_case(
         f"delivery_minutes={catalog.restaurants[item.restaurant_id].delivery_minutes}"
         for item in recommended
     )
+    if interpreted.dropped_cuisine:
+        facts = facts + (
+            "closed cuisines: " + ", ".join(sorted(CUISINES)),
+            f"dropped cuisine: {interpreted.dropped_cuisine}",
+        )
     return CaseRun(
         restaurant_ids=for_you,
         wording=wording,
         relato_bodies=tuple(item.body for item in retrieved),
+        relato_lines=_relato_lines(recommended, retrieved),
         model_called=True,
         refused=False,
         facts=facts,
@@ -511,7 +540,7 @@ _SLOT = re.compile(r"\{([a-z_]+)\}")
 def grounding_prompt(run: CaseRun) -> str:
     """Judge prompt. The visitor sentence stays out, including a refused CPF."""
     facts = "; ".join(run.facts) if run.facts else "none"
-    relatos = " | ".join(run.relato_bodies) if run.relato_bodies else "none"
+    relatos = " | ".join(run.relato_lines) if run.relato_lines else "none"
     return _SLOT.sub(
         lambda match: {
             "facts": facts,

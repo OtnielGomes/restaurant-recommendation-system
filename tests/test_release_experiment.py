@@ -1,5 +1,6 @@
 """Release seam: a manual experiment fails closed. LangSmith is faked."""
 
+import re
 from datetime import date
 from pathlib import Path
 
@@ -584,6 +585,87 @@ def test_langsmith_store_syncs_content_and_records_the_commit(tmp_path: Path, mo
     assert captured["evaluators"][0](None, _ExampleInputs()) == {"score": 1}
     assert captured["output"]["restaurant_ids"] == [2, 11, 23]
     assert captured["output"]["sections"] == []
+
+
+def _execute(case: GoldenCase, drafts: list[FilterDraft]) -> CaseRun:
+    catalog = load_catalog()
+    names = tuple(consumer.fictional_name for consumer in catalog.consumers.values())
+    pending = list(drafts)
+
+    def complete(_instruction: str) -> FilterDraft:
+        return pending.pop(0)
+
+    return execute_case(
+        case,
+        catalog=catalog,
+        complete=complete,
+        names=names,
+        embedder=hash_embedder,
+    )
+
+
+def test_dropped_cuisine_adds_the_closed_list_and_the_rejected_name_only_to_that_case():
+    outside = next(item for item in GOLDEN_CASES if item.case_id == "cuisine-outside-list")
+    dropped = _execute(
+        outside,
+        [FilterDraft(cuisine="tailandesa"), FilterDraft(cuisine="tailandesa")],
+    )
+    cleared = _execute(
+        outside,
+        [FilterDraft(cuisine="tailandesa"), FilterDraft()],
+    )
+    extra = (
+        "closed cuisines: arabe, brasileira, italiana, japonesa, lanches, mexicana, pizza, saudavel",
+        "dropped cuisine: tailandesa",
+    )
+
+    assert dropped.facts[-2:] == extra
+    assert cleared.facts[-2:] == extra
+    assert "Essa cozinha não está nos dados." in dropped.wording
+    prompt = grounding_prompt(dropped)
+    assert outside.sentence not in prompt
+    assert extra[0] in prompt
+    assert extra[1] in prompt
+
+    for case in GOLDEN_CASES:
+        if case.case_id in {"cuisine-outside-list", "sensitive-text"}:
+            continue
+        run = _execute(case, [FilterDraft(cuisine="japonesa" if case.case_id == "delivery-time" else None)])
+        joined = " ".join(run.facts)
+        assert "closed cuisines:" not in joined
+        assert "dropped cuisine:" not in joined
+        if case.case_id == "service-area":
+            assert run.facts == dropped.facts[:-2]
+
+
+def test_judge_pairs_each_relato_with_its_restaurant_and_citations_keep_the_raw_body(tmp_path: Path):
+    case = next(item for item in GOLDEN_CASES if item.case_id == "only-new")
+    run = _execute(case, [FilterDraft(already_ordered=False)])
+    expected = [
+        f"{name} — {body}"
+        for name, chunk in re.findall(r"([^,]+), nota média \d+\.\d+: ((?:«[^»]*» ?)+)", run.wording)
+        for body in re.findall(r"«(.*?)»", chunk)
+    ]
+    bodies = [line.split(" — ", 1)[1] for line in expected]
+    prompt = grounding_prompt(run)
+    relatos = prompt.split("Relatos: ", 1)[1].split(". Wording: ", 1)[0]
+
+    assert len(bodies) > len(set(bodies))
+    assert relatos == " | ".join(expected)
+    assert all(body in run.relato_bodies for body in bodies)
+
+    result = run_release_experiment(
+        commit="abc123",
+        cases=(case,),
+        run_case=lambda _item: run,
+        dataset=MemoryStore(),
+        judge=lambda _item, _run: 1,
+        release_log=_log(tmp_path),
+        on_date=date(2026, 11, 18),
+        catalog=load_catalog(),
+    )
+
+    assert result.barriers["citations"] is True
 
 
 def test_delivery_time_case_uses_delivery_minutes_and_the_judge_omits_the_request(tmp_path: Path):

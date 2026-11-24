@@ -96,6 +96,19 @@ def test_cuisine_left_empty_on_retry_is_still_dropped():
     assert interpreted.not_in_data == ("Essa cozinha não está nos dados.",)
 
 
+def test_entregue_em_pinheiros_does_not_name_delivery_time_from_the_model_flag():
+    complete, _ = _complete([FilterDraft(not_in_data=["delivery_time"])])
+
+    interpreted = interpret_request(
+        "Quero um restaurante que entregue em Pinheiros.",
+        complete,
+        names=NAMES,
+        district_names=["Pinheiros", "Moema"],
+    )
+
+    assert interpreted.not_in_data == ()
+
+
 def test_delivery_time_and_outside_district_are_omitted_and_named():
     complete, _ = _complete([FilterDraft()])
 

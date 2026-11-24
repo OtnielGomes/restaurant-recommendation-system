@@ -65,9 +65,15 @@ class FilterDraft(BaseModel):
 
 
 class InterpretedRequest:
-    def __init__(self, recommendation_filter: RecommendationFilter, not_in_data: tuple[str, ...]):
+    def __init__(
+        self,
+        recommendation_filter: RecommendationFilter,
+        not_in_data: tuple[str, ...],
+        dropped_cuisine: str | None = None,
+    ):
         self.filter = recommendation_filter
         self.not_in_data = not_in_data
+        self.dropped_cuisine = dropped_cuisine
 
 
 def sentence_is_sensitive(sentence: str, names: Iterable[str]) -> bool:
@@ -94,7 +100,7 @@ def _rating_from_sentence(sentence: str, proposed: float | None) -> float | None
 
 
 def _notes_from_sentence(sentence: str, district_names: Iterable[str], draft: FilterDraft) -> tuple[str, ...]:
-    notes = [NOT_IN_DATA[code] for code in draft.not_in_data]
+    notes = [NOT_IN_DATA[code] for code in draft.not_in_data if code != "delivery_time"]
     known = {name.casefold() for name in district_names}
 
     def add(code: str) -> None:
@@ -129,11 +135,14 @@ def interpret_request(
     instruction = _filter_instruction(district_names, sentence)
     draft: FilterDraft | None = None
     dropped_cuisine = False
+    rejected_cuisine: str | None = None
     for attempt in range(2):
         raw = complete(instruction)
         if isinstance(raw, str) or _SQL.search(raw if isinstance(raw, str) else ""):
             break
         draft, bad_cuisine = _accept(raw)
+        if bad_cuisine and raw.cuisine:
+            rejected_cuisine = raw.cuisine
         if not bad_cuisine:
             if not (attempt == 1 and dropped_cuisine and draft.cuisine is None):
                 dropped_cuisine = False
@@ -159,4 +168,5 @@ def interpret_request(
             already_ordered=chosen.already_ordered,
         ),
         tuple(notes),
+        rejected_cuisine if dropped_cuisine else None,
     )
