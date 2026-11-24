@@ -23,3 +23,5 @@ Fundamentação is 1 or 0 per case. A case is 0 when any claim invents a deliver
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1cd1eb580de280dbf80699a57d36b552edcdbfd4 | 2026-11-24 | pass | fail | pass | pass | pass |  | no |
 | 672c66bef89ec1557c3840724a02d124414e8d57 | 2026-11-24 | pass | pass | pass | pass | pass | 0.78 | no |
+| 3bb137c7fbcd708970688401c2075ee2d5ccffab | 2026-11-24 | pass | pass | pass | pass | pass | 0.67 | no |
+| a3da3783d4f3387ed540158c87b6db12b7e4f308 | 2026-11-24 | pass | pass | pass | pass | pass | 0.78 | no |
