@@ -230,6 +230,31 @@ def load_seed(data_dir: Path = DATA) -> None:
         conn.commit()
 
 
+def load_consumers() -> list[dict]:
+    """Picker rows. Reads the name the page shows and no other identity column."""
+    with connect() as conn:
+        conn.row_factory = dict_row
+        return list(
+            conn.execute(
+                """
+                SELECT consumer_id, full_name, session_district_id
+                FROM consumers
+                ORDER BY consumer_id
+                """
+            ).fetchall()
+        )
+
+
+def load_districts() -> list[dict]:
+    with connect() as conn:
+        conn.row_factory = dict_row
+        return list(
+            conn.execute(
+                "SELECT district_id, name FROM districts ORDER BY district_id"
+            ).fetchall()
+        )
+
+
 def load_feed_catalog() -> Catalog:
     """Catalog rows the feed ranks. The fact read does not select consumer identity columns."""
     with connect() as conn:

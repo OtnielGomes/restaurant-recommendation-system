@@ -10,7 +10,7 @@ os.environ.setdefault(
 )
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="session", autouse=True)
 def seeded_database():
     from api.recommendation.store import load_seed
 

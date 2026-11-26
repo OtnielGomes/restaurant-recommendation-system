@@ -31,7 +31,7 @@ from api.recommendation.pricing import DAILY_CAP_USD, MONTHLY_CAP_USD, cost_usd,
 from api.recommendation.recommend import RecommendationFilter, recommend
 from api.recommendation.relatos import EMBEDDING_MODEL, embedder_for, rank_relatos, wording_for
 from api.recommendation.spend import SpendLedger
-from api.recommendation.store import load_feed_catalog, load_seed
+from api.recommendation.store import load_consumers, load_districts, load_feed_catalog, load_seed
 
 
 def _load_env_file(path: Path) -> None:
@@ -216,19 +216,19 @@ class RecommendationOut(BaseModel):
 def list_consumers() -> list[ConsumerOption]:
     return [
         ConsumerOption(
-            consumer_id=consumer.consumer_id,
-            fictional_name=consumer.fictional_name,
-            session_district_id=consumer.session_district_id,
+            consumer_id=row["consumer_id"],
+            fictional_name=row["full_name"],
+            session_district_id=row["session_district_id"],
         )
-        for consumer in CATALOG.consumers.values()
+        for row in load_consumers()
     ]
 
 
 @app.get("/districts")
 def list_districts() -> list[DistrictOption]:
     return [
-        DistrictOption(district_id=district_id, name=name)
-        for district_id, name in CATALOG.districts.items()
+        DistrictOption(district_id=row["district_id"], name=row["name"])
+        for row in load_districts()
     ]
 
 
