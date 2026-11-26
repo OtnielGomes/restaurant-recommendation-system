@@ -88,6 +88,22 @@ class OrderItem:
 
 
 @dataclass(frozen=True)
+class ConsumptionFact:
+    """One consumed item. Popularity and already-ordered are counts of these rows."""
+
+    order_item_id: int
+    order_id: int
+    consumer_id: int
+    restaurant_id: int
+    dish_id: int
+    delivery_district_id: int
+    ordered_at: datetime
+    quantity: int
+    unit_price: float
+    consumer_note: int | None
+
+
+@dataclass(frozen=True)
 class Search:
     search_id: int
     consumer_id: int
@@ -135,6 +151,7 @@ class Catalog:
     searches: dict[int, Search]
     destaques: dict[int, Destaque]
     relatos: tuple[Relato, ...] = ()
+    facts: tuple[ConsumptionFact, ...] | None = None
 
 
 def load_catalog(data_dir: Path = DATA, embedder=None) -> Catalog:

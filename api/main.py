@@ -4,6 +4,7 @@ import os
 import sys
 import time
 import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -30,6 +31,7 @@ from api.recommendation.pricing import DAILY_CAP_USD, MONTHLY_CAP_USD, cost_usd,
 from api.recommendation.recommend import RecommendationFilter, recommend
 from api.recommendation.relatos import EMBEDDING_MODEL, embedder_for, rank_relatos, wording_for
 from api.recommendation.spend import SpendLedger
+from api.recommendation.store import load_feed_catalog, load_seed
 
 
 def _load_env_file(path: Path) -> None:
@@ -65,7 +67,15 @@ def _runtime_embedder():
 EMBEDDER = _runtime_embedder()
 CATALOG = load_catalog(embedder=EMBEDDER)
 
-app = FastAPI(title="Recomendação")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if "pytest" not in sys.modules:
+        load_seed()
+    yield
+
+
+app = FastAPI(title="Recomendação", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -236,14 +246,15 @@ PAUSED = "A demonstração está pausada."
 
 @app.post("/feed")
 def create_session_feed(body: SessionFeedRequest) -> SessionFeedOut:
-    if body.consumer_id not in CATALOG.consumers or body.session_district_id not in CATALOG.districts:
+    loaded = load_feed_catalog()
+    if body.consumer_id not in loaded.consumers or body.session_district_id not in loaded.districts:
         raise HTTPException(status_code=404, detail="Sessão não encontrada.")
     keyword = body.keyword.strip() if body.keyword else None
     feed = session_feed(
         consumer_id=body.consumer_id,
         session_district_id=body.session_district_id,
         moment=session_moment(),
-        catalog=CATALOG,
+        catalog=loaded,
         keyword=keyword or None,
         filters=FeedFilters(
             cuisine=body.cuisine,
@@ -259,7 +270,7 @@ def create_session_feed(body: SessionFeedRequest) -> SessionFeedOut:
     destaque = None
     if feed.destaque is not None:
         destaque = DestaqueOut(
-            restaurant_name=CATALOG.restaurants[feed.destaque.restaurant_id].name,
+            restaurant_name=feed.destaque.restaurant_name,
             discount_percent=feed.destaque.discount_percent,
         )
     return SessionFeedOut(
@@ -267,7 +278,7 @@ def create_session_feed(body: SessionFeedRequest) -> SessionFeedOut:
         sections=[
             FeedSectionOut(
                 name=section.name,
-                items=[_feed_item(item, body.consumer_id) for item in section.items],
+                items=[_feed_item(item) for item in section.items],
             )
             for section in feed.sections
         ],
@@ -276,31 +287,27 @@ def create_session_feed(body: SessionFeedRequest) -> SessionFeedOut:
 
 def _feed_item(
     item: FeedRestaurant | FeedDish | FeedCuisine,
-    consumer_id: int,
 ) -> RestaurantItemOut | DishItemOut | CuisineItemOut:
     if isinstance(item, FeedRestaurant):
-        restaurant = CATALOG.restaurants[item.restaurant_id]
-        ordered = CATALOG.consumers[consumer_id].ordered_restaurant_ids
         return RestaurantItemOut(
             kind="restaurant",
-            restaurant_id=restaurant.restaurant_id,
-            name=restaurant.name,
-            price_band=restaurant.price_band,
-            rating=restaurant.rating,
-            delivery_minutes=restaurant.delivery_minutes,
-            cuisines=sorted(restaurant.cuisines),
-            free_delivery=restaurant.free_delivery,
-            meal_voucher=restaurant.accepts_meal_voucher,
-            already_ordered=restaurant.restaurant_id in ordered,
+            restaurant_id=item.restaurant_id,
+            name=item.name,
+            price_band=item.price_band,
+            rating=item.rating,
+            delivery_minutes=item.delivery_minutes,
+            cuisines=list(item.cuisines),
+            free_delivery=item.free_delivery,
+            meal_voucher=item.meal_voucher,
+            already_ordered=item.already_ordered,
         )
     if isinstance(item, FeedDish):
-        dish = next(row for row in CATALOG.dishes if int(row["dish_id"]) == item.dish_id)
         return DishItemOut(
             kind="dish",
             dish_id=item.dish_id,
             name=item.name,
-            restaurant_name=CATALOG.restaurants[item.restaurant_id].name,
-            cuisine=dish["cuisine"],
+            restaurant_name=item.restaurant_name,
+            cuisine=item.cuisine,
         )
     return CuisineItemOut(kind="cuisine", name=item.name)
 

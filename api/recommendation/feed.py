@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from api.recommendation.catalog import Catalog, Destaque, load_catalog, turno_of
+from api.recommendation.catalog import Catalog, ConsumptionFact, Destaque, turno_of
 
 SECTION_LIMIT = 5
 FOR_YOU = "Para você"
@@ -17,6 +17,13 @@ _LATEST_SEARCHES = 20
 class FeedRestaurant:
     restaurant_id: int
     name: str
+    price_band: str = ""
+    rating: float = 0.0
+    delivery_minutes: int = 0
+    cuisines: tuple[str, ...] = ()
+    free_delivery: bool = False
+    meal_voucher: bool = False
+    already_ordered: bool = False
 
 
 @dataclass(frozen=True)
@@ -24,6 +31,8 @@ class FeedDish:
     dish_id: int
     name: str
     restaurant_id: int
+    cuisine: str = ""
+    restaurant_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -36,6 +45,7 @@ class FeedDestaque:
     destaque_id: int
     restaurant_id: int
     discount_percent: int
+    restaurant_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -70,7 +80,12 @@ def session_feed(
     filters: FeedFilters | None = None,
     sort: str | None = None,
 ) -> SessionFeed:
-    loaded = catalog if catalog is not None else load_catalog()
+    if catalog is not None:
+        loaded = catalog
+    else:
+        from api.recommendation.store import load_feed_catalog
+
+        loaded = load_feed_catalog()
     turno = turno_of(moment)
     consumer = loaded.consumers[consumer_id]
     candidate_dishes = _dishes(loaded)
@@ -148,15 +163,23 @@ def session_feed(
         ),
     )
 
+    ordered_ids = consumer.ordered_restaurant_ids
     sections = [
-        (FOR_YOU, tuple(FeedRestaurant(item.restaurant_id, item.name) for item in for_you[:SECTION_LIMIT])),
+        (FOR_YOU, tuple(_restaurant_item(item, ordered_ids) for item in for_you[:SECTION_LIMIT])),
         (
             YOUR_DISHES,
             tuple(
-                FeedDish(item.dish_id, item.name, item.restaurant_id) for item in your_dishes[:SECTION_LIMIT]
+                FeedDish(
+                    item.dish_id,
+                    item.name,
+                    item.restaurant_id,
+                    item.cuisine,
+                    loaded.restaurants[item.restaurant_id].name,
+                )
+                for item in your_dishes[:SECTION_LIMIT]
             ),
         ),
-        (MOST_ORDERED, tuple(FeedRestaurant(item.restaurant_id, item.name) for item in most_ordered[:SECTION_LIMIT])),
+        (MOST_ORDERED, tuple(_restaurant_item(item, ordered_ids) for item in most_ordered[:SECTION_LIMIT])),
         (CUISINES, tuple(FeedCuisine(name) for name in cuisines[:SECTION_LIMIT])),
     ]
     shown = _select_destaque(loaded, session_district_id, turno)
@@ -169,7 +192,12 @@ def session_feed(
     return SessionFeed(
         destaque=None
         if shown is None
-        else FeedDestaque(shown.destaque_id, shown.restaurant_id, shown.discount_percent),
+        else FeedDestaque(
+            shown.destaque_id,
+            shown.restaurant_id,
+            shown.discount_percent,
+            loaded.restaurants[shown.restaurant_id].name,
+        ),
         sections=tuple(FeedSection(name, items) for name, items in sections if items),
     )
 
@@ -180,6 +208,41 @@ class _Dish:
     restaurant_id: int
     name: str
     cuisine: str
+
+
+def _restaurant_item(restaurant, ordered_ids: frozenset[int]) -> FeedRestaurant:
+    return FeedRestaurant(
+        restaurant.restaurant_id,
+        restaurant.name,
+        restaurant.price_band,
+        restaurant.rating,
+        restaurant.delivery_minutes,
+        tuple(sorted(restaurant.cuisines)),
+        restaurant.free_delivery,
+        restaurant.accepts_meal_voucher,
+        restaurant.restaurant_id in ordered_ids,
+    )
+
+
+def _facts(catalog: Catalog) -> tuple[ConsumptionFact, ...]:
+    if catalog.facts is not None:
+        return catalog.facts
+    return tuple(
+        ConsumptionFact(
+            order_item_id=item.order_item_id,
+            order_id=order.order_id,
+            consumer_id=order.consumer_id,
+            restaurant_id=order.restaurant_id,
+            dish_id=item.dish_id,
+            delivery_district_id=order.delivery_district_id,
+            ordered_at=order.ordered_at,
+            quantity=item.quantity,
+            unit_price=item.unit_price,
+            consumer_note=item.consumer_note,
+        )
+        for item in catalog.order_items.values()
+        for order in (catalog.orders[item.order_id],)
+    )
 
 
 def _select_destaque(catalog: Catalog, district_id: int, turno: str) -> Destaque | None:
@@ -225,18 +288,17 @@ def _consumer_signals(
     dish_notes: dict[int, int | None] = {}
     turno_restaurants: dict[int, int] = {}
     turno_dishes: dict[int, int] = {}
-    for item in catalog.order_items.values():
-        order = catalog.orders[item.order_id]
-        if order.consumer_id != consumer_id:
+    for fact in _facts(catalog):
+        if fact.consumer_id != consumer_id:
             continue
-        dish = dish_by_id.get(item.dish_id)
+        dish = dish_by_id.get(fact.dish_id)
         if dish is None:
             continue
-        _keep_best_note(restaurant_notes, dish.restaurant_id, item.consumer_note)
-        _keep_best_note(dish_notes, dish.dish_id, item.consumer_note)
-        if order.turno == turno:
-            turno_restaurants[dish.restaurant_id] = turno_restaurants.get(dish.restaurant_id, 0) + item.quantity
-            turno_dishes[dish.dish_id] = turno_dishes.get(dish.dish_id, 0) + item.quantity
+        _keep_best_note(restaurant_notes, dish.restaurant_id, fact.consumer_note)
+        _keep_best_note(dish_notes, fact.dish_id, fact.consumer_note)
+        if turno_of(fact.ordered_at) == turno:
+            turno_restaurants[dish.restaurant_id] = turno_restaurants.get(dish.restaurant_id, 0) + fact.quantity
+            turno_dishes[fact.dish_id] = turno_dishes.get(fact.dish_id, 0) + fact.quantity
     return restaurant_notes, dish_notes, turno_restaurants, turno_dishes
 
 
@@ -256,17 +318,15 @@ def _popularity(
 ) -> tuple[dict[int, int], dict[int, int]]:
     restaurant_counts: dict[int, int] = {}
     dish_counts: dict[int, int] = {}
-    for order in catalog.orders.values():
-        if order.delivery_district_id != district_id:
+    seen_orders: set[int] = set()
+    for fact in _facts(catalog):
+        if fact.delivery_district_id != district_id or fact.restaurant_id not in catalog.restaurants:
             continue
-        if order.restaurant_id not in catalog.restaurants:
-            continue
-        restaurant_counts[order.restaurant_id] = restaurant_counts.get(order.restaurant_id, 0) + 1
-    for item in catalog.order_items.values():
-        order = catalog.orders[item.order_id]
-        if order.delivery_district_id != district_id or item.dish_id not in dish_by_id:
-            continue
-        dish_counts[item.dish_id] = dish_counts.get(item.dish_id, 0) + item.quantity
+        if fact.order_id not in seen_orders:
+            seen_orders.add(fact.order_id)
+            restaurant_counts[fact.restaurant_id] = restaurant_counts.get(fact.restaurant_id, 0) + 1
+        if fact.dish_id in dish_by_id:
+            dish_counts[fact.dish_id] = dish_counts.get(fact.dish_id, 0) + fact.quantity
     return restaurant_counts, dish_counts
 
 
