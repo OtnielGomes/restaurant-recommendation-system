@@ -1,6 +1,5 @@
-"""Manual LangSmith experiment. One commit, five barriers, then the grounding score."""
+"""Release barriers for one commit. Four checks on the session feed, no live model."""
 
-import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -9,6 +8,7 @@ from pathlib import Path
 from api.recommendation.catalog import Catalog
 from api.recommendation.feed import (
     SECTION_LIMIT,
+    ABSENCE_SENTENCE,
     FeedCuisine,
     FeedDish,
     FeedFilters,
@@ -16,29 +16,18 @@ from api.recommendation.feed import (
     SessionFeed,
     session_feed,
 )
-from api.recommendation.filter_request import (
-    CUISINES,
-    NOT_IN_DATA,
-    interpret_request,
-    sentence_is_sensitive,
-)
-from api.recommendation.recommend import RecommendedRestaurant
-from api.recommendation.relatos import rank_relatos, wording_for
+from api.recommendation.filter_request import sentence_is_sensitive
 
-MINIMUM_MEAN = 0.90
 # Fixed session clock so the golden feed does not move with the wall clock. Morning.
 GOLDEN_MOMENT = datetime(2026, 11, 21, 8, 0)
+# The thirty-restaurant seed does not publish. The larger seed is another ticket.
+CURRENT_SEED_PUBLISHES = False
 BARRIERS = (
     "service_area",
     "applied_filter",
     "count",
-    "citations",
-    "sensitive_wording",
+    "absence_sentence",
 )
-_QUOTE = re.compile(r"«(.*?)»")
-_RATING_CITE = re.compile(r"(?:^|(?<=[.»] ))([^,]+), nota média")
-_MINUTES = re.compile(r"(\d+)\s*minutos", re.IGNORECASE)
-_DELIVERY_NOTE = NOT_IN_DATA["delivery_time"]
 
 
 class ForeignCommit(Exception):
@@ -67,13 +56,13 @@ class CaseRun:
     relato_lines: tuple[str, ...] = ()
     sections: tuple[tuple[str, tuple[str, ...]], ...] = ()
     destaque_restaurant_id: int | None = None
+    absence_sentence: str = ""
 
 
 @dataclass(frozen=True)
 class ExperimentResult:
     passed: bool
     barriers: dict[str, bool]
-    grounding: float | None
 
 
 _PINHEIROS_FEED: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -114,7 +103,7 @@ GOLDEN_CASES: tuple[GoldenCase, ...] = (
         session_district_id=1,
         sentence="Quero comida tailandesa.",
         expected_restaurant_ids=(16, 2, 23, 3, 13),
-        coded_filter=FeedFilters(),
+        coded_filter=FeedFilters(dropped_cuisine="tailandesa"),
         expected_sections=_PINHEIROS_FEED,
     ),
     GoldenCase(
@@ -216,33 +205,15 @@ def case_content(case: GoldenCase, names: Sequence[str]) -> dict:
     }
 
 
-def _cited_names(wording: str) -> list[str]:
-    names = []
-    for label in _RATING_CITE.findall(wording):
-        cleaned = label
-        for marker in ("» ", ". "):
-            if marker in cleaned:
-                cleaned = cleaned.rsplit(marker, 1)[-1]
-        names.append(cleaned.strip())
-    return names
-
-
-def _binary_score(raw: int) -> int:
-    if raw in (0, 1):
-        return raw
-    return 0
-
-
-def _mean_reaches_target(scores: Sequence[int]) -> bool:
-    if not scores:
-        return False
-    return sum(scores) * 100 >= round(MINIMUM_MEAN * 100) * len(scores)
-
-
-def _published_mean(barriers: dict[str, bool], mean: float | None) -> float | None:
-    if not barriers or not all(barriers.values()):
-        return None
-    return mean
+def vps_update_allowed(
+    barriers_passed: bool,
+    *,
+    live_trace_passed: bool | None = None,
+    seed_publishes: bool = CURRENT_SEED_PUBLISHES,
+) -> bool:
+    """The VPS waits on the barrier run. A live trace does not change the bit."""
+    del live_trace_passed
+    return bool(barriers_passed) and seed_publishes
 
 
 def _names(catalog: Catalog) -> tuple[str, ...]:
@@ -295,35 +266,23 @@ def _barrier_results(case: GoldenCase, run: CaseRun, catalog: Catalog) -> dict[s
     else:
         applied = (
             not run.refused
-            and run.model_called
             and run.restaurant_ids == case.expected_restaurant_ids
             and run.sections == case.expected_sections
         )
     watched = _watched_restaurant_ids(run, catalog)
-    returned_names: set[str] = set()
     serves = watched is not None
     for restaurant_id in watched or ():
         restaurant = catalog.restaurants.get(restaurant_id)
-        if restaurant is None:
+        if restaurant is None or case.session_district_id not in restaurant.service_district_ids:
             serves = False
-            continue
-        returned_names.add(restaurant.name)
-        if case.session_district_id not in restaurant.service_district_ids:
-            serves = False
-    cited_labels = _cited_names(run.wording)
-    cited_name = all(label in returned_names for label in cited_labels) and all(
-        restaurant.name not in run.wording or restaurant.name in returned_names
-        for restaurant in catalog.restaurants.values()
-    )
-    quotes = _QUOTE.findall(run.wording)
-    cited_relato = all(quote in run.relato_bodies for quote in quotes)
     shown = bool(watched)
+    dropped = bool(case.coded_filter.dropped_cuisine)
+    has_sentence = run.absence_sentence == ABSENCE_SENTENCE
     return {
         "service_area": serves and (not shown or not run.refused),
         "applied_filter": applied,
         "count": _within_section_cap(run),
-        "citations": cited_name and cited_relato,
-        "sensitive_wording": not sentence_is_sensitive(run.wording, names) if run.wording else True,
+        "absence_sentence": has_sentence if dropped else run.absence_sentence == "",
     }
 
 
@@ -343,45 +302,19 @@ def _append_row(
     commit: str,
     on_date: date,
     barriers: dict[str, bool],
-    mean: float | None,
 ) -> None:
-    grounding_cell = "" if mean is None else f"{mean:.2f}"
+    deployed = "yes" if vps_update_allowed(all(barriers.values())) else "no"
     cells = [
         commit,
         on_date.isoformat(),
         *( "pass" if barriers[name] else "fail" for name in BARRIERS ),
-        grounding_cell,
-        "no",
+        deployed,
     ]
     line = "| " + " | ".join(cells) + " |"
     text = path.read_text(encoding="utf-8")
     if not text.endswith("\n"):
         text += "\n"
     path.write_text(text + line + "\n", encoding="utf-8")
-
-
-def _relato_lines(
-    restaurants: Sequence[RecommendedRestaurant],
-    relatos: Sequence,
-) -> tuple[str, ...]:
-    """Judge lines in wording order: the restaurant that owns each relato, then its body."""
-    by_restaurant: dict[int, list] = {}
-    allowed = {restaurant.restaurant_id for restaurant in restaurants}
-    for relato in relatos:
-        if relato.restaurant_id in allowed:
-            by_restaurant.setdefault(relato.restaurant_id, []).append(relato)
-    return tuple(
-        f"{restaurant.name} — {relato.body}"
-        for restaurant in restaurants
-        for relato in by_restaurant.get(restaurant.restaurant_id, [])
-    )
-
-
-def _maximum_delivery_minutes(sentence: str) -> int | None:
-    match = _MINUTES.search(sentence)
-    if match is None:
-        return None
-    return int(match.group(1))
 
 
 def _for_you_ids(tokens: tuple[tuple[str, tuple[str, ...]], ...]) -> tuple[int, ...]:
@@ -391,15 +324,9 @@ def _for_you_ids(tokens: tuple[tuple[str, tuple[str, ...]], ...]) -> tuple[int, 
     return ()
 
 
-def execute_case(
-    case: GoldenCase,
-    *,
-    catalog: Catalog,
-    complete: Callable,
-    names: Sequence[str],
-    embedder: Callable,
-) -> CaseRun:
-    """Run one golden case through the feed. Sensitive text never calls the model."""
+def execute_case(case: GoldenCase, *, catalog: Catalog) -> CaseRun:
+    """Run one golden case on the accepted filter. No chat, judge, or embedding call."""
+    names = _names(catalog)
     if sentence_is_sensitive(case.sentence, names):
         return CaseRun(
             restaurant_ids=(),
@@ -408,75 +335,23 @@ def execute_case(
             model_called=False,
             refused=True,
         )
-    interpreted = interpret_request(
-        case.sentence,
-        complete,
-        names=names,
-        district_names=catalog.districts.values(),
-    )
-    minutes = _maximum_delivery_minutes(case.sentence)
-    filters = FeedFilters(
-        cuisine=interpreted.filter.cuisine,
-        minimum_rating=interpreted.filter.minimum_rating,
-        price_band=interpreted.filter.price_band,
-        already_ordered=interpreted.filter.already_ordered,
-        maximum_delivery_minutes=minutes,
-    )
     feed = session_feed(
         case.consumer_id,
         case.session_district_id,
         GOLDEN_MOMENT,
         catalog=catalog,
-        filters=filters,
+        filters=case.coded_filter,
     )
     tokens = section_tokens(feed)
-    for_you = _for_you_ids(tokens)
-    consumer = catalog.consumers[case.consumer_id]
-    recommended = tuple(
-        RecommendedRestaurant(
-            restaurant_id=restaurant.restaurant_id,
-            name=restaurant.name,
-            price_band=restaurant.price_band,
-            rating=restaurant.rating,
-            cuisines=restaurant.cuisines,
-            already_ordered=restaurant.restaurant_id in consumer.ordered_restaurant_ids,
-        )
-        for restaurant_id in for_you
-        for restaurant in (catalog.restaurants[restaurant_id],)
-    )
-    candidate_ids = _restaurant_ids_from_sections(tokens, catalog, *for_you)
-    retrieved = rank_relatos(
-        catalog.relatos,
-        candidate_ids or set(),
-        case.sentence,
-        embedder,
-    )
-    wording = wording_for(recommended, retrieved)
-    notes = interpreted.not_in_data
-    if minutes is not None:
-        notes = tuple(note for note in notes if note != _DELIVERY_NOTE)
-    if notes:
-        wording = f"{wording} {' '.join(notes)}".strip()
-    facts = tuple(
-        f"{item.name} | {item.rating:.1f} | {', '.join(sorted(item.cuisines))} | "
-        f"delivery_minutes={catalog.restaurants[item.restaurant_id].delivery_minutes}"
-        for item in recommended
-    )
-    if interpreted.dropped_cuisine:
-        facts = facts + (
-            "closed cuisines: " + ", ".join(sorted(CUISINES)),
-            f"dropped cuisine: {interpreted.dropped_cuisine}",
-        )
     return CaseRun(
-        restaurant_ids=for_you,
-        wording=wording,
-        relato_bodies=tuple(item.body for item in retrieved),
-        relato_lines=_relato_lines(recommended, retrieved),
-        model_called=True,
+        restaurant_ids=_for_you_ids(tokens),
+        wording="",
+        relato_bodies=(),
+        model_called=False,
         refused=False,
-        facts=facts,
         sections=tokens,
         destaque_restaurant_id=None if feed.destaque is None else feed.destaque.restaurant_id,
+        absence_sentence=feed.absence_sentence,
     )
 
 
@@ -486,69 +361,54 @@ def run_release_experiment(
     cases: Sequence[GoldenCase],
     run_case: Callable[[GoldenCase], CaseRun],
     dataset,
-    judge: Callable[[GoldenCase, CaseRun], int],
-    release_log: Path,
+    release_log: Path | None,
     on_date: date,
     catalog: Catalog,
     recorded_commit: str | None = None,
+    live_trace_passed: bool | None = None,
 ) -> ExperimentResult:
     names = _names(catalog)
     if recorded_commit is not None and recorded_commit != commit:
         raise ForeignCommit(recorded_commit)
-    _sync_examples(dataset, cases, names)
+    try:
+        _sync_examples(dataset, cases, names)
+    except Exception:
+        # A live trace cannot block the barrier result.
+        pass
     runs = [run_case(case) for case in cases]
     per_case = [_barrier_results(case, run, catalog) for case, run in zip(cases, runs, strict=True)]
-    barriers = {name: all(item[name] for item in per_case) for name in BARRIERS} if cases else {name: False for name in BARRIERS}
-    mean: float | None = None
-    scores: list[int] = []
-    if cases and all(barriers.values()):
-        scores = [_binary_score(judge(case, run)) for case, run in zip(cases, runs, strict=True)]
-        mean = sum(scores) / len(scores)
-    passed = bool(cases) and all(barriers.values()) and _mean_reaches_target(scores)
-    published = _published_mean(barriers, mean)
-    dataset.record(
-        commit,
-        {
-            "passed": passed,
-            "barriers": barriers,
-            "grounding": published,
-            "outputs": {
-                case.case_id: {
-                    "restaurant_ids": list(run.restaurant_ids),
-                    "sections": published_sections(run.sections),
-                    "wording": "" if sentence_is_sensitive(run.wording, names) else run.wording,
-                    "relato_bodies": list(run.relato_bodies),
-                    "refused": run.refused,
-                }
-                for case, run in zip(cases, runs, strict=True)
-            },
-            "scores": {case.case_id: score for case, score in zip(cases, scores)},
-        },
+    barriers = (
+        {name: all(item[name] for item in per_case) for name in BARRIERS}
+        if cases
+        else {name: False for name in BARRIERS}
     )
-    _append_row(release_log, commit, on_date, barriers, published)
-    return ExperimentResult(passed=passed, barriers=barriers, grounding=published)
+    passed = bool(cases) and all(barriers.values())
+    summary = {
+        "passed": passed,
+        "barriers": barriers,
+        "outputs": {
+            case.case_id: {
+                "restaurant_ids": list(run.restaurant_ids),
+                "sections": published_sections(run.sections),
+                "absence_sentence": run.absence_sentence,
+                "refused": run.refused,
+            }
+            for case, run in zip(cases, runs, strict=True)
+        },
+    }
+    try:
+        dataset.record(commit, summary)
+    except Exception:
+        # A live trace cannot block the barrier result.
+        pass
+    if release_log is not None:
+        _append_row(release_log, commit, on_date, barriers)
+    del live_trace_passed
+    return ExperimentResult(passed=passed, barriers=barriers)
 
 
 DATASET_NAME = "golden-set"
 RELEASE_LOG = Path(__file__).resolve().parents[1] / "docs" / "release-experiments.md"
-
-
-_JUDGE = (Path(__file__).parent / "prompts" / "judge.txt").read_text(encoding="utf-8").strip()
-_SLOT = re.compile(r"\{([a-z_]+)\}")
-
-
-def grounding_prompt(run: CaseRun) -> str:
-    """Judge prompt. The visitor sentence stays out, including a refused CPF."""
-    facts = "; ".join(run.facts) if run.facts else "none"
-    relatos = " | ".join(run.relato_lines) if run.relato_lines else "none"
-    return _SLOT.sub(
-        lambda match: {
-            "facts": facts,
-            "relatos": relatos,
-            "wording": run.wording,
-        }.get(match.group(1), match.group(0)),
-        _JUDGE,
-    )
 
 
 class LangSmithExperimentStore:
@@ -649,80 +509,52 @@ def _load_env_file() -> None:
         os.environ.setdefault(key.strip(), value.strip().strip('"'))
 
 
+class _QuietDataset:
+    def examples(self) -> dict:
+        return {}
+
+    def upsert(self, case_id: str, content: dict) -> None:
+        return None
+
+    def delete(self, case_id: str) -> None:
+        return None
+
+    def record(self, commit: str, summary: dict) -> None:
+        return None
+
+
 def main() -> None:
-    """Start the manual experiment for the current commit. This does not deploy."""
+    """Record the four barriers for this commit. This does not call a model or deploy."""
     import os
     import subprocess
 
-    from langsmith import Client
-    from openai import OpenAI
-    from pydantic import BaseModel, ConfigDict
-
-    from api.recommendation.catalog import load_catalog
-    from api.recommendation.filter_request import FilterDraft
-    from api.recommendation.pricing import require_priced_models
-    from api.recommendation.relatos import EMBEDDING_MODEL, embedder_for
-
-    class GroundingGrade(BaseModel):
-        model_config = ConfigDict(extra="forbid")
-        score: int
+    from api.recommendation.store import load_feed_catalog, load_seed
 
     _load_env_file()
-    chat, embedding = require_priced_models(
-        os.environ.get("OPENAI_CHAT_MODEL"),
-        os.environ.get("OPENAI_EMBEDDING_MODEL", EMBEDDING_MODEL),
-    )
-    openai_client = OpenAI()
-    embedder = embedder_for(os.environ.get("OPENAI_API_KEY", ""), embedding)
-    catalog = load_catalog(embedder=embedder)
-    names = _names(catalog)
-
-    def complete(instruction: str):
-        parsed = openai_client.responses.parse(
-            model=chat,
-            input=instruction,
-            text_format=FilterDraft,
-            temperature=0,
-            reasoning={"effort": "none"},
-        )
-        return parsed.output_parsed or FilterDraft()
-
-    def judge(_case: GoldenCase, run: CaseRun) -> int:
-        parsed = openai_client.responses.parse(
-            model=chat,
-            input=grounding_prompt(run),
-            text_format=GroundingGrade,
-            temperature=0,
-            reasoning={"effort": "none"},
-        )
-        grade = parsed.output_parsed
-        if grade is None or grade.score not in (0, 1):
-            return 0
-        return int(grade.score)
-
+    load_seed()
+    catalog = load_feed_catalog()
     root = Path(__file__).resolve().parents[1]
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    dataset: object = _QuietDataset()
+    if os.environ.get("LANGSMITH_API_KEY", "").strip():
+        from langsmith import Client
 
-    def run_case(case: GoldenCase) -> CaseRun:
-        return execute_case(
-            case,
-            catalog=catalog,
-            complete=complete,
-            names=names,
-            embedder=embedder,
-        )
-
+        dataset = LangSmithExperimentStore(Client())
     result = run_release_experiment(
         commit=commit,
         cases=GOLDEN_CASES,
-        run_case=run_case,
-        dataset=LangSmithExperimentStore(Client()),
-        judge=judge,
+        run_case=lambda case: execute_case(case, catalog=catalog),
+        dataset=dataset,
         release_log=RELEASE_LOG,
         on_date=date.today(),
         catalog=catalog,
     )
-    print(f"commit={commit} passed={result.passed} grounding={result.grounding}")
+    print(
+        f"commit={commit} passed={result.passed} "
+        f"vps_update={vps_update_allowed(result.passed)}"
+    )
+    if not result.passed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

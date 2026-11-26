@@ -54,10 +54,14 @@ class FeedSection:
     items: tuple[FeedRestaurant, ...] | tuple[FeedDish, ...] | tuple[FeedCuisine, ...]
 
 
+ABSENCE_SENTENCE = "Essa cozinha não está nos dados."
+
+
 @dataclass(frozen=True)
 class SessionFeed:
     destaque: FeedDestaque | None
     sections: tuple[FeedSection, ...]
+    absence_sentence: str = ""
 
 
 @dataclass(frozen=True)
@@ -69,6 +73,7 @@ class FeedFilters:
     free_delivery: bool | None = None
     maximum_delivery_minutes: int | None = None
     meal_voucher: bool | None = None
+    dropped_cuisine: str | None = None
 
 
 def session_feed(
@@ -199,6 +204,7 @@ def session_feed(
             loaded.restaurants[shown.restaurant_id].name,
         ),
         sections=tuple(FeedSection(name, items) for name, items in sections if items),
+        absence_sentence=ABSENCE_SENTENCE if filters is not None and filters.dropped_cuisine else "",
     )
 
 
