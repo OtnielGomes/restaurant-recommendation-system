@@ -312,6 +312,8 @@ def create_session_feed(body: SessionFeedRequest, request: Request) -> SessionFe
             usage = getattr(request.app.state.complete_filter, "usage", None) or {}
             _charge(request, usage)
             model_spans.append({"name": "model", "latency_ms": (time.perf_counter() - call_started) * 1000})
+    if dropped_cuisine and keyword and keyword.casefold() == dropped_cuisine.casefold():
+        keyword = None
     feed = session_feed(
         consumer_id=body.consumer_id,
         session_district_id=body.session_district_id,

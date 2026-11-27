@@ -110,6 +110,42 @@ def test_a_cuisine_outside_the_catalog_keeps_the_default_feed_and_names_the_abse
     assert "tailandesa" not in parsed.text
 
 
+def test_a_dropped_cuisine_does_not_pull_the_neighbor_that_word_would_recall(monkeypatch):
+    monkeypatch.setattr("api.main.session_moment", lambda: MORNING)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    embedded: list[str] = []
+
+    def embed(texts):
+        embedded.extend(texts)
+        return [tuple([1.0, *([0.0] * 15)])]
+
+    def recall(_district_id, _query_vector, _floor, _cap):
+        return [{"restaurant_id": 17, "dish_id": None, "kind": "restaurant", "label": "tailandesa"}]
+
+    app.state.embedder = embed
+    monkeypatch.setattr("api.recommendation.store.recall_neighbors", recall)
+
+    def complete(_instruction: str) -> FilterDraft:
+        return FilterDraft(cuisine="tailandesa")
+
+    app.state.complete_filter = complete
+    plain = client.post("/feed", json={"consumer_id": 1, "session_district_id": 1})
+    parsed = client.post(
+        "/feed",
+        json={
+            "consumer_id": 1,
+            "session_district_id": 1,
+            "frase": "Quero tailandesa",
+            "keyword": "tailandesa",
+        },
+    )
+
+    assert parsed.status_code == 200
+    assert parsed.json()["sections"] == plain.json()["sections"]
+    assert parsed.json()["absence_sentence"] == "Essa cozinha não está nos dados."
+    assert "tailandesa" not in " ".join(embedded)
+
+
 def test_a_sensitive_frase_is_refused_and_never_calls_the_model():
     def complete(_instruction: str) -> FilterDraft:
         raise AssertionError("model was called")
