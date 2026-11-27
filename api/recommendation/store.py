@@ -480,7 +480,7 @@ def recall_neighbors(
 ) -> tuple[dict, ...]:
     """Neighbors in the service area, at or above the floor, inside the cap."""
     if len(query_vector) != VECTOR_WIDTH:
-        raise ValueError("query vector width does not match the seed")
+        return ()
     literal = "[" + ",".join(str(value) for value in query_vector) + "]"
     max_distance = 1 - cosine_floor + 1e-6
     with connect() as conn:

@@ -6,6 +6,7 @@ import urllib.request
 from collections.abc import Callable, Sequence
 
 from api.recommendation.catalog import Relato
+from api.recommendation.store import VECTOR_WIDTH
 from api.recommendation.recommend import RecommendedRestaurant
 
 EMBEDDING_MODEL = "text-embedding-3-small"
@@ -36,9 +37,13 @@ def openai_transport(
     texts: Sequence[str],
     api_key: str,
     urlopen: Callable = urllib.request.urlopen,
+    dimensions: int | None = None,
 ) -> list[tuple[float, ...]]:
     """Embed with the OpenAI embeddings API. Tests pass a fake urlopen."""
-    payload = json.dumps({"model": model, "input": list(texts)}).encode()
+    body: dict = {"model": model, "input": list(texts)}
+    if dimensions is not None:
+        body["dimensions"] = dimensions
+    payload = json.dumps(body).encode()
     request = urllib.request.Request(
         "https://api.openai.com/v1/embeddings",
         data=payload,
@@ -47,8 +52,8 @@ def openai_transport(
     )
     with urlopen(request) as response:
         raw = response.read() if hasattr(response, "read") else response
-        body = json.loads(raw.decode() if isinstance(raw, bytes) else raw)
-    ordered = sorted(body["data"], key=lambda item: item["index"])
+        payload_body = json.loads(raw.decode() if isinstance(raw, bytes) else raw)
+    ordered = sorted(payload_body["data"], key=lambda item: item["index"])
     return [tuple(item["embedding"]) for item in ordered]
 
 
@@ -63,7 +68,14 @@ def embedder_for(
     chosen = model or EMBEDDING_MODEL
 
     def embed(texts: Sequence[str]) -> list[tuple[float, ...]]:
-        sender = transport or (lambda model_id, batch: openai_transport(model_id, batch, api_key))
+        sender = transport or (
+            lambda model_id, batch: openai_transport(
+                model_id,
+                batch,
+                api_key,
+                dimensions=VECTOR_WIDTH,
+            )
+        )
         return embed_with_model(texts, sender, model=chosen)
 
     return embed
