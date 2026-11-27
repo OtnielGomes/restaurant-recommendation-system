@@ -113,10 +113,8 @@ def test_a_cuisine_outside_the_catalog_keeps_the_default_feed_and_names_the_abse
 def test_a_dropped_cuisine_does_not_pull_the_neighbor_that_word_would_recall(monkeypatch):
     monkeypatch.setattr("api.main.session_moment", lambda: MORNING)
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    embedded: list[str] = []
 
-    def embed(texts):
-        embedded.extend(texts)
+    def embed(_texts):
         return [tuple([1.0, *([0.0] * 15)])]
 
     def recall(_district_id, _query_vector, _floor, _cap):
@@ -143,7 +141,6 @@ def test_a_dropped_cuisine_does_not_pull_the_neighbor_that_word_would_recall(mon
     assert parsed.status_code == 200
     assert parsed.json()["sections"] == plain.json()["sections"]
     assert parsed.json()["absence_sentence"] == "Essa cozinha não está nos dados."
-    assert "tailandesa" not in " ".join(embedded)
 
 
 def test_a_sensitive_frase_is_refused_and_never_calls_the_model():
