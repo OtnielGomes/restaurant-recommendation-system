@@ -12,6 +12,7 @@ type RestaurantItem = {
   rating: number;
   delivery_minutes: number;
   free_delivery: boolean;
+  cuisines: string[];
   meal_voucher: boolean;
   already_ordered: boolean;
 };
@@ -447,15 +448,18 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
         <CuisineMarker name={item.cuisine} />
         <div>
           <p className="font-display text-xl break-words">{item.name}</p>
+          {item.cuisine !== "" ? <p>{cuisineLabel(item.cuisine)}</p> : null}
           <p className="text-sm break-words">{item.restaurant_name}</p>
         </div>
       </li>
     );
   }
   const extras = restaurantExtras(item);
+  const cuisines = cuisineLine(item.cuisines);
   return (
     <li className="flex w-56 shrink-0 flex-col gap-1 bg-white p-4">
       <p className="font-display text-xl break-words">{item.name}</p>
+      {cuisines ? <p>{cuisines}</p> : null}
       <p className="tabular-nums">
         nota {ratingFormat.format(item.rating)} · {minutesFormat.format(item.delivery_minutes)} min · faixa{" "}
         {PRICE_LABEL[item.price_band] ?? item.price_band}
@@ -464,6 +468,11 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
       {item.already_ordered ? <p className="text-sm italic">Você já pediu aqui</p> : null}
     </li>
   );
+}
+
+function cuisineLine(names: string[]): string | null {
+  if (names.length === 0) return null;
+  return names.map((name) => cuisineLabel(name)).join(" · ");
 }
 
 function restaurantExtras(item: RestaurantItem): string | null {
