@@ -232,6 +232,13 @@ def list_districts() -> list[DistrictOption]:
     ]
 
 
+def _query_vector(keyword: str | None) -> tuple[float, ...] | None:
+    """Embed the Busca text only. A missing key leaves Busca on keywords."""
+    if not keyword or not os.environ.get("OPENAI_API_KEY", "").strip():
+        return None
+    return tuple(app.state.embedder([keyword])[0])
+
+
 def unconfigured_completer(_instruction: str) -> FilterDraft:
     raise RuntimeError("model is not configured")
 
@@ -266,6 +273,7 @@ def create_session_feed(body: SessionFeedRequest) -> SessionFeedOut:
             meal_voucher=body.meal_voucher,
         ),
         sort=body.sort,
+        query_vector=_query_vector(keyword or None),
     )
     destaque = None
     if feed.destaque is not None:

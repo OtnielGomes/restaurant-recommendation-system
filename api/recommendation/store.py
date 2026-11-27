@@ -42,10 +42,14 @@ FACT_COLUMNS = (
     "unit_price",
     "consumer_note",
 )
+VECTOR_WIDTH = 16
+VECTORS_FILE = "catalog_vectors.csv"
 
 _SCHEMA = (
+    "DROP EXTENSION IF EXISTS vector CASCADE",
     "DROP SCHEMA IF EXISTS public CASCADE",
     "CREATE SCHEMA public",
+    "CREATE EXTENSION vector",
     """
     CREATE TABLE districts (
         district_id INTEGER PRIMARY KEY,
@@ -159,6 +163,20 @@ _SCHEMA = (
     )
     """,
     """
+    CREATE TABLE catalog_vectors (
+        vector_id INTEGER PRIMARY KEY,
+        kind TEXT NOT NULL CHECK (kind IN ('restaurant', 'dish', 'cuisine', 'ingredient')),
+        restaurant_id INTEGER REFERENCES restaurants (restaurant_id),
+        dish_id INTEGER REFERENCES dishes (dish_id),
+        label TEXT NOT NULL,
+        embedding vector(16) NOT NULL
+    )
+    """,
+    """
+    CREATE INDEX catalog_vectors_embedding_hnsw
+    ON catalog_vectors USING hnsw (embedding vector_cosine_ops)
+    """,
+    """
     CREATE TABLE consumption_facts (
         order_item_id INTEGER PRIMARY KEY REFERENCES order_items (order_item_id),
         order_id INTEGER NOT NULL REFERENCES orders (order_id),
@@ -226,6 +244,7 @@ def load_seed(data_dir: Path = DATA) -> None:
         for statement in _SCHEMA:
             conn.execute(statement)
         _insert_csv_tables(conn, data_dir)
+        _insert_vectors(conn, data_dir)
         _rebuild_facts(conn)
         conn.commit()
 
@@ -451,6 +470,101 @@ def _insert_csv_tables(conn: psycopg.Connection, data_dir: Path) -> None:
 def _insert(conn: psycopg.Connection, statement: str, rows: list[tuple]) -> None:
     with conn.cursor() as cur:
         cur.executemany(statement, rows)
+
+
+def recall_neighbors(
+    district_id: int,
+    query_vector: tuple[float, ...],
+    cosine_floor: float,
+    neighbor_cap: int,
+) -> tuple[dict, ...]:
+    """Neighbors in the service area, at or above the floor, inside the cap."""
+    if len(query_vector) != VECTOR_WIDTH:
+        raise ValueError("query vector width does not match the seed")
+    literal = "[" + ",".join(str(value) for value in query_vector) + "]"
+    max_distance = 1 - cosine_floor + 1e-6
+    with connect() as conn:
+        conn.row_factory = dict_row
+        rows = conn.execute(
+            """
+            WITH scored AS (
+                SELECT
+                    vector_id,
+                    kind,
+                    restaurant_id,
+                    dish_id,
+                    label,
+                    embedding <=> %s::vector AS distance
+                FROM catalog_vectors
+            ),
+            eligible AS (
+                SELECT
+                    s.vector_id,
+                    s.kind,
+                    s.dish_id,
+                    s.label,
+                    s.distance,
+                    CASE
+                        WHEN s.kind = 'cuisine' THEN rc.restaurant_id
+                        ELSE s.restaurant_id
+                    END AS serving_restaurant_id
+                FROM scored s
+                LEFT JOIN restaurant_cuisines rc
+                    ON s.kind = 'cuisine' AND rc.cuisine = s.label
+                JOIN restaurant_districts rd
+                    ON rd.restaurant_id = CASE
+                        WHEN s.kind = 'cuisine' THEN rc.restaurant_id
+                        ELSE s.restaurant_id
+                    END
+                    AND rd.district_id = %s
+                WHERE s.distance <= %s
+            ),
+            picked AS (
+                SELECT vector_id
+                FROM (
+                    SELECT DISTINCT ON (vector_id) vector_id, distance
+                    FROM eligible
+                    ORDER BY vector_id, distance
+                ) unique_vectors
+                ORDER BY distance
+                LIMIT %s
+            )
+            SELECT e.kind, e.serving_restaurant_id AS restaurant_id, e.dish_id, e.label
+            FROM eligible e
+            JOIN picked p ON p.vector_id = e.vector_id
+            """,
+            (literal, district_id, max_distance, neighbor_cap),
+        ).fetchall()
+    return tuple(rows)
+
+
+def _insert_vectors(conn: psycopg.Connection, data_dir: Path) -> None:
+    """Copy seed vectors. This load does not call the embedding model."""
+    path = data_dir / VECTORS_FILE
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    rows = []
+    for row in _rows(data_dir, VECTORS_FILE):
+        values = [float(row[f"d{index}"]) for index in range(VECTOR_WIDTH)]
+        literal = "[" + ",".join(str(value) for value in values) + "]"
+        rows.append(
+            (
+                int(row["vector_id"]),
+                row["kind"],
+                _optional_int(row["restaurant_id"]),
+                _optional_int(row["dish_id"]),
+                row["label"],
+                literal,
+            )
+        )
+    _insert(
+        conn,
+        """
+        INSERT INTO catalog_vectors (vector_id, kind, restaurant_id, dish_id, label, embedding)
+        VALUES (%s, %s, %s, %s, %s, %s::vector)
+        """,
+        rows,
+    )
 
 
 def _rebuild_facts(conn: psycopg.Connection) -> None:
