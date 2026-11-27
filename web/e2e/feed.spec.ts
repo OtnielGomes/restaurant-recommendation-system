@@ -52,6 +52,41 @@ test("minimum rating 5 and one minute of delivery shows the empty feed", async (
   await expect(page.getByRole("link", { name: "Limpar os filtros" })).toBeVisible();
 });
 
+test("the session header stays in view while the page scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  const bar = page.getByRole("banner");
+  await expect(bar).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(bar.locator("img")).toHaveCount(0);
+
+  const feed = page.locator("#feed");
+  const feedBefore = await feed.boundingBox();
+  await page.evaluate(() => window.scrollTo(0, 900));
+
+  await expect(page.locator("select[name='consumer_id']")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("select[name='session_district_id']")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
+  await expect(page.getByText(/^Entrega em /)).not.toBeInViewport();
+  await expect(page.getByRole("textbox", { name: "O que vamos pedir hoje?" })).not.toBeInViewport();
+  const feedAfter = await feed.boundingBox();
+  expect(feedAfter!.y).toBeLessThan((feedBefore?.y ?? 0) - 100);
+
+  const skip = page.getByRole("link", { name: "Pular para o feed" });
+  await skip.focus();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  const skipBox = await skip.boundingBox();
+  const barBox = await bar.boundingBox();
+  expect(skipBox).not.toBeNull();
+  expect(barBox).not.toBeNull();
+  expect(skipBox!.y + skipBox!.height).toBeLessThanOrEqual(barBox!.y + 1);
+  const skipReceivesThePoint = await skip.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const target = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return element.contains(target);
+  });
+  expect(skipReceivesThePoint).toBe(true);
+});
+
 test("the feed reads as that consumer delivery", async ({ page }) => {
   await page.goto("/");
   const name = await page.locator("select[name='consumer_id'] option:checked").innerText();

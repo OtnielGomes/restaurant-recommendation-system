@@ -188,24 +188,19 @@ function FeedPage({
   results: React.ReactNode;
 }) {
   return (
-    <>
-      <a className="skip control" href="#feed">
-        Pular para o feed
-      </a>
-      <FeedForm
-        consumers={consumers}
-        districts={districts}
-        cuisines={cuisines}
-        query={query}
-        chips={chips}
-        heading={heading}
-        deliveryLine={deliveryLine}
-      >
-        <div id="feed" className="feed-in mt-2" aria-live="polite">
-          {results}
-        </div>
-      </FeedForm>
-    </>
+    <FeedForm
+      consumers={consumers}
+      districts={districts}
+      cuisines={cuisines}
+      query={query}
+      chips={chips}
+      heading={heading}
+      deliveryLine={deliveryLine}
+    >
+      <div id="feed" className="feed-in mt-2" aria-live="polite">
+        {results}
+      </div>
+    </FeedForm>
   );
 }
 

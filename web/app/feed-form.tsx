@@ -58,7 +58,11 @@ export function FeedForm({
 }) {
   return (
     <Form action="/" className="mx-auto max-w-5xl text-[#3b1515]">
-      <header className="session-bar flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+      <div className="session-pin">
+        <a className="skip control" href="#feed">
+          Pular para o feed
+        </a>
+        <header className="session-bar flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
         <span>Ver o feed de</span>
         <label>
           <span className="sr-only">Consumidor</span>
@@ -109,7 +113,8 @@ export function FeedForm({
           </select>
         </label>
         </span>
-      </header>
+        </header>
+      </div>
       <main className="safe grid gap-4 px-6 py-6">
       <div>
         <h1 className="text-4xl text-[#3b1515]">{heading}</h1>
