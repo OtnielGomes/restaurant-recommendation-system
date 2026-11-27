@@ -64,36 +64,15 @@ def test_bem_avaliado_sets_minimum_rating_unless_the_sentence_states_one():
     assert [item.restaurant_id for item in recommend(1, 1, explicit.filter)] == [2]
 
 
-def test_cuisine_outside_the_closed_list_is_asked_once_more_then_dropped():
-    complete, calls = _complete(
-        [
-            FilterDraft(cuisine="tailandesa", price_band="baixa"),
-            FilterDraft(cuisine="tailandesa", price_band="baixa"),
-        ]
-    )
+def test_cuisine_outside_the_closed_list_is_dropped_in_one_call():
+    complete, calls = _complete([FilterDraft(cuisine="tailandesa", price_band="baixa")])
 
     interpreted = interpret_request("Quero tailandesa barata", complete, names=NAMES)
 
-    assert len(calls) == 2
-    assert "tailandesa" in calls[1]
+    assert len(calls) == 1
     assert interpreted.filter == RecommendationFilter(price_band="baixa")
     assert interpreted.not_in_data == ("Essa cozinha não está nos dados.",)
-    assert "SELECT" not in calls[1]
-
-
-def test_cuisine_left_empty_on_retry_is_still_dropped():
-    complete, calls = _complete(
-        [
-            FilterDraft(cuisine="tailandesa", price_band="baixa"),
-            FilterDraft(price_band="baixa"),
-        ]
-    )
-
-    interpreted = interpret_request("Quero tailandesa barata", complete, names=NAMES)
-
-    assert len(calls) == 2
-    assert interpreted.filter == RecommendationFilter(price_band="baixa")
-    assert interpreted.not_in_data == ("Essa cozinha não está nos dados.",)
+    assert interpreted.dropped_cuisine == "tailandesa"
 
 
 def test_pinheiros_delivery_flag_does_not_add_the_delivery_note():
@@ -164,6 +143,7 @@ def test_model_call_loads_filter_files_and_keeps_the_instruction_text():
         "already ordered, and false when it asks for a restaurant new to the consumer. "
         "Leave a field empty when the sentence does not decide it. "
         "If the named cuisine is not in the list, return that name and do not replace it. "
+        "Also return synonyms that name a cuisine, a dish, or an ingredient. "
         "Delivery time, an unknown cuisine, and a district outside that list "
         "are not filters; report them as not_in_data. Do not write a query. "
         "Sentence: Quero mexicana"
@@ -175,19 +155,6 @@ def test_model_call_loads_filter_files_and_keeps_the_instruction_text():
     assert "new to the consumer" in calls[0]
     prompts = Path(__file__).resolve().parents[1] / "api" / "recommendation" / "prompts"
     assert "{visitor_sentence}" in (prompts / "filter.txt").read_text(encoding="utf-8")
-    assert "{cuisine}" in (prompts / "filter_retry.txt").read_text(encoding="utf-8")
-
-    retry, retry_calls = _complete(
-        [
-            FilterDraft(cuisine="tailandesa"),
-            FilterDraft(cuisine="mexicana"),
-        ]
-    )
-    interpret_request("Quero tailandesa", retry, names=NAMES, district_names=["Moema"])
-    assert retry_calls[1] == (
-        "The cuisine tailandesa is outside the closed list. "
-        "Leave cuisine empty. Do not choose a different cuisine. Do not write a query."
-    )
 
 
 def test_sql_from_the_model_is_not_executed():

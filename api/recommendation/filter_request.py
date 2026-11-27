@@ -30,21 +30,21 @@ _RATING = re.compile(
 _DECIMAL_RATING = re.compile(r"(?<!\d)([0-5][.,]\d)(?!\d)")
 _DELIVERY = re.compile(r"tempo de entrega|entrega em|\d+\s*minutos", re.IGNORECASE)
 _DISTRICT_MENTION = re.compile(r"distrito d[aeo]\s+([A-Za-zÀ-ÿ]+)", re.IGNORECASE)
-_SQL = re.compile(r"\b(?:SELECT|INSERT|UPDATE|DELETE|DROP)\b", re.IGNORECASE)
 _SLOT = re.compile(r"\{([a-z_]+)\}")
 _PROMPTS = Path(__file__).parent / "prompts"
 _FILTER = (_PROMPTS / "filter.txt").read_text(encoding="utf-8").strip()
-_FILTER_RETRY = (_PROMPTS / "filter_retry.txt").read_text(encoding="utf-8").strip()
 
 
 def _fill(template: str, **slots: str) -> str:
     return _SLOT.sub(lambda match: slots.get(match.group(1), match.group(0)), template)
 
 
-def _filter_instruction(district_names: Iterable[str], visitor_sentence: str) -> str:
+def _filter_instruction(
+    district_names: Iterable[str], visitor_sentence: str, cuisines: Iterable[str]
+) -> str:
     return _fill(
         _FILTER,
-        cuisines=", ".join(sorted(CUISINES)),
+        cuisines=", ".join(sorted(cuisines)),
         districts=", ".join(sorted(district_names)),
         visitor_sentence=visitor_sentence,
     )
@@ -61,6 +61,7 @@ class FilterDraft(BaseModel):
     minimum_rating: float | None = None
     price_band: Literal["baixa", "media", "alta"] | None = None
     already_ordered: bool | None = None
+    synonyms: list[str] = []
     not_in_data: list[Literal["delivery_time", "unknown_cuisine", "district_outside"]] = []
 
 
@@ -74,6 +75,7 @@ class InterpretedRequest:
         self.filter = recommendation_filter
         self.not_in_data = not_in_data
         self.dropped_cuisine = dropped_cuisine
+        self.synonyms = ()
 
 
 def sentence_is_sensitive(sentence: str, names: Iterable[str]) -> bool:
@@ -82,7 +84,7 @@ def sentence_is_sensitive(sentence: str, names: Iterable[str]) -> bool:
 
 def _sensitive(sentence: str, names: Iterable[str]) -> bool:
     folded = sentence.casefold()
-    if any(name.casefold() in folded for name in names):
+    if any(name.casefold() in folded for name in names if name.strip()):
         return True
     return any(pattern.search(sentence) for pattern in (_CPF, _EMAIL, _PHONE, _STREET))
 
@@ -116,10 +118,21 @@ def _notes_from_sentence(sentence: str, district_names: Iterable[str], draft: Fi
     return tuple(notes)
 
 
-def _accept(draft: FilterDraft) -> tuple[FilterDraft, bool]:
-    if draft.cuisine and draft.cuisine not in CUISINES:
+def _accept(draft: FilterDraft, cuisines: frozenset[str]) -> tuple[FilterDraft, bool]:
+    if draft.cuisine and draft.cuisine.casefold() not in cuisines:
         return draft.model_copy(update={"cuisine": None}), True
+    if draft.cuisine and draft.cuisine != draft.cuisine.casefold():
+        return draft.model_copy(update={"cuisine": draft.cuisine.casefold()}), False
     return draft, False
+
+
+def _kept_synonyms(words: Iterable[str], terms: frozenset[str]) -> tuple[str, ...]:
+    kept: list[str] = []
+    for word in words:
+        folded = word.casefold()
+        if folded in terms and folded not in kept:
+            kept.append(folded)
+    return tuple(kept)
 
 
 def interpret_request(
@@ -128,39 +141,28 @@ def interpret_request(
     *,
     names: Iterable[str],
     district_names: Iterable[str] = (),
+    cuisines: Iterable[str] | None = None,
+    closed_terms: Iterable[str] | None = None,
 ) -> InterpretedRequest:
     if _sensitive(sentence, names):
         raise RefusedRequest()
 
-    instruction = _filter_instruction(district_names, sentence)
-    draft: FilterDraft | None = None
+    closed = frozenset(name.casefold() for name in (CUISINES if cuisines is None else cuisines))
+    terms = frozenset(term.casefold() for term in (closed if closed_terms is None else closed_terms))
+    instruction = _filter_instruction(district_names, sentence, closed)
+    raw = complete(instruction)
     dropped_cuisine = False
     rejected_cuisine: str | None = None
-    for attempt in range(2):
-        raw = complete(instruction)
-        if isinstance(raw, str) or _SQL.search(raw if isinstance(raw, str) else ""):
-            break
-        draft, bad_cuisine = _accept(raw)
-        if bad_cuisine and raw.cuisine:
+    if isinstance(raw, str):
+        chosen = FilterDraft()
+    else:
+        chosen, dropped_cuisine = _accept(raw, closed)
+        if dropped_cuisine and raw.cuisine:
             rejected_cuisine = raw.cuisine
-        if not bad_cuisine:
-            if not (attempt == 1 and dropped_cuisine and draft.cuisine is None):
-                dropped_cuisine = False
-            break
-        dropped_cuisine = True
-        if attempt == 1:
-            break
-        instruction = _fill(
-            _FILTER_RETRY,
-            cuisine="" if raw.cuisine is None else raw.cuisine,
-            cuisines=", ".join(sorted(CUISINES)),
-        )
-
-    chosen = draft or FilterDraft()
     notes = list(_notes_from_sentence(sentence, district_names, chosen))
     if dropped_cuisine and NOT_IN_DATA["unknown_cuisine"] not in notes:
         notes.append(NOT_IN_DATA["unknown_cuisine"])
-    return InterpretedRequest(
+    interpreted = InterpretedRequest(
         RecommendationFilter(
             cuisine=chosen.cuisine,
             minimum_rating=_rating_from_sentence(sentence, chosen.minimum_rating),
@@ -170,3 +172,5 @@ def interpret_request(
         tuple(notes),
         rejected_cuisine if dropped_cuisine else None,
     )
+    interpreted.synonyms = _kept_synonyms(chosen.synonyms, terms)
+    return interpreted

@@ -20,7 +20,10 @@ type FeedItem = RestaurantItem | DishItem | CuisineItem;
 type SessionFeed = {
   destaque: { restaurant_name: string; discount_percent: number } | null;
   sections: { name: string; items: FeedItem[] }[];
+  absence_sentence?: string;
 };
+
+const REFUSED = "Pedido recusado.";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -51,6 +54,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   }
 
   const feed = await loadFeed(session.consumer, session.districtId, query);
+  if (feed === "refused") {
+    return (
+      <FeedPage
+        consumers={loaded.consumers}
+        districts={loaded.districts}
+        query={toQuery(session.consumer, session.districtId, query)}
+        chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
+        heading={session.consumer.fictional_name}
+        deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
+        results={<p className="mt-8 text-[#3b1515]">{REFUSED}</p>}
+      />
+    );
+  }
   if (!feed) {
     return (
       <FeedPage
@@ -79,6 +95,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
       results={
         <>
+          {feed.absence_sentence ? <p className="mt-8 text-[#3b1515]">{feed.absence_sentence}</p> : null}
           {feed.destaque ? (
             <article className="border-b border-[#f3d6d0] pb-6">
               <p className="text-sm text-[#9f1d1d]">Destaque</p>
@@ -241,7 +258,7 @@ async function loadFeed(
   consumer: ConsumerOption,
   districtId: number,
   query: SearchParams,
-): Promise<SessionFeed | null> {
+): Promise<SessionFeed | "refused" | null> {
   const body: Record<string, unknown> = {
     consumer_id: consumer.consumer_id,
     session_district_id: districtId,
@@ -262,6 +279,8 @@ async function loadFeed(
   if (maximumDelivery) body.maximum_delivery_minutes = Number(maximumDelivery);
   if (first(query.meal_voucher) === "true") body.meal_voucher = true;
   if (sort) body.sort = sort;
+  const frase = first(query.frase)?.trim();
+  if (frase) body.frase = frase;
   try {
     const response = await fetch(`${apiUrl()}/feed`, {
       method: "POST",
@@ -269,6 +288,7 @@ async function loadFeed(
       body: JSON.stringify(body),
       cache: "no-store",
     });
+    if (response.status === 400) return "refused";
     if (!response.ok) return null;
     return (await response.json()) as SessionFeed;
   } catch {
@@ -289,6 +309,7 @@ function toQuery(consumer: ConsumerOption, districtId: number, query: SearchPara
     maximumDelivery: first(query.maximum_delivery_minutes) ?? "",
     mealVoucher: first(query.meal_voucher) === "true",
     sort: first(query.sort) ?? "",
+    frase: first(query.frase) ?? "",
   };
 }
 
@@ -305,6 +326,7 @@ function rawQuery(query: SearchParams): FeedQuery {
     maximumDelivery: first(query.maximum_delivery_minutes) ?? "",
     mealVoucher: first(query.meal_voucher) === "true",
     sort: first(query.sort) ?? "",
+    frase: first(query.frase) ?? "",
   };
 }
 
@@ -321,6 +343,7 @@ function blankQuery(): FeedQuery {
     maximumDelivery: "",
     mealVoucher: false,
     sort: "",
+    frase: "",
   };
 }
 
@@ -359,6 +382,8 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
   add("free_delivery", first(query.free_delivery) === "true" ? "true" : undefined, "Entrega grátis", "Remover entrega grátis");
   add("meal_voucher", first(query.meal_voucher) === "true" ? "true" : undefined, "vale-refeição", "Remover vale-refeição");
   add("sort", first(query.sort), first(query.sort) === "rating" ? "nota média" : "tempo de entrega", "Remover ordenação");
+  const frase = first(query.frase)?.trim();
+  add("frase", frase, frase ?? "", "Remover frase");
   return rows;
 }
 

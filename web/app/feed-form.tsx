@@ -39,6 +39,7 @@ export type FeedQuery = {
   maximumDelivery: string;
   mealVoucher: boolean;
   sort: string;
+  frase: string;
 };
 
 export type FilterChip = { label: string; removeLabel: string; href: string };
@@ -120,6 +121,20 @@ export function FeedForm({
       <div>
         <h1 className="text-4xl text-[#3b1515]">{heading}</h1>
         <p className="mt-1 text-[#3b1515]">{deliveryLine}</p>
+      </div>
+      <div className="grid gap-2">
+        <label>
+          Frase
+          <input
+            className={fieldClass}
+            name="frase"
+            autoComplete="off"
+            defaultValue={query.frase}
+          />
+        </label>
+        <button className="control w-fit bg-white px-4 py-2 text-[#9f1d1d]" type="submit">
+          Usar esta frase
+        </button>
       </div>
       <div>
         <details {...(chips.length > 0 ? { open: true } : {})}>
