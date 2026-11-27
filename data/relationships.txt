@@ -112,7 +112,7 @@ Primary key: (`restaurant_id`, `cuisine`).
 | --- | --- |
 | `restaurant_id` | `restaurants.restaurant_id` |
 
-`cuisine` is one of: `brasileira`, `japonesa`, `italiana`, `pizza`, `lanches`, `mexicana`, `arabe`, `saudavel`.
+`cuisine` is one of the 24 labels: `acai`, `africana`, `arabe`, `brasileira`, `chinesa`, `churrasco`, `coreana`, `doces`, `francesa`, `hamburguer`, `indiana`, `italiana`, `japonesa`, `lanches`, `mariscos`, `mediterranea`, `mexicana`, `mineira`, `nordestina`, `peruana`, `pizza`, `portuguesa`, `saudavel`, `vegetariana`.
 Each restaurant has one or two cuisines. There is no cuisine lookup table. Enforce the list with a check constraint.
 
 ## dishes
@@ -150,7 +150,7 @@ Primary key: `order_id`.
 Every row is a completed order: paid and delivered.
 `delivery_district_id` is the consumer's habitual district or session district, and it belongs to that restaurant's service area.
 
-Restaurants 27, 28, 29, and 30 have dishes and a service area and no orders. For every consumer they are a restaurant the consumer has not ordered from. The other 26 restaurants each appear in at least one order.
+Restaurants 113 through 120 have dishes and a service area and no orders. For every consumer they are a restaurant the consumer has not ordered from. Restaurants 1 through 112 each appear in at least one order.
 
 Whether a restaurant is new for a consumer is not stored. It is true when no `orders` row exists for that (`consumer_id`, `restaurant_id`).
 
@@ -193,7 +193,7 @@ Primary key: `relato_id`.
 
 `body` is at most 280 characters. It has no author, no `consumer_id`, and no `order_id`.
 It must not contain a consumer name, CPF, email, phone, or street.
-Restaurants 1 through 26 have 2 to 4 relatos. Restaurants 27 through 30 have none.
+Restaurants 1 through 112 have 2 to 4 relatos. Restaurants 113 through 120 have none.
 
 ## destaques
 

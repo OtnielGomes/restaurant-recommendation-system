@@ -147,14 +147,30 @@ const minutesFormat = new Intl.NumberFormat("pt-BR");
 
 const PRICE_LABEL: Record<string, string> = { baixa: "baixa", media: "média", alta: "alta" };
 const CUISINE_LABEL: Record<string, string> = {
-  brasileira: "brasileira",
-  japonesa: "japonesa",
-  italiana: "italiana",
-  pizza: "pizza",
-  lanches: "lanches",
-  mexicana: "mexicana",
+  acai: "açaí",
+  africana: "africana",
   arabe: "árabe",
+  brasileira: "brasileira",
+  chinesa: "chinesa",
+  churrasco: "churrasco",
+  coreana: "coreana",
+  doces: "doces",
+  francesa: "francesa",
+  hamburguer: "hambúrguer",
+  indiana: "indiana",
+  italiana: "italiana",
+  japonesa: "japonesa",
+  lanches: "lanches",
+  mariscos: "mariscos",
+  mediterranea: "mediterrânea",
+  mexicana: "mexicana",
+  mineira: "mineira",
+  nordestina: "nordestina",
+  peruana: "peruana",
+  pizza: "pizza",
+  portuguesa: "portuguesa",
   saudavel: "saudável",
+  vegetariana: "vegetariana",
 };
 
 const CUISINE_ART: Record<string, string> = {
@@ -383,7 +399,7 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
   add("meal_voucher", first(query.meal_voucher) === "true" ? "true" : undefined, "vale-refeição", "Remover vale-refeição");
   add("sort", first(query.sort), first(query.sort) === "rating" ? "nota média" : "tempo de entrega", "Remover ordenação");
   const frase = first(query.frase)?.trim();
-  add("frase", frase, frase ?? "", "Remover frase");
+  add("frase", frase, frase ?? "", "Remover o pedido");
   return rows;
 }
 

@@ -9,6 +9,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from api.recommendation.catalog import (
+    CLOSED_CUISINES,
     DATA,
     Catalog,
     Consumer,
@@ -19,16 +20,7 @@ from api.recommendation.catalog import (
 )
 
 _TIMESTAMP = "%Y-%m-%d %H:%M:%S"
-_CUISINES = (
-    "brasileira",
-    "japonesa",
-    "italiana",
-    "pizza",
-    "lanches",
-    "mexicana",
-    "arabe",
-    "saudavel",
-)
+_CUISINES = CLOSED_CUISINES
 _CUISINE_LIST = ", ".join(f"'{name}'" for name in _CUISINES)
 FACT_COLUMNS = (
     "order_item_id",

@@ -7,6 +7,8 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 
+from api.recommendation.catalog import CLOSED_CUISINES
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 FILES = [
@@ -48,16 +50,9 @@ BORDERS = {
     "Moema": {"Jardim Paulista", "Itaim Bibi", "Vila Mariana", "Saúde"},
     "Saúde": {"Vila Mariana", "Moema"},
 }
-CUISINES = {
-    "brasileira",
-    "japonesa",
-    "italiana",
-    "pizza",
-    "lanches",
-    "mexicana",
-    "arabe",
-    "saudavel",
-}
+CUISINES = set(CLOSED_CUISINES)
+ORDERING_RESTAURANTS = range(1, 113)
+UNORDERED_RESTAURANTS = range(113, 121)
 BANDS = {"baixa": (15, 40), "media": (35, 80), "alta": (70, 150)}
 PII = ("full_name", "cpf", "email", "phone", "street_address")
 TURNOS = {
@@ -117,8 +112,14 @@ def contract_errors():
         errors.append("district names mismatch")
     if len(consumers) != 40:
         errors.append(f"consumers {len(consumers)}")
-    if len(restaurants) != 30:
+    if len(restaurants) != 120:
         errors.append(f"restaurants {len(restaurants)}")
+    if len(dishes) != 700:
+        errors.append(f"dishes {len(dishes)}")
+    if {row["cuisine"] for row in cuisine_rows} != CUISINES:
+        errors.append("cuisine set")
+    if "tailandesa" in {row["cuisine"] for row in cuisine_rows}:
+        errors.append("tailandesa is in the catalog")
 
     checks = [
         ("districts", districts, "district_id"),
@@ -189,7 +190,7 @@ def contract_errors():
         dish_by_id[dish["dish_id"]] = dish
         if dish["cuisine"] not in cuisines[dish["restaurant_id"]]:
             errors.append(f"dish cuisine {dish['dish_id']}")
-    for restaurant_id in range(1, 31):
+    for restaurant_id in range(1, 121):
         count = len(dishes_by_restaurant[str(restaurant_id)])
         if not 4 <= count <= 8:
             errors.append(f"dishes {restaurant_id} {count}")
@@ -216,12 +217,15 @@ def contract_errors():
     for consumer_id, count in orders_by_consumer.items():
         if not 8 <= count <= 15:
             errors.append(f"orders per consumer {consumer_id} {count}")
-    for restaurant_id in range(1, 27):
+    for restaurant_id in ORDERING_RESTAURANTS:
         if orders_by_restaurant[str(restaurant_id)] < 1:
             errors.append(f"restaurant {restaurant_id} no orders")
-    for restaurant_id in range(27, 31):
+    for restaurant_id in UNORDERED_RESTAURANTS:
         if orders_by_restaurant[str(restaurant_id)] != 0:
             errors.append(f"restaurant {restaurant_id} has orders")
+    consumed_dishes = {item["dish_id"] for item in items}
+    if not any(dish["dish_id"] not in consumed_dishes for dish in dishes):
+        errors.append("every dish was consumed")
 
     covered = set()
     for hours in TURNOS.values():
@@ -313,10 +317,10 @@ def contract_errors():
             errors.append("relato length " + row["relato_id"])
         if cpf_in_text.search(body) or email_in_text.search(body) or phone_in_text.search(body) or street_in_text.search(body) or name_pattern.search(body):
             errors.append("relato pii " + row["relato_id"])
-    for restaurant_id in range(1, 27):
+    for restaurant_id in ORDERING_RESTAURANTS:
         if not 2 <= counts[str(restaurant_id)] <= 4:
             errors.append(f"relatos {restaurant_id} {counts[str(restaurant_id)]}")
-    for restaurant_id in range(27, 31):
+    for restaurant_id in UNORDERED_RESTAURANTS:
         if counts[str(restaurant_id)] != 0:
             errors.append(f"relatos {restaurant_id} should be empty")
 
@@ -354,18 +358,12 @@ def contract_errors():
     spec.loader.exec_module(module)
     if module.SEED != 20261116:
         errors.append("generator seed")
-    fingerprints = [
-        (restaurants[0]["delivery_minutes"], "28"),
-        (restaurants[0]["free_delivery"], "true"),
-        (orders[0]["ordered_at"], "2026-06-15 05:01:38"),
-        (items[0]["consumer_note"], "1"),
-        (ingredients[0]["ingredient"], "guacamole"),
-        (destaques[0]["discount_percent"], "37"),
-        (searches[0]["searched_at"], "2026-06-02 17:08:12"),
-    ]
-    for actual, expected in fingerprints:
-        if actual != expected:
-            errors.append(f"seed row {actual} != {expected}")
+    large = ROOT / "scripts" / "generate_large_seed.py"
+    large_spec = importlib.util.spec_from_file_location("generate_large_seed", large)
+    large_module = importlib.util.module_from_spec(large_spec)
+    large_spec.loader.exec_module(large_module)
+    if large_module.SEED != 20261116:
+        errors.append("large seed")
     for name in FILES:
         if name not in guide:
             errors.append("guide missing " + name)

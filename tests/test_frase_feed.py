@@ -41,7 +41,8 @@ def test_a_frase_applies_only_the_closed_filter_and_changes_the_feed(monkeypatch
 
     assert response.status_code == 200
     body = response.json()
-    assert [item["restaurant_id"] for item in _section(body, "Para você")["items"]] == [17]
+    assert [item["restaurant_id"] for item in _section(body, "Para você")["items"]] == [6, 81]
+    assert all(item["already_ordered"] is False for item in _section(body, "Para você")["items"])
     assert [section["name"] for section in body["sections"]] == ["Para você", "Mais pedidos", "Cozinhas"]
     assert body["absence_sentence"] == ""
     assert len(calls) == 1
@@ -57,33 +58,33 @@ def test_a_synonym_is_kept_only_when_it_is_already_a_cuisine_dish_or_ingredient(
         return _complete
 
     app.state.complete_filter = complete(
-        [FilterDraft(synonyms=["nori", "Casa do Largo"]), FilterDraft(synonyms=["Casa do Largo"])]
+        [FilterDraft(synonyms=["Sushi 1", "Casa do Largo"]), FilterDraft(synonyms=["Casa do Largo"])]
     )
 
     kept = client.post(
         "/feed",
-        json={"consumer_id": 1, "session_district_id": 1, "frase": "Quero algo com nori"},
+        json={"consumer_id": 11, "session_district_id": 1, "frase": "Quero sushi"},
     )
     dropped = client.post(
         "/feed",
-        json={"consumer_id": 1, "session_district_id": 1, "frase": "Quero a Casa do Largo"},
+        json={"consumer_id": 11, "session_district_id": 1, "frase": "Quero a Casa do Largo"},
     )
 
     assert kept.status_code == 200
     assert dropped.status_code == 200
     assert [item["restaurant_id"] for item in _section(kept.json(), "Para você")["items"]] == [
-        16,
-        2,
+        7,
+        87,
         23,
-        13,
-        3,
+        1,
+        31,
     ]
     assert [item["restaurant_id"] for item in _section(dropped.json(), "Para você")["items"]] == [
-        16,
-        2,
+        7,
+        87,
         23,
-        3,
-        13,
+        36,
+        107,
     ]
 
 
@@ -178,11 +179,11 @@ def test_no_frase_makes_no_chat_call_and_still_returns_the_feed(monkeypatch):
 
     assert response.status_code == 200
     assert [item["restaurant_id"] for item in _section(response.json(), "Para você")["items"]] == [
-        16,
-        2,
-        23,
-        3,
-        13,
+        17,
+        52,
+        57,
+        7,
+        1,
     ]
     assert response.json()["absence_sentence"] == ""
     assert app.state.traces[-1]["spans"] == []

@@ -3,14 +3,30 @@
 import Form from "next/form";
 
 const CUISINES = [
-  ["brasileira", "brasileira"],
-  ["japonesa", "japonesa"],
-  ["italiana", "italiana"],
-  ["pizza", "pizza"],
-  ["lanches", "lanches"],
-  ["mexicana", "mexicana"],
+  ["acai", "açaí"],
+  ["africana", "africana"],
   ["arabe", "árabe"],
+  ["brasileira", "brasileira"],
+  ["chinesa", "chinesa"],
+  ["churrasco", "churrasco"],
+  ["coreana", "coreana"],
+  ["doces", "doces"],
+  ["francesa", "francesa"],
+  ["hamburguer", "hambúrguer"],
+  ["indiana", "indiana"],
+  ["italiana", "italiana"],
+  ["japonesa", "japonesa"],
+  ["lanches", "lanches"],
+  ["mariscos", "mariscos"],
+  ["mediterranea", "mediterrânea"],
+  ["mexicana", "mexicana"],
+  ["mineira", "mineira"],
+  ["nordestina", "nordestina"],
+  ["peruana", "peruana"],
+  ["pizza", "pizza"],
+  ["portuguesa", "portuguesa"],
   ["saudavel", "saudável"],
+  ["vegetariana", "vegetariana"],
 ] as const;
 
 const BANDS = [
@@ -124,7 +140,7 @@ export function FeedForm({
       </div>
       <div className="grid gap-2">
         <label>
-          Frase
+          O que vamos pedir hoje?
           <input
             className={fieldClass}
             name="frase"
@@ -133,7 +149,7 @@ export function FeedForm({
           />
         </label>
         <button className="control w-fit bg-white px-4 py-2 text-[#9f1d1d]" type="submit">
-          Usar esta frase
+          Ver opções
         </button>
       </div>
       <div>

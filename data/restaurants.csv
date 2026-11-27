@@ -1,31 +1,121 @@
 restaurant_id,name,price_band,rating,district_id,delivery_minutes,free_delivery,accepts_meal_voucher
-1,Forno da Praça,baixa,3.7,1,28,true,false
-2,Mesa da Praça,media,4.7,2,69,false,false
-3,Casa da Praça,alta,3.1,3,51,true,true
-4,Quintal da Praça,baixa,4.7,4,59,true,false
-5,Boteco da Praça,media,3.8,5,47,true,false
-6,Ateliê da Praça,alta,4.5,6,50,false,false
-7,Cantina da Praça,baixa,4.9,7,68,false,true
-8,Brasa da Praça,media,4.3,8,29,false,false
-9,Horta da Praça,alta,3.5,9,40,false,true
-10,Lume da Praça,baixa,3.6,10,65,false,true
-11,Forno do Largo,media,4.6,1,26,true,true
-12,Mesa do Largo,alta,4.1,2,15,true,false
-13,Casa do Largo,baixa,3.4,3,46,false,true
-14,Quintal do Largo,media,4.0,4,27,false,true
-15,Boteco do Largo,alta,3.2,5,30,false,true
-16,Ateliê do Largo,baixa,3.8,6,64,false,true
-17,Cantina do Largo,media,3.8,7,25,false,true
-18,Brasa do Largo,alta,4.9,8,28,false,true
-19,Horta do Largo,baixa,4.0,9,46,false,true
-20,Lume do Largo,media,3.1,10,41,true,true
-21,Forno da Esquina,alta,4.7,1,55,false,false
-22,Mesa da Esquina,baixa,4.9,2,33,false,false
-23,Casa da Esquina,media,4.6,3,68,true,false
-24,Quintal da Esquina,alta,3.3,4,39,true,false
-25,Boteco da Esquina,baixa,3.2,5,50,false,true
-26,Ateliê da Esquina,media,3.8,6,34,false,false
-27,Cantina da Esquina,alta,3.8,7,62,false,true
-28,Brasa da Esquina,baixa,4.7,8,46,true,true
-29,Horta da Esquina,media,4.6,9,15,true,false
-30,Lume da Esquina,alta,3.6,10,62,true,true
+1,Forno do Largo 1,media,4.2,1,40,false,false
+2,Brasa da Colina 2,media,4.7,2,35,true,false
+3,Folha do Mercado 3,baixa,1.4,3,33,true,true
+4,Caldeira da Vila 4,alta,4.9,4,44,true,true
+5,Ninho do Parque 5,alta,4.7,5,35,false,false
+6,Porto da Estacao 6,media,4.8,6,40,false,true
+7,Serra do Cais 7,baixa,4.1,7,30,true,true
+8,Oca do Vale 8,baixa,2.8,8,21,false,false
+9,Leme do Largo 9,media,2.4,9,63,false,false
+10,Vereda da Colina 10,media,3.5,10,30,true,true
+11,Forno do Mercado 11,baixa,2.9,1,44,false,false
+12,Brasa da Vila 12,alta,2.3,2,29,true,true
+13,Folha do Parque 13,media,1.7,3,46,false,true
+14,Caldeira da Estacao 14,alta,5.0,4,50,true,false
+15,Ninho do Cais 15,baixa,1.1,5,41,false,false
+16,Porto do Vale 16,alta,1.2,6,67,false,false
+17,Serra do Largo 17,alta,3.0,7,52,true,false
+18,Oca da Colina 18,media,1.4,8,44,false,false
+19,Leme do Mercado 19,media,3.1,9,49,false,true
+20,Vereda da Vila 20,baixa,1.4,10,65,false,true
+21,Forno do Parque 21,alta,2.3,1,64,false,true
+22,Brasa da Estacao 22,media,1.6,2,64,false,true
+23,Folha do Cais 23,baixa,4.6,3,42,true,false
+24,Caldeira do Vale 24,baixa,4.8,4,62,false,true
+25,Ninho do Largo 25,alta,2.9,5,70,false,true
+26,Porto da Colina 26,alta,3.5,6,67,false,false
+27,Serra do Mercado 27,alta,1.4,7,59,false,false
+28,Oca da Vila 28,baixa,2.4,8,25,false,true
+29,Leme do Parque 29,baixa,1.5,9,39,false,false
+30,Vereda da Estacao 30,alta,4.3,10,35,false,false
+31,Forno do Cais 31,alta,4.3,1,39,true,true
+32,Brasa do Vale 32,alta,1.7,2,46,true,true
+33,Folha do Largo 33,media,2.0,3,34,true,true
+34,Caldeira da Colina 34,alta,4.0,4,67,false,false
+35,Ninho do Mercado 35,baixa,3.8,5,59,true,false
+36,Porto da Vila 36,baixa,2.6,6,60,false,false
+37,Serra do Parque 37,baixa,2.5,7,66,false,false
+38,Oca da Estacao 38,media,4.5,8,29,false,true
+39,Leme do Cais 39,media,3.7,9,40,false,true
+40,Vereda do Vale 40,alta,3.9,10,56,false,false
+41,Forno do Largo 41,media,3.3,1,15,false,false
+42,Brasa da Colina 42,alta,2.0,2,24,true,true
+43,Folha do Mercado 43,media,4.0,3,65,false,false
+44,Caldeira da Vila 44,baixa,1.4,4,66,false,true
+45,Ninho do Parque 45,alta,1.8,5,44,true,false
+46,Porto da Estacao 46,alta,2.2,6,17,false,false
+47,Serra do Cais 47,media,4.4,7,61,false,false
+48,Oca do Vale 48,alta,4.9,8,58,false,false
+49,Leme do Largo 49,baixa,2.2,9,50,false,true
+50,Vereda da Colina 50,baixa,4.7,10,53,false,false
+51,Forno do Mercado 51,baixa,3.4,1,66,false,false
+52,Brasa da Vila 52,alta,5.0,2,43,true,true
+53,Folha do Parque 53,media,3.8,3,21,true,true
+54,Caldeira da Estacao 54,baixa,1.7,4,30,false,false
+55,Ninho do Cais 55,media,4.9,5,48,false,false
+56,Porto do Vale 56,alta,4.8,6,48,true,false
+57,Serra do Largo 57,media,3.6,7,68,false,false
+58,Oca da Colina 58,alta,1.9,8,25,true,false
+59,Leme do Mercado 59,baixa,4.6,9,29,false,true
+60,Vereda da Vila 60,media,4.2,10,26,true,true
+61,Forno do Parque 61,alta,3.4,1,52,false,true
+62,Brasa da Estacao 62,baixa,4.3,2,41,false,false
+63,Folha do Cais 63,baixa,3.0,3,53,true,true
+64,Caldeira do Vale 64,baixa,3.0,4,40,false,false
+65,Ninho do Largo 65,alta,2.6,5,39,false,false
+66,Porto da Colina 66,alta,4.6,6,16,true,true
+67,Serra do Mercado 67,media,1.6,7,60,true,false
+68,Oca da Vila 68,media,1.3,8,48,false,true
+69,Leme do Parque 69,alta,3.4,9,43,false,true
+70,Vereda da Estacao 70,alta,3.8,10,17,false,true
+71,Forno do Cais 71,baixa,3.1,1,32,false,false
+72,Brasa do Vale 72,baixa,1.5,2,37,false,false
+73,Folha do Largo 73,baixa,1.5,3,26,false,false
+74,Caldeira da Colina 74,media,1.8,4,60,false,true
+75,Ninho do Mercado 75,baixa,1.9,5,66,false,true
+76,Porto da Vila 76,alta,4.3,6,26,false,false
+77,Serra do Parque 77,baixa,2.0,7,25,false,false
+78,Oca da Estacao 78,media,1.9,8,39,false,false
+79,Leme do Cais 79,baixa,3.2,9,50,false,false
+80,Vereda do Vale 80,baixa,3.6,10,18,false,true
+81,Forno do Largo 81,media,2.2,1,41,true,true
+82,Brasa da Colina 82,baixa,4.7,2,30,true,false
+83,Folha do Mercado 83,baixa,1.8,3,15,false,false
+84,Caldeira da Vila 84,alta,1.1,4,66,false,false
+85,Ninho do Parque 85,alta,2.0,5,15,false,false
+86,Porto da Estacao 86,alta,3.9,6,35,false,false
+87,Serra do Cais 87,media,4.4,7,19,true,false
+88,Oca do Vale 88,alta,3.3,8,63,true,false
+89,Leme do Largo 89,baixa,2.7,9,69,false,true
+90,Vereda da Colina 90,baixa,4.1,10,15,true,false
+91,Forno do Mercado 91,baixa,3.9,1,43,true,true
+92,Brasa da Vila 92,alta,2.9,2,65,false,true
+93,Folha do Parque 93,baixa,2.7,3,61,false,false
+94,Caldeira da Estacao 94,media,1.5,4,23,false,true
+95,Ninho do Cais 95,baixa,3.9,5,66,true,true
+96,Porto do Vale 96,media,1.4,6,49,false,false
+97,Serra do Largo 97,media,2.5,7,38,true,true
+98,Oca da Colina 98,alta,4.2,8,66,false,true
+99,Leme do Mercado 99,media,5.0,9,30,false,true
+100,Vereda da Vila 100,baixa,3.9,10,17,true,true
+101,Forno do Parque 101,baixa,4.1,1,38,false,false
+102,Brasa da Estacao 102,alta,4.2,2,38,true,false
+103,Folha do Cais 103,media,4.8,3,55,true,false
+104,Caldeira do Vale 104,baixa,1.9,4,53,false,true
+105,Ninho do Largo 105,media,4.3,5,68,false,false
+106,Porto da Colina 106,baixa,1.0,6,62,false,true
+107,Serra do Mercado 107,media,1.3,7,66,true,false
+108,Oca da Vila 108,baixa,2.0,8,39,false,true
+109,Leme do Parque 109,alta,1.9,9,37,false,false
+110,Vereda da Estacao 110,baixa,4.6,10,27,true,true
+111,Forno do Cais 111,alta,1.0,1,44,false,false
+112,Brasa do Vale 112,baixa,2.4,2,62,false,false
+113,Folha do Largo 113,media,3.5,1,25,false,true
+114,Caldeira da Colina 114,alta,3.7,4,59,true,false
+115,Ninho do Mercado 115,alta,1.8,5,39,true,true
+116,Porto da Vila 116,baixa,2.2,6,51,false,false
+117,Serra do Parque 117,media,4.0,7,52,false,false
+118,Oca da Estacao 118,baixa,1.6,8,56,true,false
+119,Leme do Cais 119,media,4.0,9,56,false,true
+120,Vereda do Vale 120,media,2.1,10,33,false,true

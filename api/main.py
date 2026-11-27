@@ -421,6 +421,8 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
                 request.app.state.complete_filter,
                 names=(consumer.fictional_name for consumer in CATALOG.consumers.values()),
                 district_names=CATALOG.districts.values(),
+                cuisines=_cuisine_names(CATALOG),
+                closed_terms=_closed_terms(CATALOG),
             )
         except RefusedRequest:
             raise HTTPException(status_code=400, detail="Pedido recusado.") from None

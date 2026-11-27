@@ -1,78 +1,225 @@
 relato_id,restaurant_id,body
-1,1,O peixe chega firme e o limão ajuda.
-2,1,A pizza chega com borda fina e queijo derretido.
-3,2,A sopa aquece e os legumes ficam inteiros.
-4,2,A carne desfia fácil e o pirão é cremoso.
-5,2,O caldo chega quente e o pão sai crocante.
-6,3,O peixe chega firme e o limão ajuda.
-7,3,O caldo chega quente e o pão sai crocante.
-8,3,A sopa aquece e os legumes ficam inteiros.
-9,3,O suco é natural e bem gelado.
-10,4,O café sai curto e sem amargor.
-11,4,O curry fica aromático e nada pesado.
-12,4,A sopa aquece e os legumes ficam inteiros.
-13,4,A salada vem crocante e o molho à parte.
-14,5,A sopa aquece e os legumes ficam inteiros.
-15,5,O hambúrguer vem no ponto e o pão não encharca.
-16,5,O suco é natural e bem gelado.
-17,5,O curry fica aromático e nada pesado.
-18,6,O pão de queijo sai quente e macio por dentro.
-19,6,A porção é generosa e o tempero fica equilibrado.
-20,6,A salada vem crocante e o molho à parte.
-21,6,O hambúrguer vem no ponto e o pão não encharca.
-22,7,O taco chega crocante e o recheio é fresco.
-23,7,O grelhado chega suculento e sem excesso de sal.
-24,7,A sobremesa de chocolate é intensa e pequena.
-25,8,O arroz soltinho acompanha bem o feijão.
-26,8,A salada vem crocante e o molho à parte.
-27,9,O caldo chega quente e o pão sai crocante.
-28,9,A sobremesa de chocolate é intensa e pequena.
-29,9,O peixe chega firme e o limão ajuda.
-30,9,A pizza chega com borda fina e queijo derretido.
-31,10,O arroz soltinho acompanha bem o feijão.
-32,10,O peixe chega firme e o limão ajuda.
-33,10,A sobremesa é doce na medida e a fruta está fresca.
-34,11,O suco é natural e bem gelado.
-35,11,A sobremesa de chocolate é intensa e pequena.
-36,12,A pizza chega com borda fina e queijo derretido.
-37,12,O grelhado chega suculento e sem excesso de sal.
-38,13,O café sai curto e sem amargor.
-39,13,A massa vem no ponto e o molho é leve.
-40,14,O taco chega crocante e o recheio é fresco.
-41,14,O peixe chega firme e o limão ajuda.
-42,15,O caldo chega quente e o pão sai crocante.
-43,15,O hambúrguer vem no ponto e o pão não encharca.
-44,15,O grelhado chega suculento e sem excesso de sal.
-45,16,A sobremesa de chocolate é intensa e pequena.
-46,16,A carne desfia fácil e o pirão é cremoso.
-47,17,O hambúrguer vem no ponto e o pão não encharca.
-48,17,A salada vem crocante e o molho à parte.
-49,17,A pizza chega com borda fina e queijo derretido.
-50,18,O grelhado chega suculento e sem excesso de sal.
-51,18,O taco chega crocante e o recheio é fresco.
-52,18,O suco é natural e bem gelado.
-53,19,O grelhado chega suculento e sem excesso de sal.
-54,19,O molho de tomate é caseiro e pouco ácido.
-55,19,A pizza chega com borda fina e queijo derretido.
-56,19,O suco é natural e bem gelado.
-57,20,A sobremesa de chocolate é intensa e pequena.
-58,20,A sopa aquece e os legumes ficam inteiros.
-59,20,A salada vem crocante e o molho à parte.
-60,20,O quibe é sequinho e a hortelã aparece.
-61,21,A porção é generosa e o tempero fica equilibrado.
-62,21,O caldo chega quente e o pão sai crocante.
-63,22,A pizza chega com borda fina e queijo derretido.
-64,22,A salada vem crocante e o molho à parte.
-65,23,O arroz soltinho acompanha bem o feijão.
-66,23,O caldo chega quente e o pão sai crocante.
-67,24,A salada vem crocante e o molho à parte.
-68,24,A carne desfia fácil e o pirão é cremoso.
-69,24,O café sai curto e sem amargor.
-70,24,O peixe chega firme e o limão ajuda.
-71,25,O café sai curto e sem amargor.
-72,25,A porção é generosa e o tempero fica equilibrado.
-73,25,A pizza chega com borda fina e queijo derretido.
-74,26,O molho de tomate é caseiro e pouco ácido.
-75,26,A pizza chega com borda fina e queijo derretido.
-76,26,O hambúrguer vem no ponto e o pão não encharca.
-77,26,O grelhado chega suculento e sem excesso de sal.
+1,1,A porção veio bem servida e o sabor ficou marcante.
+2,1,O prato saiu rápido e chegou ainda quente.
+3,2,O prato saiu rápido e chegou ainda quente.
+4,2,A sobremesa estava doce na medida certa.
+5,3,A sobremesa estava doce na medida certa.
+6,3,O caldo chegou quente e o tempero estava no ponto.
+7,4,O caldo chegou quente e o tempero estava no ponto.
+8,4,A porção veio bem servida e o sabor ficou marcante.
+9,5,A porção veio bem servida e o sabor ficou marcante.
+10,5,O prato saiu rápido e chegou ainda quente.
+11,6,O prato saiu rápido e chegou ainda quente.
+12,6,A sobremesa estava doce na medida certa.
+13,7,A sobremesa estava doce na medida certa.
+14,7,O caldo chegou quente e o tempero estava no ponto.
+15,8,O caldo chegou quente e o tempero estava no ponto.
+16,8,A porção veio bem servida e o sabor ficou marcante.
+17,9,A porção veio bem servida e o sabor ficou marcante.
+18,9,O prato saiu rápido e chegou ainda quente.
+19,10,O prato saiu rápido e chegou ainda quente.
+20,10,A sobremesa estava doce na medida certa.
+21,11,A sobremesa estava doce na medida certa.
+22,11,O caldo chegou quente e o tempero estava no ponto.
+23,12,O caldo chegou quente e o tempero estava no ponto.
+24,12,A porção veio bem servida e o sabor ficou marcante.
+25,13,A porção veio bem servida e o sabor ficou marcante.
+26,13,O prato saiu rápido e chegou ainda quente.
+27,14,O prato saiu rápido e chegou ainda quente.
+28,14,A sobremesa estava doce na medida certa.
+29,15,A sobremesa estava doce na medida certa.
+30,15,O caldo chegou quente e o tempero estava no ponto.
+31,16,O caldo chegou quente e o tempero estava no ponto.
+32,16,A porção veio bem servida e o sabor ficou marcante.
+33,17,A porção veio bem servida e o sabor ficou marcante.
+34,17,O prato saiu rápido e chegou ainda quente.
+35,18,O prato saiu rápido e chegou ainda quente.
+36,18,A sobremesa estava doce na medida certa.
+37,19,A sobremesa estava doce na medida certa.
+38,19,O caldo chegou quente e o tempero estava no ponto.
+39,20,O caldo chegou quente e o tempero estava no ponto.
+40,20,A porção veio bem servida e o sabor ficou marcante.
+41,21,A porção veio bem servida e o sabor ficou marcante.
+42,21,O prato saiu rápido e chegou ainda quente.
+43,22,O prato saiu rápido e chegou ainda quente.
+44,22,A sobremesa estava doce na medida certa.
+45,23,A sobremesa estava doce na medida certa.
+46,23,O caldo chegou quente e o tempero estava no ponto.
+47,24,O caldo chegou quente e o tempero estava no ponto.
+48,24,A porção veio bem servida e o sabor ficou marcante.
+49,25,A porção veio bem servida e o sabor ficou marcante.
+50,25,O prato saiu rápido e chegou ainda quente.
+51,26,O prato saiu rápido e chegou ainda quente.
+52,26,A sobremesa estava doce na medida certa.
+53,27,A sobremesa estava doce na medida certa.
+54,27,O caldo chegou quente e o tempero estava no ponto.
+55,28,O caldo chegou quente e o tempero estava no ponto.
+56,28,A porção veio bem servida e o sabor ficou marcante.
+57,29,A porção veio bem servida e o sabor ficou marcante.
+58,29,O prato saiu rápido e chegou ainda quente.
+59,30,O prato saiu rápido e chegou ainda quente.
+60,30,A sobremesa estava doce na medida certa.
+61,31,A sobremesa estava doce na medida certa.
+62,31,O caldo chegou quente e o tempero estava no ponto.
+63,32,O caldo chegou quente e o tempero estava no ponto.
+64,32,A porção veio bem servida e o sabor ficou marcante.
+65,33,A porção veio bem servida e o sabor ficou marcante.
+66,33,O prato saiu rápido e chegou ainda quente.
+67,34,O prato saiu rápido e chegou ainda quente.
+68,34,A sobremesa estava doce na medida certa.
+69,35,A sobremesa estava doce na medida certa.
+70,35,O caldo chegou quente e o tempero estava no ponto.
+71,36,O caldo chegou quente e o tempero estava no ponto.
+72,36,A porção veio bem servida e o sabor ficou marcante.
+73,37,A porção veio bem servida e o sabor ficou marcante.
+74,37,O prato saiu rápido e chegou ainda quente.
+75,38,O prato saiu rápido e chegou ainda quente.
+76,38,A sobremesa estava doce na medida certa.
+77,39,A sobremesa estava doce na medida certa.
+78,39,O caldo chegou quente e o tempero estava no ponto.
+79,40,O caldo chegou quente e o tempero estava no ponto.
+80,40,A porção veio bem servida e o sabor ficou marcante.
+81,41,A porção veio bem servida e o sabor ficou marcante.
+82,41,O prato saiu rápido e chegou ainda quente.
+83,42,O prato saiu rápido e chegou ainda quente.
+84,42,A sobremesa estava doce na medida certa.
+85,43,A sobremesa estava doce na medida certa.
+86,43,O caldo chegou quente e o tempero estava no ponto.
+87,44,O caldo chegou quente e o tempero estava no ponto.
+88,44,A porção veio bem servida e o sabor ficou marcante.
+89,45,A porção veio bem servida e o sabor ficou marcante.
+90,45,O prato saiu rápido e chegou ainda quente.
+91,46,O prato saiu rápido e chegou ainda quente.
+92,46,A sobremesa estava doce na medida certa.
+93,47,A sobremesa estava doce na medida certa.
+94,47,O caldo chegou quente e o tempero estava no ponto.
+95,48,O caldo chegou quente e o tempero estava no ponto.
+96,48,A porção veio bem servida e o sabor ficou marcante.
+97,49,A porção veio bem servida e o sabor ficou marcante.
+98,49,O prato saiu rápido e chegou ainda quente.
+99,50,O prato saiu rápido e chegou ainda quente.
+100,50,A sobremesa estava doce na medida certa.
+101,51,A sobremesa estava doce na medida certa.
+102,51,O caldo chegou quente e o tempero estava no ponto.
+103,52,O caldo chegou quente e o tempero estava no ponto.
+104,52,A porção veio bem servida e o sabor ficou marcante.
+105,53,A porção veio bem servida e o sabor ficou marcante.
+106,53,O prato saiu rápido e chegou ainda quente.
+107,54,O prato saiu rápido e chegou ainda quente.
+108,54,A sobremesa estava doce na medida certa.
+109,55,A sobremesa estava doce na medida certa.
+110,55,O caldo chegou quente e o tempero estava no ponto.
+111,56,O caldo chegou quente e o tempero estava no ponto.
+112,56,A porção veio bem servida e o sabor ficou marcante.
+113,57,A porção veio bem servida e o sabor ficou marcante.
+114,57,O prato saiu rápido e chegou ainda quente.
+115,58,O prato saiu rápido e chegou ainda quente.
+116,58,A sobremesa estava doce na medida certa.
+117,59,A sobremesa estava doce na medida certa.
+118,59,O caldo chegou quente e o tempero estava no ponto.
+119,60,O caldo chegou quente e o tempero estava no ponto.
+120,60,A porção veio bem servida e o sabor ficou marcante.
+121,61,A porção veio bem servida e o sabor ficou marcante.
+122,61,O prato saiu rápido e chegou ainda quente.
+123,62,O prato saiu rápido e chegou ainda quente.
+124,62,A sobremesa estava doce na medida certa.
+125,63,A sobremesa estava doce na medida certa.
+126,63,O caldo chegou quente e o tempero estava no ponto.
+127,64,O caldo chegou quente e o tempero estava no ponto.
+128,64,A porção veio bem servida e o sabor ficou marcante.
+129,65,A porção veio bem servida e o sabor ficou marcante.
+130,65,O prato saiu rápido e chegou ainda quente.
+131,66,O prato saiu rápido e chegou ainda quente.
+132,66,A sobremesa estava doce na medida certa.
+133,67,A sobremesa estava doce na medida certa.
+134,67,O caldo chegou quente e o tempero estava no ponto.
+135,68,O caldo chegou quente e o tempero estava no ponto.
+136,68,A porção veio bem servida e o sabor ficou marcante.
+137,69,A porção veio bem servida e o sabor ficou marcante.
+138,69,O prato saiu rápido e chegou ainda quente.
+139,70,O prato saiu rápido e chegou ainda quente.
+140,70,A sobremesa estava doce na medida certa.
+141,71,A sobremesa estava doce na medida certa.
+142,71,O caldo chegou quente e o tempero estava no ponto.
+143,72,O caldo chegou quente e o tempero estava no ponto.
+144,72,A porção veio bem servida e o sabor ficou marcante.
+145,73,A porção veio bem servida e o sabor ficou marcante.
+146,73,O prato saiu rápido e chegou ainda quente.
+147,74,O prato saiu rápido e chegou ainda quente.
+148,74,A sobremesa estava doce na medida certa.
+149,75,A sobremesa estava doce na medida certa.
+150,75,O caldo chegou quente e o tempero estava no ponto.
+151,76,O caldo chegou quente e o tempero estava no ponto.
+152,76,A porção veio bem servida e o sabor ficou marcante.
+153,77,A porção veio bem servida e o sabor ficou marcante.
+154,77,O prato saiu rápido e chegou ainda quente.
+155,78,O prato saiu rápido e chegou ainda quente.
+156,78,A sobremesa estava doce na medida certa.
+157,79,A sobremesa estava doce na medida certa.
+158,79,O caldo chegou quente e o tempero estava no ponto.
+159,80,O caldo chegou quente e o tempero estava no ponto.
+160,80,A porção veio bem servida e o sabor ficou marcante.
+161,81,A porção veio bem servida e o sabor ficou marcante.
+162,81,O prato saiu rápido e chegou ainda quente.
+163,82,O prato saiu rápido e chegou ainda quente.
+164,82,A sobremesa estava doce na medida certa.
+165,83,A sobremesa estava doce na medida certa.
+166,83,O caldo chegou quente e o tempero estava no ponto.
+167,84,O caldo chegou quente e o tempero estava no ponto.
+168,84,A porção veio bem servida e o sabor ficou marcante.
+169,85,A porção veio bem servida e o sabor ficou marcante.
+170,85,O prato saiu rápido e chegou ainda quente.
+171,86,O prato saiu rápido e chegou ainda quente.
+172,86,A sobremesa estava doce na medida certa.
+173,87,A sobremesa estava doce na medida certa.
+174,87,O caldo chegou quente e o tempero estava no ponto.
+175,88,O caldo chegou quente e o tempero estava no ponto.
+176,88,A porção veio bem servida e o sabor ficou marcante.
+177,89,A porção veio bem servida e o sabor ficou marcante.
+178,89,O prato saiu rápido e chegou ainda quente.
+179,90,O prato saiu rápido e chegou ainda quente.
+180,90,A sobremesa estava doce na medida certa.
+181,91,A sobremesa estava doce na medida certa.
+182,91,O caldo chegou quente e o tempero estava no ponto.
+183,92,O caldo chegou quente e o tempero estava no ponto.
+184,92,A porção veio bem servida e o sabor ficou marcante.
+185,93,A porção veio bem servida e o sabor ficou marcante.
+186,93,O prato saiu rápido e chegou ainda quente.
+187,94,O prato saiu rápido e chegou ainda quente.
+188,94,A sobremesa estava doce na medida certa.
+189,95,A sobremesa estava doce na medida certa.
+190,95,O caldo chegou quente e o tempero estava no ponto.
+191,96,O caldo chegou quente e o tempero estava no ponto.
+192,96,A porção veio bem servida e o sabor ficou marcante.
+193,97,A porção veio bem servida e o sabor ficou marcante.
+194,97,O prato saiu rápido e chegou ainda quente.
+195,98,O prato saiu rápido e chegou ainda quente.
+196,98,A sobremesa estava doce na medida certa.
+197,99,A sobremesa estava doce na medida certa.
+198,99,O caldo chegou quente e o tempero estava no ponto.
+199,100,O caldo chegou quente e o tempero estava no ponto.
+200,100,A porção veio bem servida e o sabor ficou marcante.
+201,101,A porção veio bem servida e o sabor ficou marcante.
+202,101,O prato saiu rápido e chegou ainda quente.
+203,102,O prato saiu rápido e chegou ainda quente.
+204,102,A sobremesa estava doce na medida certa.
+205,103,A sobremesa estava doce na medida certa.
+206,103,O caldo chegou quente e o tempero estava no ponto.
+207,104,O caldo chegou quente e o tempero estava no ponto.
+208,104,A porção veio bem servida e o sabor ficou marcante.
+209,105,A porção veio bem servida e o sabor ficou marcante.
+210,105,O prato saiu rápido e chegou ainda quente.
+211,106,O prato saiu rápido e chegou ainda quente.
+212,106,A sobremesa estava doce na medida certa.
+213,107,A sobremesa estava doce na medida certa.
+214,107,O caldo chegou quente e o tempero estava no ponto.
+215,108,O caldo chegou quente e o tempero estava no ponto.
+216,108,A porção veio bem servida e o sabor ficou marcante.
+217,109,A porção veio bem servida e o sabor ficou marcante.
+218,109,O prato saiu rápido e chegou ainda quente.
+219,110,O prato saiu rápido e chegou ainda quente.
+220,110,A sobremesa estava doce na medida certa.
+221,111,A sobremesa estava doce na medida certa.
+222,111,O caldo chegou quente e o tempero estava no ponto.
+223,112,O caldo chegou quente e o tempero estava no ponto.
+224,112,A porção veio bem servida e o sabor ficou marcante.

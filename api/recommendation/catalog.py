@@ -8,6 +8,32 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 _TIMESTAMP = "%Y-%m-%d %H:%M:%S"
+CLOSED_CUISINES = (
+    "acai",
+    "africana",
+    "arabe",
+    "brasileira",
+    "chinesa",
+    "churrasco",
+    "coreana",
+    "doces",
+    "francesa",
+    "hamburguer",
+    "indiana",
+    "italiana",
+    "japonesa",
+    "lanches",
+    "mariscos",
+    "mediterranea",
+    "mexicana",
+    "mineira",
+    "nordestina",
+    "peruana",
+    "pizza",
+    "portuguesa",
+    "saudavel",
+    "vegetariana",
+)
 SAO_PAULO = ZoneInfo("America/Sao_Paulo")
 
 

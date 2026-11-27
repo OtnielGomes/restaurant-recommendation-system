@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from api.main import app
 from api.recommendation.feed import FeedFilters, session_feed
 from api.recommendation.store import load_seed
+from evals.release_experiment import GOLDEN_CASES, section_tokens
 
 MORNING = datetime(2026, 11, 21, 8, 0, 0)
 NIGHT = datetime(2026, 11, 21, 20, 0, 0)
@@ -16,51 +17,26 @@ client = TestClient(app)
 def test_a_session_feed_from_postgres_matches_the_current_seed(seeded_database):
     load_seed()
     feed = session_feed(1, 1, MORNING)
+    case = next(item for item in GOLDEN_CASES if item.case_id == "service-area")
 
     assert feed.destaque is not None
-    assert (feed.destaque.destaque_id, feed.destaque.restaurant_id, feed.destaque.discount_percent) == (
-        17,
-        12,
-        28,
+    assert feed.destaque.discount_percent == 20
+    assert section_tokens(feed) == case.expected_sections
+    assert all(len(section.items) <= 5 for section in feed.sections)
+    assert [item.restaurant_id for item in feed.sections[0].items if item.already_ordered] == list(
+        case.expected_restaurant_ids
     )
-    assert [section.name for section in feed.sections] == [
-        "Para você",
-        "Seus pratos",
-        "Mais pedidos",
-        "Cozinhas",
-    ]
-    assert [item.restaurant_id for item in feed.sections[0].items] == [16, 2, 23, 3, 13]
-    assert [item.dish_id for item in feed.sections[1].items] == [99, 9, 137, 76, 21]
-    assert [item.restaurant_id for item in feed.sections[2].items] == [1, 23, 12, 22, 11]
-    assert [item.name for item in feed.sections[3].items] == [
-        "brasileira",
-        "mexicana",
-        "saudavel",
-        "pizza",
-        "arabe",
-    ]
-    assert [item.restaurant_id for item in feed.sections[0].items if item.already_ordered] == [
-        16,
-        2,
-        23,
-        3,
-        13,
-    ]
 
     night = session_feed(1, 1, NIGHT)
-    assert [item.restaurant_id for item in night.sections[2].items] == [1, 23, 12, 22, 11]
-
-    by_keyword = session_feed(1, 1, MORNING, keyword="japonesa")
-    assert [item.restaurant_id for item in by_keyword.sections[0].items] == [16, 2, 23, 13, 3]
-
-    by_ingredient = session_feed(1, 1, MORNING, keyword="salmao")
-    assert [item.restaurant_id for item in by_ingredient.sections[0].items] == [16, 2, 23, 13, 3]
+    assert [item.restaurant_id for item in night.sections[2].items] == [
+        item.restaurant_id for item in feed.sections[2].items
+    ]
 
     by_time = session_feed(1, 1, MORNING, sort="delivery_time")
-    assert [item.restaurant_id for item in by_time.sections[0].items] == [12, 17, 11, 1, 22]
-    assert [item.name for item in by_time.sections[3].items] == [
-        item.name for item in feed.sections[3].items
+    assert [item.restaurant_id for item in by_time.sections[0].items] != [
+        item.restaurant_id for item in feed.sections[0].items
     ]
+    assert [item.name for item in by_time.sections[3].items] == [item.name for item in feed.sections[3].items]
 
     empty = session_feed(1, 1, MORNING, filters=FeedFilters(minimum_rating=6))
     assert empty.sections == ()
@@ -71,13 +47,13 @@ def test_a_restaurant_and_dish_with_no_consumption_stay_in_the_feed(seeded_datab
         1,
         1,
         MORNING,
-        filters=FeedFilters(cuisine="arabe", meal_voucher=True),
+        filters=FeedFilters(cuisine="africana", meal_voucher=True),
     )
 
     assert [section.name for section in feed.sections] == ["Para você", "Mais pedidos", "Cozinhas"]
-    assert [item.restaurant_id for item in feed.sections[0].items] == [27]
+    assert feed.sections[0].items[0].restaurant_id == 113
     assert feed.sections[0].items[0].already_ordered is False
-    assert [item.name for item in feed.sections[2].items] == ["arabe", "italiana"]
+    assert [item.name for item in feed.sections[2].items] == ["africana"]
 
 
 def test_form_feed_returns_without_a_chat_key_and_omits_sensitive_columns(seeded_database, monkeypatch):

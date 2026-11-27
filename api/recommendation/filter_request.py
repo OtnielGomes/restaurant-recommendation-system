@@ -7,11 +7,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from api.recommendation.catalog import CLOSED_CUISINES
 from api.recommendation.recommend import RecommendationFilter
 
-CUISINES = frozenset(
-    {"brasileira", "japonesa", "italiana", "pizza", "lanches", "mexicana", "arabe", "saudavel"}
-)
+CUISINES = frozenset(CLOSED_CUISINES)
 
 NOT_IN_DATA = {
     "delivery_time": "Tempo de entrega não está nos dados.",

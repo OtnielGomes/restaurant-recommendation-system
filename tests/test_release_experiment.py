@@ -95,6 +95,14 @@ def test_golden_cases_cover_each_edge_and_the_coded_restaurant_ids():
     assert by_id["cuisine-outside-list"].coded_filter != by_id["service-area"].coded_filter
     assert by_id["cuisine-outside-list"].coded_filter.dropped_cuisine == "tailandesa"
     assert by_id["cuisine-outside-list"].expected_sections == by_id["service-area"].expected_sections
+    retired_pinheiros = (
+        ("Para você", ("r:16", "r:2", "r:23", "r:3", "r:13")),
+        ("Seus pratos", ("d:99", "d:9", "d:137", "d:76", "d:21")),
+        ("Mais pedidos", ("r:1", "r:23", "r:12", "r:22", "r:11")),
+        ("Cozinhas", ("c:brasileira", "c:mexicana", "c:saudavel", "c:pizza", "c:arabe")),
+    )
+    assert by_id["service-area"].expected_sections != retired_pinheiros
+    assert by_id["service-area"].expected_restaurant_ids != (16, 2, 23, 3, 13)
     assert by_id["well-rated"].sentence.casefold().count("bem avaliad") == 1
     assert "tailandesa" in by_id["cuisine-outside-list"].sentence.casefold()
     assert "minutos" in by_id["delivery-time"].sentence.casefold()
@@ -176,7 +184,13 @@ def test_an_unhonored_filter_fails_the_release(tmp_path: Path):
 
 
 def test_a_section_over_five_fails_the_release(tmp_path: Path):
-    ids = (16, 2, 23, 3, 13, 1)
+    catalog = load_catalog()
+    ids = tuple(
+        restaurant.restaurant_id
+        for restaurant in sorted(catalog.restaurants.values(), key=lambda item: item.restaurant_id)
+        if 1 in restaurant.service_district_ids
+    )[:6]
+    assert len(ids) == 6
     sections = (("Para você", tuple(f"r:{restaurant_id}" for restaurant_id in ids)),)
     case = GoldenCase(
         case_id="service-area",

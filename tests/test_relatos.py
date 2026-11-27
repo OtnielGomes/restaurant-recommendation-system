@@ -105,12 +105,12 @@ def test_wording_names_only_returned_restaurants_and_retrieved_relatos():
     )
     text = wording_for(results, ranked)
 
-    assert [item.restaurant_id for item in results] == [2, 11, 23]
+    assert [item.restaurant_id for item in results] == [56, 101, 37]
     for restaurant in results:
         assert restaurant.name in text
         assert f"{restaurant.rating:.1f}" in text
     for relato in ranked:
         assert relato.body in text
-        assert relato.restaurant_id in {2, 11, 23}
+        assert relato.restaurant_id in {56, 101, 37}
     assert "Brasa do Largo" not in text
     assert "Ana Alencar" not in text

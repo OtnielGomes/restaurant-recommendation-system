@@ -45,7 +45,8 @@ def test_portuguese_sentence_fills_only_the_fields_it_decides():
     assert interpreted.not_in_data == ()
     assert len(calls) == 1
     results = recommend(1, 1, interpreted.filter)
-    assert [item.restaurant_id for item in results] == [17]
+    assert [item.restaurant_id for item in results] == [6, 81]
+    assert all(item.already_ordered is False for item in results)
 
 
 def test_bem_avaliado_sets_minimum_rating_unless_the_sentence_states_one():
@@ -61,7 +62,9 @@ def test_bem_avaliado_sets_minimum_rating_unless_the_sentence_states_one():
         names=NAMES,
     )
     assert explicit.filter.minimum_rating == 4.7
-    assert [item.restaurant_id for item in recommend(1, 1, explicit.filter)] == [2]
+    rated = recommend(1, 1, explicit.filter)
+    assert [item.restaurant_id for item in rated] == [6]
+    assert rated[0].rating >= 4.7
 
 
 def test_cuisine_outside_the_closed_list_is_dropped_in_one_call():
@@ -103,7 +106,7 @@ def test_delivery_time_and_outside_district_are_omitted_and_named():
         "Tempo de entrega não está nos dados.",
         "Esse distrito não está nos dados.",
     )
-    assert recommend(1, 1, interpreted.filter)[0].restaurant_id == 2
+    assert recommend(1, 1, interpreted.filter)[0].restaurant_id == 56
 
 
 @pytest.mark.parametrize(
@@ -136,7 +139,7 @@ def test_model_call_loads_filter_files_and_keeps_the_instruction_text():
 
     assert calls[0] == (
         "Fill the restaurant filter from the Portuguese sentence. "
-        "Cuisines: arabe, brasileira, italiana, japonesa, lanches, mexicana, pizza, saudavel. "
+        "Cuisines: acai, africana, arabe, brasileira, chinesa, churrasco, coreana, doces, francesa, hamburguer, indiana, italiana, japonesa, lanches, mariscos, mediterranea, mexicana, mineira, nordestina, peruana, pizza, portuguesa, saudavel, vegetariana. "
         "Districts in the data: Moema, Pinheiros. "
         "Price bands: baixa, media, alta. "
         "Set already_ordered true when the sentence asks for a restaurant the consumer "
@@ -169,4 +172,4 @@ def test_sql_from_the_model_is_not_executed():
 
     assert len(calls) == 1
     assert interpreted.filter == RecommendationFilter()
-    assert [item.restaurant_id for item in recommend(1, 1, interpreted.filter)] == [2, 11, 23]
+    assert [item.restaurant_id for item in recommend(1, 1, interpreted.filter)] == [56, 101, 37]
