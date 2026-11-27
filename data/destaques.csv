@@ -1,6 +1,6 @@
 destaque_id,restaurant_id,district_id,discount_percent,turno
 1,1,1,20,manha
-2,2,2,12,
+2,2,1,12,
 3,3,1,13,
 4,4,4,14,
 5,8,6,18,

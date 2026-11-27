@@ -41,7 +41,7 @@ def test_a_frase_applies_only_the_closed_filter_and_changes_the_feed(monkeypatch
 
     assert response.status_code == 200
     body = response.json()
-    assert [item["restaurant_id"] for item in _section(body, "Para você")["items"]] == [6, 81]
+    assert [item["restaurant_id"] for item in _section(body, "Para você")["items"]] == [81]
     assert all(item["already_ordered"] is False for item in _section(body, "Para você")["items"])
     assert [section["name"] for section in body["sections"]] == ["Para você", "Mais pedidos", "Cozinhas"]
     assert body["absence_sentence"] == ""
@@ -58,7 +58,7 @@ def test_a_synonym_is_kept_only_when_it_is_already_a_cuisine_dish_or_ingredient(
         return _complete
 
     app.state.complete_filter = complete(
-        [FilterDraft(synonyms=["Sushi 1", "Casa do Largo"]), FilterDraft(synonyms=["Casa do Largo"])]
+        [FilterDraft(synonyms=["Sushi 10", "Casa do Largo"]), FilterDraft(synonyms=["Casa do Largo"])]
     )
 
     kept = client.post(
@@ -72,19 +72,13 @@ def test_a_synonym_is_kept_only_when_it_is_already_a_cuisine_dish_or_ingredient(
 
     assert kept.status_code == 200
     assert dropped.status_code == 200
-    assert [item["restaurant_id"] for item in _section(kept.json(), "Para você")["items"]] == [
-        7,
-        87,
-        23,
-        1,
-        31,
-    ]
+    assert [item["restaurant_id"] for item in _section(kept.json(), "Para você")["items"]] == [2]
     assert [item["restaurant_id"] for item in _section(dropped.json(), "Para você")["items"]] == [
         7,
-        87,
-        23,
-        36,
-        107,
+        103,
+        11,
+        83,
+        106,
     ]
 
 
@@ -144,6 +138,49 @@ def test_a_dropped_cuisine_does_not_pull_the_neighbor_that_word_would_recall(mon
     assert parsed.json()["absence_sentence"] == "Essa cozinha não está nos dados."
 
 
+def test_a_dropped_cuisine_inside_a_longer_busca_is_not_embedded(monkeypatch):
+    monkeypatch.setattr("api.main.session_moment", lambda: MORNING)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    embedded: list[str] = []
+
+    def embed(texts):
+        embedded.append(texts[0])
+        return [tuple([1.0, *([0.0] * 15)])]
+
+    def recall(_district_id, _query_vector, _floor, _cap):
+        if embedded and "tailandesa" in embedded[-1]:
+            return [{"restaurant_id": 17, "dish_id": None, "kind": "restaurant", "label": "tailandesa"}]
+        return ()
+
+    app.state.embedder = embed
+    monkeypatch.setattr("api.recommendation.store.recall_neighbors", recall)
+
+    def complete(_instruction: str) -> FilterDraft:
+        return FilterDraft(cuisine="tailandesa")
+
+    app.state.complete_filter = complete
+    parsed = client.post(
+        "/feed",
+        json={
+            "consumer_id": 1,
+            "session_district_id": 1,
+            "frase": "Quero tailandesa",
+            "keyword": "sopa tailandesa",
+        },
+    )
+
+    assert parsed.status_code == 200
+    assert embedded == ["sopa"]
+    shown = [
+        item["restaurant_id"]
+        for section in parsed.json()["sections"]
+        if section["name"] in {"Para você", "Mais pedidos"}
+        for item in section["items"]
+    ]
+    assert 17 not in shown
+    assert parsed.json()["absence_sentence"] == "Essa cozinha não está nos dados."
+
+
 def test_a_sensitive_frase_is_refused_and_never_calls_the_model():
     def complete(_instruction: str) -> FilterDraft:
         raise AssertionError("model was called")
@@ -179,10 +216,10 @@ def test_no_frase_makes_no_chat_call_and_still_returns_the_feed(monkeypatch):
 
     assert response.status_code == 200
     assert [item["restaurant_id"] for item in _section(response.json(), "Para você")["items"]] == [
-        17,
-        52,
-        57,
-        7,
+        56,
+        13,
+        23,
+        51,
         1,
     ]
     assert response.json()["absence_sentence"] == ""

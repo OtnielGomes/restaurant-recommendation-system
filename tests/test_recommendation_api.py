@@ -26,6 +26,29 @@ def test_consumer_picker_exposes_id_fictional_name_and_session_district():
     assert SENSITIVE.isdisjoint(ana)
 
 
+def test_the_session_picker_reads_the_database(monkeypatch):
+    monkeypatch.setattr(
+        "api.main.load_consumers",
+        lambda: [{"consumer_id": 1, "full_name": "Do Banco", "session_district_id": 4}],
+    )
+
+    response = client.get("/consumers")
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {"consumer_id": 1, "fictional_name": "Do Banco", "session_district_id": 4}
+    ]
+
+
+def test_cuisine_options_come_from_the_catalog(monkeypatch):
+    monkeypatch.setattr("api.main.load_cuisines", lambda: ["futurista"])
+
+    response = client.get("/cuisines")
+
+    assert response.status_code == 200
+    assert response.json() == ["futurista"]
+
+
 def test_districts_are_the_ten_in_the_dataset():
     response = client.get("/districts")
 
@@ -52,8 +75,8 @@ def test_recommendation_response_omits_sensitive_columns():
             "consumer_id": 1,
             "session_district_id": 1,
             "cuisine": "mexicana",
-            "minimum_rating": 4.6,
-            "price_band": "media",
+            "minimum_rating": 4.0,
+            "price_band": "baixa",
         },
     )
 
@@ -63,8 +86,8 @@ def test_recommendation_response_omits_sensitive_columns():
     assert len(body["restaurants"]) <= 3
     for row in body["restaurants"]:
         assert "mexicana" in row["cuisines"]
-        assert row["rating"] >= 4.6
-        assert row["price_band"] == "media"
+        assert row["rating"] >= 4.0
+        assert row["price_band"] == "baixa"
         assert isinstance(row["already_ordered"], bool)
     dumped = str(body)
     assert "853.055.965-81" not in dumped

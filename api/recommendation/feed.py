@@ -112,31 +112,17 @@ def session_feed(
     typed = tuple(typed_terms)
     if typed:
         keywords = typed + keywords
-    neighbor_restaurant_ids: set[int] = set()
-    neighbor_dish_ids: set[int] = set()
-    neighbor_cuisines: set[str] = set()
+    recall = _Recall(set(), set(), set())
     if query_vector is not None:
         from api.recommendation.store import recall_neighbors
 
-        for hit in recall_neighbors(session_district_id, query_vector, COSINE_FLOOR, NEIGHBOR_CAP):
-            if hit["restaurant_id"] is not None:
-                neighbor_restaurant_ids.add(hit["restaurant_id"])
-            if hit["dish_id"] is not None:
-                neighbor_dish_ids.add(hit["dish_id"])
-            if hit["kind"] == "cuisine":
-                neighbor_cuisines.add(hit["label"])
+        hits = recall_neighbors(session_district_id, query_vector, COSINE_FLOOR, NEIGHBOR_CAP)
+        recall = _recall_from_hits(hits)
+    if typed or query_vector is not None:
         serving = [
             restaurant
             for restaurant in serving
-            if _in_semantic_busca(
-                restaurant,
-                candidate_dishes,
-                loaded,
-                typed,
-                neighbor_restaurant_ids,
-                neighbor_dish_ids,
-                neighbor_cuisines,
-            )
+            if _in_semantic_busca(restaurant, candidate_dishes, loaded, typed, recall)
         ]
     serving_ids = {restaurant.restaurant_id for restaurant in serving}
     dishes = [dish for dish in candidate_dishes if dish.restaurant_id in serving_ids]
@@ -156,7 +142,7 @@ def session_feed(
             -turno_by_restaurant.get(restaurant.restaurant_id, 0),
             not bool(restaurant.cuisines & consumer.preferences),
             not (
-                restaurant.restaurant_id in neighbor_restaurant_ids
+                restaurant.restaurant_id in recall.restaurant_ids
                 or _restaurant_matches(restaurant, dishes, loaded, keywords)
             ),
             -restaurant_popularity.get(restaurant.restaurant_id, 0),
@@ -164,13 +150,15 @@ def session_feed(
             restaurant.restaurant_id,
         ),
     )
-    if query_vector is None:
+    if not typed and query_vector is None:
         dish_pool = [dish for dish in dishes if dish.dish_id in dish_notes]
     else:
         dish_pool = [
             dish
             for dish in dishes
-            if dish.dish_id in neighbor_dish_ids or _text_matches(typed, _dish_texts(dish, loaded))
+            if dish.dish_id in dish_notes
+            or dish.dish_id in recall.dish_ids
+            or _text_matches(typed, _dish_texts(dish, loaded))
         ]
     your_dishes = sorted(
         dish_pool,
@@ -180,9 +168,7 @@ def session_feed(
             -(dish_notes.get(dish.dish_id) or 0),
             -turno_by_dish.get(dish.dish_id, 0),
             dish.cuisine not in consumer.preferences,
-            not (
-                dish.dish_id in neighbor_dish_ids or _text_matches(keywords, _dish_texts(dish, loaded))
-            ),
+            not (dish.dish_id in recall.dish_ids or _text_matches(keywords, _dish_texts(dish, loaded))),
             -dish_popularity.get(dish.dish_id, 0),
             loaded.restaurants[dish.restaurant_id].district_id != session_district_id,
             dish.dish_id,
@@ -208,14 +194,14 @@ def session_feed(
         cuisine_names = {
             cuisine
             for cuisine in cuisine_names
-            if cuisine in neighbor_cuisines or _text_matches(typed, (cuisine,))
+            if cuisine in recall.cuisines or _text_matches(typed, (cuisine,))
         }
     cuisines = sorted(
         cuisine_names,
         key=lambda cuisine: (
             cuisine not in consumed_cuisines,
             cuisine not in consumer.preferences,
-            not (cuisine in neighbor_cuisines or _text_matches(keywords, (cuisine,))),
+            not (cuisine in recall.cuisines or _text_matches(keywords, (cuisine,))),
             -cuisine_popularity.get(cuisine, 0),
             cuisine,
         ),
@@ -417,20 +403,37 @@ def _passes_filters(restaurant, filters: FeedFilters, ordered_ids: frozenset[int
     return True
 
 
+@dataclass(frozen=True)
+class _Recall:
+    restaurant_ids: set[int]
+    dish_ids: set[int]
+    cuisines: set[str]
+
+
+def _recall_from_hits(hits: tuple[dict, ...]) -> _Recall:
+    restaurant_ids: set[int] = set()
+    dish_ids: set[int] = set()
+    cuisines: set[str] = set()
+    for hit in hits:
+        if hit["restaurant_id"] is not None:
+            restaurant_ids.add(hit["restaurant_id"])
+        if hit["dish_id"] is not None:
+            dish_ids.add(hit["dish_id"])
+        if hit["kind"] == "cuisine":
+            cuisines.add(hit["label"])
+    return _Recall(restaurant_ids, dish_ids, cuisines)
+
+
 def _in_semantic_busca(
     restaurant,
     dishes: list[_Dish],
     catalog: Catalog,
     typed: tuple[str, ...],
-    neighbor_restaurant_ids: set[int],
-    neighbor_dish_ids: set[int],
-    neighbor_cuisines: set[str],
+    recall: _Recall,
 ) -> bool:
-    if restaurant.restaurant_id in neighbor_restaurant_ids:
+    if restaurant.restaurant_id in recall.restaurant_ids:
         return True
-    if neighbor_cuisines & set(restaurant.cuisines):
-        return True
-    if any(dish.restaurant_id == restaurant.restaurant_id and dish.dish_id in neighbor_dish_ids for dish in dishes):
+    if any(dish.restaurant_id == restaurant.restaurant_id and dish.dish_id in recall.dish_ids for dish in dishes):
         return True
     return _restaurant_matches(restaurant, dishes, catalog, typed)
 

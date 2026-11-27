@@ -1,3 +1,4 @@
+import { cuisineLabel } from "./cuisine-labels";
 import { FeedForm, type ConsumerOption, type DistrictOption, type FeedQuery, type FilterChip } from "./feed-form";
 
 const SECTION_LIMIT = 5;
@@ -34,7 +35,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const loaded = await loadCatalog();
   if (!loaded) {
     return (
-      <FeedPage consumers={[]} districts={[]} query={blankQuery()} chips={[]} heading="Feed" deliveryLine="Entrega em" results={<Unavailable />} />
+      <FeedPage consumers={[]} districts={[]} cuisines={[]} query={blankQuery()} chips={[]} heading="Feed" deliveryLine="Entrega em" results={<Unavailable />} />
     );
   }
 
@@ -44,6 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       <FeedPage
         consumers={loaded.consumers}
         districts={loaded.districts}
+        cuisines={loaded.cuisines}
         query={rawQuery(query)}
         chips={chipsFor(query)}
         heading="Consumidor fora da lista"
@@ -59,6 +61,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       <FeedPage
         consumers={loaded.consumers}
         districts={loaded.districts}
+        cuisines={loaded.cuisines}
         query={toQuery(session.consumer, session.districtId, query)}
         chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
         heading={session.consumer.fictional_name}
@@ -72,6 +75,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       <FeedPage
         consumers={loaded.consumers}
         districts={loaded.districts}
+        cuisines={loaded.cuisines}
         query={toQuery(session.consumer, session.districtId, query)}
         chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
         heading={session.consumer.fictional_name}
@@ -89,6 +93,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
     <FeedPage
       consumers={loaded.consumers}
       districts={loaded.districts}
+      cuisines={loaded.cuisines}
       query={toQuery(session.consumer, session.districtId, query)}
       chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
       heading={session.consumer.fictional_name}
@@ -146,32 +151,6 @@ const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, 
 const minutesFormat = new Intl.NumberFormat("pt-BR");
 
 const PRICE_LABEL: Record<string, string> = { baixa: "baixa", media: "média", alta: "alta" };
-const CUISINE_LABEL: Record<string, string> = {
-  acai: "açaí",
-  africana: "africana",
-  arabe: "árabe",
-  brasileira: "brasileira",
-  chinesa: "chinesa",
-  churrasco: "churrasco",
-  coreana: "coreana",
-  doces: "doces",
-  francesa: "francesa",
-  hamburguer: "hambúrguer",
-  indiana: "indiana",
-  italiana: "italiana",
-  japonesa: "japonesa",
-  lanches: "lanches",
-  mariscos: "mariscos",
-  mediterranea: "mediterrânea",
-  mexicana: "mexicana",
-  mineira: "mineira",
-  nordestina: "nordestina",
-  peruana: "peruana",
-  pizza: "pizza",
-  portuguesa: "portuguesa",
-  saudavel: "saudável",
-  vegetariana: "vegetariana",
-};
 
 const CUISINE_ART: Record<string, string> = {
   brasileira: "/cuisines/brasileira.jpg",
@@ -188,13 +167,10 @@ function cuisineArt(name: string): string | undefined {
   return CUISINE_ART[name.toLowerCase()];
 }
 
-function cuisineLabel(name: string): string {
-  return CUISINE_LABEL[name.toLowerCase()] ?? name;
-}
-
 function FeedPage({
   consumers,
   districts,
+  cuisines,
   query,
   chips,
   heading,
@@ -203,6 +179,7 @@ function FeedPage({
 }: {
   consumers: ConsumerOption[];
   districts: DistrictOption[];
+  cuisines: string[];
   query: FeedQuery;
   chips: FilterChip[];
   heading: string;
@@ -217,6 +194,7 @@ function FeedPage({
       <FeedForm
         consumers={consumers}
         districts={districts}
+        cuisines={cuisines}
         query={query}
         chips={chips}
         heading={heading}
@@ -238,17 +216,25 @@ function apiUrl(): string {
   return process.env.API_URL ?? "http://localhost:8000";
 }
 
-async function loadCatalog(): Promise<{ consumers: ConsumerOption[]; districts: DistrictOption[] } | null> {
+async function loadCatalog(): Promise<{
+  consumers: ConsumerOption[];
+  districts: DistrictOption[];
+  cuisines: string[];
+} | null> {
   try {
-    const [people, places] = await Promise.all([
+    const [people, places, cuisineRows] = await Promise.all([
       fetch(`${apiUrl()}/consumers`, { cache: "no-store" }),
       fetch(`${apiUrl()}/districts`, { cache: "no-store" }),
+      fetch(`${apiUrl()}/cuisines`, { cache: "no-store" }),
     ]);
-    if (!people.ok || !places.ok) return null;
+    if (!people.ok || !places.ok || !cuisineRows.ok) return null;
     const consumers = (await people.json()) as ConsumerOption[];
     const districts = (await places.json()) as DistrictOption[];
-    if (!Array.isArray(consumers) || consumers.length === 0 || !Array.isArray(districts)) return null;
-    return { consumers, districts };
+    const cuisines = (await cuisineRows.json()) as string[];
+    if (!Array.isArray(consumers) || consumers.length === 0 || !Array.isArray(districts) || !Array.isArray(cuisines)) {
+      return null;
+    }
+    return { consumers, districts, cuisines };
   } catch {
     return null;
   }

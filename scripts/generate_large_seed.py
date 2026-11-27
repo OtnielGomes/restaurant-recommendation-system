@@ -165,30 +165,6 @@ def generate(seed: int = SEED) -> None:
     meal_voucher = {restaurant_id: rng.randrange(2) == 0 for restaurant_id in range(1, 121)}
 
     def apply_specials():
-        homes[1] = 1
-        areas[1] = {1, 2}
-        cuisines[1] = {"japonesa", "saudavel"}
-        minutes[1] = 40
-        ratings[1] = 4.2
-        bands[1] = "media"
-        homes[2] = 2
-        areas[2] = {2, 3}
-        cuisines[2] = {"portuguesa"}
-        ratings[2] = 4.7
-        bands[2] = "media"
-        minutes[2] = 35
-        homes[6] = 6
-        areas[6] = {6, 1}
-        cuisines[6] = {"mexicana"}
-        bands[6] = "media"
-        ratings[6] = 4.8
-        minutes[6] = 40
-        homes[7] = 7
-        areas[7] = {7, 1}
-        cuisines[7] = {"pizza", "lanches"}
-        minutes[7] = 30
-        ratings[7] = 4.1
-        bands[7] = "baixa"
         homes[113] = 1
         areas[113] = {1, 6}
         cuisines[113] = {"africana"}
@@ -349,8 +325,6 @@ def generate(seed: int = SEED) -> None:
             raise SystemExit(f"cannot add order for consumer {consumer_id}")
         place(consumer_id, restaurant_id)
 
-    ensure(1, 1)
-    ensure(1, 7)
     for index, hour in enumerate((8, 12, 16, 20)):
         orders[index]["ordered_at"] = stamp(rng, hour)
 

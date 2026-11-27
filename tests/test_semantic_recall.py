@@ -242,7 +242,8 @@ def test_with_no_key_busca_stays_keyword_only_and_the_feed_returns(tmp_path: Pat
         if section["name"] == "Para você"
         for item in section["items"]
     ]
-    assert 5 in shown
+    assert shown == [1]
+    assert 5 not in shown
 
 
 def test_a_request_embeds_only_the_query_when_a_key_is_present(tmp_path: Path, monkeypatch):
@@ -254,6 +255,7 @@ def test_a_request_embeds_only_the_query_when_a_key_is_present(tmp_path: Path, m
 
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     app.state.embedder = embed
+    app.state.traces.clear()
     _seed(tmp_path)
     try:
         load_seed(tmp_path)
@@ -267,6 +269,9 @@ def test_a_request_embeds_only_the_query_when_a_key_is_present(tmp_path: Path, m
 
     assert response.status_code == 200
     assert seen == [["caldo"]]
+    trace = app.state.traces[-1]
+    assert [span["name"] for span in trace["spans"]] == ["model"]
+    assert "caldo" not in str(trace)
     shown = [item["restaurant_id"] for item in response.json()["sections"][0]["items"]]
     assert shown == [1, 2, 3]
 
@@ -300,3 +305,105 @@ def test_the_blocking_barriers_pass_without_a_live_embedding_call(monkeypatch):
     for case in GOLDEN_CASES:
         run = execute_case(case, catalog=catalog)
         assert run.model_called is False
+
+
+def test_a_cuisine_neighbor_does_not_open_every_restaurant_of_that_cuisine(tmp_path: Path):
+    _seed(tmp_path)
+    _write(
+        tmp_path / "restaurant_cuisines.csv",
+        ["restaurant_id", "cuisine"],
+        [
+            [1, "italiana"],
+            [2, "italiana"],
+            [3, "mexicana"],
+            [4, "mexicana"],
+            [5, "mexicana"],
+            [6, "mexicana"],
+        ],
+    )
+    _write(
+        tmp_path / "dishes.csv",
+        ["dish_id", "restaurant_id", "name", "cuisine"],
+        [
+            [1, 1, "Prato 1", "italiana"],
+            [2, 2, "Prato 2", "italiana"],
+            [3, 3, "Taco", "mexicana"],
+            [4, 4, "Taco", "mexicana"],
+            [5, 5, "Taco", "mexicana"],
+            [6, 6, "Taco", "mexicana"],
+        ],
+    )
+    header = ["vector_id", "kind", "restaurant_id", "dish_id", "label", *[f"d{i}" for i in range(WIDTH)]]
+    _write(
+        tmp_path / "catalog_vectors.csv",
+        header,
+        [[1, "cuisine", "", "", "mexicana", *_unit(0.95)]],
+    )
+    try:
+        load_seed(tmp_path)
+        feed = session_feed(1, 1, MORNING, keyword="caldo", query_vector=tuple(_unit(1.0)))
+    finally:
+        load_seed()
+
+    shown = set(_restaurant_ids(feed))
+    assert 1 in shown
+    assert {3, 4} <= shown
+    assert 5 not in shown
+    assert 6 not in shown
+
+
+def test_a_consumed_dish_stays_when_recall_joins_its_restaurant(tmp_path: Path):
+    _seed(tmp_path)
+    _write(
+        tmp_path / "orders.csv",
+        ["order_id", "consumer_id", "restaurant_id", "ordered_at", "delivery_district_id"],
+        [[2, 1, 2, "2026-11-20 12:00:00", 1]],
+    )
+    _write(
+        tmp_path / "order_items.csv",
+        ["order_item_id", "order_id", "dish_id", "quantity", "unit_price", "consumer_note"],
+        [[2, 2, 2, 1, 10, 5]],
+    )
+    try:
+        load_seed(tmp_path)
+        feed = session_feed(1, 1, MORNING, keyword="caldo", query_vector=tuple(_unit(1.0)))
+    finally:
+        load_seed()
+
+    dishes = next(section for section in feed.sections if section.name == "Seus pratos")
+    assert 2 in [item.dish_id for item in dishes.items]
+
+
+def test_a_short_query_vector_does_not_recall_neighbors(tmp_path: Path):
+    _seed(tmp_path)
+    try:
+        load_seed(tmp_path)
+        feed = session_feed(1, 1, MORNING, keyword="caldo", query_vector=(1.0, 0.0))
+    finally:
+        load_seed()
+
+    assert [item.restaurant_id for item in feed.sections[0].items] == [1]
+
+
+def test_a_cuisine_that_exists_only_in_the_seed_loads(tmp_path: Path):
+    _seed(tmp_path)
+    _write(
+        tmp_path / "restaurant_cuisines.csv",
+        ["restaurant_id", "cuisine"],
+        [[1, "futurista"], [2, "italiana"], [3, "italiana"], [4, "italiana"], [5, "italiana"], [6, "italiana"]],
+    )
+    _write(
+        tmp_path / "dishes.csv",
+        ["dish_id", "restaurant_id", "name", "cuisine"],
+        [[1, 1, "Prato 1", "futurista"], *[
+            [restaurant_id, restaurant_id, f"Prato {restaurant_id}", "italiana"]
+            for restaurant_id in range(2, 7)
+        ]],
+    )
+    try:
+        load_seed(tmp_path)
+        feed = session_feed(1, 1, MORNING, keyword="caldo")
+    finally:
+        load_seed()
+
+    assert [item.restaurant_id for item in feed.sections[0].items] == [1]

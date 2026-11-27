@@ -77,7 +77,11 @@ def test_openai_transport_posts_the_model_and_the_texts():
 
     assert captured["url"] == "https://api.openai.com/v1/embeddings"
     assert captured["auth"] == "Bearer test-key"
-    assert captured["body"] == {"model": "text-embedding-3-small", "input": ["caldo quente"]}
+    assert captured["body"] == {
+        "model": "text-embedding-3-small",
+        "input": ["caldo quente"],
+        "dimensions": 16,
+    }
     assert vectors == [(0.2, 0.4)]
 
 
@@ -105,12 +109,12 @@ def test_wording_names_only_returned_restaurants_and_retrieved_relatos():
     )
     text = wording_for(results, ranked)
 
-    assert [item.restaurant_id for item in results] == [56, 101, 37]
+    assert [item.restaurant_id for item in results] == [52, 82, 62]
     for restaurant in results:
         assert restaurant.name in text
         assert f"{restaurant.rating:.1f}" in text
     for relato in ranked:
         assert relato.body in text
-        assert relato.restaurant_id in {56, 101, 37}
+        assert relato.restaurant_id in {52, 82, 62}
     assert "Brasa do Largo" not in text
     assert "Ana Alencar" not in text

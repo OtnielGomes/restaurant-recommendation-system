@@ -12,7 +12,9 @@ from api.recommendation.filter_request import (
 )
 from api.recommendation.recommend import RecommendationFilter, recommend
 
-NAMES = [consumer.fictional_name for consumer in load_catalog().consumers.values()]
+_CATALOG = load_catalog()
+NAMES = [consumer.fictional_name for consumer in _CATALOG.consumers.values()]
+CATALOG_CUISINES = sorted({name for restaurant in _CATALOG.restaurants.values() for name in restaurant.cuisines})
 
 
 def _complete(drafts: list[FilterDraft | str]):
@@ -33,7 +35,7 @@ def test_portuguese_sentence_fills_only_the_fields_it_decides():
     interpreted = interpret_request(
         "Quero mexicana, faixa media, só restaurante novo",
         complete,
-        names=NAMES,
+        names=NAMES, cuisines=CATALOG_CUISINES,
     )
 
     assert interpreted.filter == RecommendationFilter(
@@ -45,32 +47,38 @@ def test_portuguese_sentence_fills_only_the_fields_it_decides():
     assert interpreted.not_in_data == ()
     assert len(calls) == 1
     results = recommend(1, 1, interpreted.filter)
-    assert [item.restaurant_id for item in results] == [6, 81]
+    assert [item.restaurant_id for item in results] == [81]
     assert all(item.already_ordered is False for item in results)
 
 
 def test_bem_avaliado_sets_minimum_rating_unless_the_sentence_states_one():
     complete, _ = _complete([FilterDraft(cuisine="mexicana", minimum_rating=3.0)])
 
-    implied = interpret_request("Quero mexicana bem avaliada", complete, names=NAMES)
+    implied = interpret_request("Quero mexicana bem avaliada", complete, names=NAMES, cuisines=CATALOG_CUISINES)
     assert implied.filter.minimum_rating == 4.0
 
     complete_explicit, _ = _complete([FilterDraft(cuisine="mexicana", minimum_rating=4.0)])
     explicit = interpret_request(
         "Quero mexicana bem avaliada, 4,7",
         complete_explicit,
-        names=NAMES,
+        names=NAMES, cuisines=CATALOG_CUISINES,
     )
     assert explicit.filter.minimum_rating == 4.7
     rated = recommend(1, 1, explicit.filter)
-    assert [item.restaurant_id for item in rated] == [6]
-    assert rated[0].rating >= 4.7
+    assert rated == []
+    included = recommend(
+        1,
+        1,
+        RecommendationFilter(cuisine="mexicana", minimum_rating=4.0, price_band="baixa"),
+    )
+    assert [item.restaurant_id for item in included] == [62]
+    assert included[0].rating >= 4.0
 
 
 def test_cuisine_outside_the_closed_list_is_dropped_in_one_call():
     complete, calls = _complete([FilterDraft(cuisine="tailandesa", price_band="baixa")])
 
-    interpreted = interpret_request("Quero tailandesa barata", complete, names=NAMES)
+    interpreted = interpret_request("Quero tailandesa barata", complete, names=NAMES, cuisines=CATALOG_CUISINES)
 
     assert len(calls) == 1
     assert interpreted.filter == RecommendationFilter(price_band="baixa")
@@ -84,7 +92,7 @@ def test_pinheiros_delivery_flag_does_not_add_the_delivery_note():
     interpreted = interpret_request(
         "Quero um restaurante que entregue em Pinheiros.",
         complete,
-        names=NAMES,
+        names=NAMES, cuisines=CATALOG_CUISINES,
         district_names=["Pinheiros", "Moema"],
     )
 
@@ -97,7 +105,7 @@ def test_delivery_time_and_outside_district_are_omitted_and_named():
     interpreted = interpret_request(
         "Entrega em 20 minutos no distrito da Liberdade",
         complete,
-        names=NAMES,
+        names=NAMES, cuisines=CATALOG_CUISINES,
         district_names=["Pinheiros", "Moema"],
     )
 
@@ -106,7 +114,7 @@ def test_delivery_time_and_outside_district_are_omitted_and_named():
         "Tempo de entrega não está nos dados.",
         "Esse distrito não está nos dados.",
     )
-    assert recommend(1, 1, interpreted.filter)[0].restaurant_id == 56
+    assert recommend(1, 1, interpreted.filter)[0].restaurant_id == 52
 
 
 @pytest.mark.parametrize(
@@ -124,7 +132,7 @@ def test_sensitive_sentence_never_calls_the_model(sentence: str):
         raise AssertionError("model was called")
 
     with pytest.raises(RefusedRequest):
-        interpret_request(sentence, complete, names=NAMES)
+        interpret_request(sentence, complete, names=NAMES, cuisines=CATALOG_CUISINES)
 
 
 def test_model_call_loads_filter_files_and_keeps_the_instruction_text():
@@ -133,7 +141,7 @@ def test_model_call_loads_filter_files_and_keeps_the_instruction_text():
     interpret_request(
         "Quero mexicana",
         complete,
-        names=NAMES,
+        names=NAMES, cuisines=CATALOG_CUISINES,
         district_names=["Pinheiros", "Moema"],
     )
 
@@ -168,8 +176,8 @@ def test_sql_from_the_model_is_not_executed():
         ]
     )
 
-    interpreted = interpret_request("Quero qualquer coisa", complete, names=NAMES)
+    interpreted = interpret_request("Quero qualquer coisa", complete, names=NAMES, cuisines=CATALOG_CUISINES)
 
     assert len(calls) == 1
     assert interpreted.filter == RecommendationFilter()
-    assert [item.restaurant_id for item in recommend(1, 1, interpreted.filter)] == [56, 101, 37]
+    assert [item.restaurant_id for item in recommend(1, 1, interpreted.filter)] == [52, 82, 62]

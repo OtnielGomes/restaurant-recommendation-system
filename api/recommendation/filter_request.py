@@ -7,10 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from api.recommendation.catalog import CLOSED_CUISINES
 from api.recommendation.recommend import RecommendationFilter
-
-CUISINES = frozenset(CLOSED_CUISINES)
 
 NOT_IN_DATA = {
     "delivery_time": "Tempo de entrega não está nos dados.",
@@ -146,7 +143,7 @@ def interpret_request(
     if _sensitive(sentence, names):
         raise RefusedRequest()
 
-    closed = frozenset(name.casefold() for name in (CUISINES if cuisines is None else cuisines))
+    closed = frozenset(name.casefold() for name in (cuisines or ()))
     terms = frozenset(term.casefold() for term in (closed if closed_terms is None else closed_terms))
     instruction = _filter_instruction(district_names, sentence, closed)
     raw = complete(instruction)

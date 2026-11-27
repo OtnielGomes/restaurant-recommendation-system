@@ -9,7 +9,6 @@ import psycopg
 from psycopg.rows import dict_row
 
 from api.recommendation.catalog import (
-    CLOSED_CUISINES,
     DATA,
     Catalog,
     Consumer,
@@ -20,8 +19,6 @@ from api.recommendation.catalog import (
 )
 
 _TIMESTAMP = "%Y-%m-%d %H:%M:%S"
-_CUISINES = CLOSED_CUISINES
-_CUISINE_LIST = ", ".join(f"'{name}'" for name in _CUISINES)
 FACT_COLUMNS = (
     "order_item_id",
     "order_id",
@@ -79,19 +76,24 @@ _SCHEMA = (
         PRIMARY KEY (restaurant_id, district_id)
     )
     """,
-    f"""
+    """
+    CREATE TABLE cuisines (
+        name TEXT PRIMARY KEY
+    )
+    """,
+    """
     CREATE TABLE restaurant_cuisines (
         restaurant_id INTEGER NOT NULL REFERENCES restaurants (restaurant_id),
-        cuisine TEXT NOT NULL CHECK (cuisine IN ({_CUISINE_LIST})),
+        cuisine TEXT NOT NULL REFERENCES cuisines (name),
         PRIMARY KEY (restaurant_id, cuisine)
     )
     """,
-    f"""
+    """
     CREATE TABLE dishes (
         dish_id INTEGER PRIMARY KEY,
         restaurant_id INTEGER NOT NULL REFERENCES restaurants (restaurant_id),
         name TEXT NOT NULL,
-        cuisine TEXT NOT NULL CHECK (cuisine IN ({_CUISINE_LIST}))
+        cuisine TEXT NOT NULL REFERENCES cuisines (name)
     )
     """,
     """
@@ -120,10 +122,10 @@ _SCHEMA = (
         consumer_note INTEGER CHECK (consumer_note IS NULL OR consumer_note BETWEEN 1 AND 5)
     )
     """,
-    f"""
+    """
     CREATE TABLE preferences (
         consumer_id INTEGER NOT NULL REFERENCES consumers (consumer_id),
-        cuisine TEXT NOT NULL CHECK (cuisine IN ({_CUISINE_LIST})),
+        cuisine TEXT NOT NULL REFERENCES cuisines (name),
         PRIMARY KEY (consumer_id, cuisine)
     )
     """,
@@ -256,6 +258,12 @@ def load_consumers() -> list[dict]:
         )
 
 
+def load_cuisines() -> list[str]:
+    """Cuisine names stored in the catalog. The page does not keep a second list."""
+    with connect() as conn:
+        return [row[0] for row in conn.execute("SELECT name FROM cuisines ORDER BY name").fetchall()]
+
+
 def load_districts() -> list[dict]:
     with connect() as conn:
         conn.row_factory = dict_row
@@ -296,6 +304,16 @@ def _optional_text(value: str) -> str | None:
 
 def _timestamp(value: str) -> datetime:
     return datetime.strptime(value, _TIMESTAMP)
+
+
+def _cuisine_names(data_dir: Path) -> list[str]:
+    names: set[str] = set()
+    for filename in ("restaurant_cuisines.csv", "dishes.csv", "preferences.csv"):
+        for row in _rows(data_dir, filename):
+            name = row["cuisine"].strip()
+            if name:
+                names.add(name)
+    return sorted(names)
 
 
 def _insert_csv_tables(conn: psycopg.Connection, data_dir: Path) -> None:
@@ -355,6 +373,11 @@ def _insert_csv_tables(conn: psycopg.Connection, data_dir: Path) -> None:
             (int(row["restaurant_id"]), int(row["district_id"]))
             for row in _rows(data_dir, "restaurant_districts.csv")
         ],
+    )
+    _insert(
+        conn,
+        "INSERT INTO cuisines (name) VALUES (%s)",
+        [(name,) for name in _cuisine_names(data_dir)],
     )
     _insert(
         conn,
@@ -521,11 +544,22 @@ def recall_neighbors(
                 ORDER BY distance
                 LIMIT %s
             )
-            SELECT e.kind, e.serving_restaurant_id AS restaurant_id, e.dish_id, e.label
-            FROM eligible e
-            JOIN picked p ON p.vector_id = e.vector_id
+            SELECT kind, restaurant_id, dish_id, label
+            FROM (
+                SELECT DISTINCT ON (e.serving_restaurant_id)
+                    e.kind,
+                    e.serving_restaurant_id AS restaurant_id,
+                    e.dish_id,
+                    e.label,
+                    e.distance
+                FROM eligible e
+                JOIN picked p ON p.vector_id = e.vector_id
+                ORDER BY e.serving_restaurant_id, e.distance
+            ) neighbors
+            ORDER BY distance, restaurant_id
+            LIMIT %s
             """,
-            (literal, district_id, max_distance, neighbor_cap),
+            (literal, district_id, max_distance, neighbor_cap, neighbor_cap),
         ).fetchall()
     return tuple(rows)
 

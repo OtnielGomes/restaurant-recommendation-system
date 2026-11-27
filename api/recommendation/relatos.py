@@ -37,7 +37,7 @@ def openai_transport(
     texts: Sequence[str],
     api_key: str,
     urlopen: Callable = urllib.request.urlopen,
-    dimensions: int | None = None,
+    dimensions: int | None = VECTOR_WIDTH,
 ) -> list[tuple[float, ...]]:
     """Embed with the OpenAI embeddings API. Tests pass a fake urlopen."""
     body: dict = {"model": model, "input": list(texts)}

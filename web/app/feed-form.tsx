@@ -2,32 +2,7 @@
 
 import Form from "next/form";
 
-const CUISINES = [
-  ["acai", "açaí"],
-  ["africana", "africana"],
-  ["arabe", "árabe"],
-  ["brasileira", "brasileira"],
-  ["chinesa", "chinesa"],
-  ["churrasco", "churrasco"],
-  ["coreana", "coreana"],
-  ["doces", "doces"],
-  ["francesa", "francesa"],
-  ["hamburguer", "hambúrguer"],
-  ["indiana", "indiana"],
-  ["italiana", "italiana"],
-  ["japonesa", "japonesa"],
-  ["lanches", "lanches"],
-  ["mariscos", "mariscos"],
-  ["mediterranea", "mediterrânea"],
-  ["mexicana", "mexicana"],
-  ["mineira", "mineira"],
-  ["nordestina", "nordestina"],
-  ["peruana", "peruana"],
-  ["pizza", "pizza"],
-  ["portuguesa", "portuguesa"],
-  ["saudavel", "saudável"],
-  ["vegetariana", "vegetariana"],
-] as const;
+import { cuisineLabel } from "./cuisine-labels";
 
 const BANDS = [
   ["baixa", "baixa"],
@@ -65,6 +40,7 @@ const fieldClass = "control mt-1 block w-full bg-white p-2 text-[#3b1515]";
 export function FeedForm({
   consumers,
   districts,
+  cuisines,
   query,
   chips,
   heading,
@@ -73,6 +49,7 @@ export function FeedForm({
 }: {
   consumers: ConsumerOption[];
   districts: DistrictOption[];
+  cuisines: string[];
   query: FeedQuery;
   chips: FilterChip[];
   heading: string;
@@ -170,9 +147,9 @@ export function FeedForm({
             Cozinha
             <select className={fieldClass} name="cuisine" autoComplete="off" defaultValue={query.cuisine}>
               <option value="">qualquer</option>
-              {CUISINES.map(([value, label]) => (
+              {cuisines.map((value) => (
                 <option key={value} value={value}>
-                  {label}
+                  {cuisineLabel(value)}
                 </option>
               ))}
             </select>

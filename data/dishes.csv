@@ -1,16 +1,16 @@
 dish_id,restaurant_id,name,cuisine
-1,1,Sushi 1,japonesa
-2,1,Salada 2,saudavel
-3,1,Lamen 3,japonesa
-4,1,Bowl 4,saudavel
-5,1,Temaki 5,japonesa
-6,1,Wrap verde 6,saudavel
-7,2,Bacalhau 7,portuguesa
-8,2,Caldo verde 8,portuguesa
-9,2,Pastel de nata 9,portuguesa
-10,2,Bacalhau 10,portuguesa
-11,2,Caldo verde 11,portuguesa
-12,2,Pastel de nata 12,portuguesa
+1,1,Acai na tigela 1,acai
+2,1,Brigadeiro 2,doces
+3,1,Acai com banana 3,acai
+4,1,Pudim 4,doces
+5,1,Acai com granola 5,acai
+6,1,Brownie 6,doces
+7,2,Kibe 7,arabe
+8,2,Temaki 8,japonesa
+9,2,Homus 9,arabe
+10,2,Sushi 10,japonesa
+11,2,Esfiha 11,arabe
+12,2,Lamen 12,japonesa
 13,3,Kibe 13,arabe
 14,3,Moqueca 14,brasileira
 15,3,Homus 15,arabe
@@ -29,18 +29,18 @@ dish_id,restaurant_id,name,cuisine
 28,5,Misto 28,lanches
 29,5,Costela 29,churrasco
 30,5,Wrap 30,lanches
-31,6,Taco 31,mexicana
-32,6,Burrito 32,mexicana
-33,6,Nachos 33,mexicana
-34,6,Taco 34,mexicana
-35,6,Burrito 35,mexicana
-36,6,Nachos 36,mexicana
-37,7,Misto 37,lanches
-38,7,Calabresa 38,pizza
-39,7,Wrap 39,lanches
-40,7,Margherita 40,pizza
-41,7,Bauru 41,lanches
-42,7,Quatro queijos 42,pizza
+31,6,Bibimbap 31,coreana
+32,6,Kimchi 32,coreana
+33,6,Bulgogi 33,coreana
+34,6,Bibimbap 34,coreana
+35,6,Kimchi 35,coreana
+36,6,Bulgogi 36,coreana
+37,7,Pudim 37,doces
+38,7,Tabule 38,mediterranea
+39,7,Brownie 39,doces
+40,7,Falafel 40,mediterranea
+41,7,Brigadeiro 41,doces
+42,7,Coalhada 42,mediterranea
 43,8,Yakisoba 43,chinesa
 44,8,Ratatouille 44,francesa
 45,8,Dumpling 45,chinesa

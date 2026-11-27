@@ -1,11 +1,11 @@
 restaurant_id,name,price_band,rating,district_id,delivery_minutes,free_delivery,accepts_meal_voucher
-1,Forno do Largo 1,media,4.2,1,40,false,false
-2,Brasa da Colina 2,media,4.7,2,35,true,false
+1,Forno do Largo 1,baixa,2.0,1,27,false,false
+2,Brasa da Colina 2,baixa,4.3,2,23,true,false
 3,Folha do Mercado 3,baixa,1.4,3,33,true,true
 4,Caldeira da Vila 4,alta,4.9,4,44,true,true
 5,Ninho do Parque 5,alta,4.7,5,35,false,false
-6,Porto da Estacao 6,media,4.8,6,40,false,true
-7,Serra do Cais 7,baixa,4.1,7,30,true,true
+6,Porto da Estacao 6,baixa,4.1,6,45,false,true
+7,Serra do Cais 7,media,2.6,7,16,true,true
 8,Oca do Vale 8,baixa,2.8,8,21,false,false
 9,Leme do Largo 9,media,2.4,9,63,false,false
 10,Vereda da Colina 10,media,3.5,10,30,true,true

@@ -31,7 +31,7 @@ from api.recommendation.pricing import DAILY_CAP_USD, MONTHLY_CAP_USD, cost_usd,
 from api.recommendation.recommend import RecommendationFilter, recommend
 from api.recommendation.relatos import EMBEDDING_MODEL, embedder_for, rank_relatos, wording_for
 from api.recommendation.spend import SpendLedger
-from api.recommendation.store import load_consumers, load_districts, load_feed_catalog, load_seed
+from api.recommendation.store import load_consumers, load_cuisines, load_districts, load_feed_catalog, load_seed
 
 
 def _load_env_file(path: Path) -> None:
@@ -65,7 +65,8 @@ def _runtime_embedder():
 
 
 EMBEDDER = _runtime_embedder()
-CATALOG = load_catalog(embedder=EMBEDDER)
+# Relato vectors are not part of the feed. Startup must not call the embedding model.
+CATALOG = load_catalog()
 
 
 @asynccontextmanager
@@ -226,12 +227,27 @@ def list_consumers() -> list[ConsumerOption]:
     ]
 
 
+@app.get("/cuisines")
+def list_cuisines() -> list[str]:
+    return load_cuisines()
+
+
 @app.get("/districts")
 def list_districts() -> list[DistrictOption]:
     return [
         DistrictOption(district_id=row["district_id"], name=row["name"])
         for row in load_districts()
     ]
+
+
+def _without_dropped_cuisine(keyword: str | None, dropped: str | None) -> str | None:
+    """A dropped Cozinha is not sent to semantic recall, even inside a longer Busca."""
+    if not keyword:
+        return None
+    if not dropped:
+        return keyword
+    cleaned = " ".join(keyword.casefold().replace(dropped.casefold(), " ").split())
+    return cleaned or None
 
 
 def _query_vector(keyword: str | None) -> tuple[float, ...] | None:
@@ -256,6 +272,7 @@ PAUSED = "A demonstração está pausada."
 def _cuisine_names(catalog) -> frozenset[str]:
     names = {name.casefold() for restaurant in catalog.restaurants.values() for name in restaurant.cuisines}
     names.update(str(dish["cuisine"]).casefold() for dish in catalog.dishes)
+    names.update(name.casefold() for names in catalog.consumers.values() for name in names.preferences)
     return frozenset(names)
 
 
@@ -312,8 +329,11 @@ def create_session_feed(body: SessionFeedRequest, request: Request) -> SessionFe
             usage = getattr(request.app.state.complete_filter, "usage", None) or {}
             _charge(request, usage)
             model_spans.append({"name": "model", "latency_ms": (time.perf_counter() - call_started) * 1000})
-    if dropped_cuisine and keyword and keyword.casefold() == dropped_cuisine.casefold():
-        keyword = None
+    keyword = _without_dropped_cuisine(keyword, dropped_cuisine)
+    embed_started = time.perf_counter()
+    query_vector = _query_vector(keyword)
+    if query_vector is not None:
+        model_spans.append({"name": "model", "latency_ms": (time.perf_counter() - embed_started) * 1000})
     feed = session_feed(
         consumer_id=body.consumer_id,
         session_district_id=body.session_district_id,
@@ -331,7 +351,7 @@ def create_session_feed(body: SessionFeedRequest, request: Request) -> SessionFe
             dropped_cuisine=dropped_cuisine,
         ),
         sort=body.sort,
-        query_vector=_query_vector(keyword or None),
+        query_vector=query_vector,
         synonyms=synonyms,
     )
     destaque = None

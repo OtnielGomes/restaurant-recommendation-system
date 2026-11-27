@@ -20,8 +20,8 @@ from api.recommendation.filter_request import sentence_is_sensitive
 
 # Fixed session clock so the golden feed does not move with the wall clock. Morning.
 GOLDEN_MOMENT = datetime(2026, 11, 21, 8, 0)
-# Barriers can pass on this seed. Publishing the VPS stays a separate release decision.
-CURRENT_SEED_PUBLISHES = False
+# A passing barrier run may update the VPS. A failing run blocks that update.
+CURRENT_SEED_PUBLISHES = True
 BARRIERS = (
     "service_area",
     "applied_filter",
@@ -66,10 +66,10 @@ class ExperimentResult:
 
 
 _PINHEIROS_FEED: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Para você", ("r:17", "r:52", "r:57", "r:7", "r:1")),
-    ("Seus pratos", ("d:100", "d:311", "d:339", "d:42", "d:5")),
-    ("Mais pedidos", ("r:36", "r:107", "r:1", "r:21", "r:51")),
-    ("Cozinhas", ("c:japonesa", "c:coreana", "c:italiana", "c:mariscos", "c:hamburguer")),
+    ("Para você", ("r:56", "r:13", "r:23", "r:51", "r:1")),
+    ("Seus pratos", ("d:336", "d:77", "d:78", "d:137", "d:135")),
+    ("Mais pedidos", ("r:13", "r:36", "r:103", "r:107", "r:1")),
+    ("Cozinhas", ("c:hamburguer", "c:churrasco", "c:indiana", "c:acai", "c:doces")),
 )
 
 
@@ -79,7 +79,7 @@ GOLDEN_CASES: tuple[GoldenCase, ...] = (
         consumer_id=1,
         session_district_id=1,
         sentence="Quero um restaurante que entregue em Pinheiros.",
-        expected_restaurant_ids=(17, 52, 57, 7, 1),
+        expected_restaurant_ids=(56, 13, 23, 51, 1),
         coded_filter=FeedFilters(),
         expected_sections=_PINHEIROS_FEED,
     ),
@@ -88,13 +88,13 @@ GOLDEN_CASES: tuple[GoldenCase, ...] = (
         consumer_id=4,
         session_district_id=2,
         sentence="Quero um restaurante bem avaliado.",
-        expected_restaurant_ids=(1, 43, 23, 102, 31),
+        expected_restaurant_ids=(2, 43, 102, 23, 52),
         coded_filter=FeedFilters(minimum_rating=4.0),
         expected_sections=(
-            ("Para você", ("r:1", "r:43", "r:23", "r:102", "r:31")),
-            ("Seus pratos", ("d:4", "d:257", "d:256", "d:254", "d:7")),
-            ("Mais pedidos", ("r:102", "r:31", "r:43", "r:2", "r:62")),
-            ("Cozinhas", ("c:francesa", "c:pizza", "c:churrasco", "c:portuguesa", "c:indiana")),
+            ("Para você", ("r:2", "r:43", "r:102", "r:23", "r:52")),
+            ("Seus pratos", ("d:7", "d:257", "d:254", "d:256")),
+            ("Mais pedidos", ("r:52", "r:2", "r:62", "r:82", "r:102")),
+            ("Cozinhas", ("c:pizza", "c:francesa", "c:portuguesa", "c:churrasco", "c:lanches")),
         ),
     ),
     GoldenCase(
@@ -102,7 +102,7 @@ GOLDEN_CASES: tuple[GoldenCase, ...] = (
         consumer_id=1,
         session_district_id=1,
         sentence="Quero comida tailandesa.",
-        expected_restaurant_ids=(17, 52, 57, 7, 1),
+        expected_restaurant_ids=(56, 13, 23, 51, 1),
         coded_filter=FeedFilters(dropped_cuisine="tailandesa"),
         expected_sections=_PINHEIROS_FEED,
     ),
@@ -129,12 +129,12 @@ GOLDEN_CASES: tuple[GoldenCase, ...] = (
         consumer_id=1,
         session_district_id=1,
         sentence="Quero só um restaurante novo para mim.",
-        expected_restaurant_ids=(21, 106, 37, 101, 111),
+        expected_restaurant_ids=(36, 81, 52, 62, 82),
         coded_filter=FeedFilters(already_ordered=False),
         expected_sections=(
-            ("Para você", ("r:21", "r:106", "r:37", "r:101", "r:111")),
-            ("Mais pedidos", ("r:36", "r:107", "r:21", "r:51", "r:61")),
-            ("Cozinhas", ("c:mariscos", "c:hamburguer", "c:peruana", "c:arabe", "c:africana")),
+            ("Para você", ("r:36", "r:81", "r:52", "r:62", "r:82")),
+            ("Mais pedidos", ("r:36", "r:103", "r:107", "r:11", "r:81")),
+            ("Cozinhas", ("c:lanches", "c:mexicana", "c:arabe", "c:africana", "c:mediterranea")),
         ),
     ),
     GoldenCase(
@@ -142,13 +142,13 @@ GOLDEN_CASES: tuple[GoldenCase, ...] = (
         consumer_id=1,
         session_district_id=1,
         sentence="Quero só um restaurante que eu já pedi.",
-        expected_restaurant_ids=(17, 52, 57, 7, 1),
+        expected_restaurant_ids=(56, 13, 23, 51, 1),
         coded_filter=FeedFilters(already_ordered=True),
         expected_sections=(
-            ("Para você", ("r:17", "r:52", "r:57", "r:7", "r:1")),
-            ("Seus pratos", ("d:100", "d:311", "d:339", "d:42", "d:5")),
-            ("Mais pedidos", ("r:1", "r:17", "r:7", "r:57", "r:52")),
-            ("Cozinhas", ("c:japonesa", "c:coreana", "c:italiana", "c:pizza", "c:mineira")),
+            ("Para você", ("r:56", "r:13", "r:23", "r:51", "r:1")),
+            ("Seus pratos", ("d:336", "d:77", "d:78", "d:137", "d:135")),
+            ("Mais pedidos", ("r:13", "r:1", "r:51", "r:56", "r:23")),
+            ("Cozinhas", ("c:churrasco", "c:indiana", "c:acai", "c:hamburguer", "c:doces")),
         ),
     ),
     GoldenCase(

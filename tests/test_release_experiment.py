@@ -272,7 +272,7 @@ def test_the_vps_update_waits_on_the_barriers_and_ignores_a_live_trace(tmp_path:
     assert passing.passed == blocked.passed
     assert vps_update_allowed(False, live_trace_passed=True, seed_publishes=True) is False
     assert vps_update_allowed(True, live_trace_passed=False, seed_publishes=True) is True
-    assert vps_update_allowed(passing.passed, live_trace_passed=True) is False
+    assert vps_update_allowed(passing.passed, live_trace_passed=True) is True
 
 
 def test_a_failed_trace_sync_does_not_change_a_passing_barrier_run(tmp_path: Path):
@@ -488,7 +488,7 @@ def test_golden_cases_pass_with_an_empty_key(monkeypatch):
 
     assert result.passed is True
     assert result.barriers == {name: True for name in BARRIERS}
-    assert vps_update_allowed(result.passed) is False
+    assert vps_update_allowed(result.passed) is True
 
 
 def test_pull_requests_run_the_barriers_without_langsmith_or_an_image():
