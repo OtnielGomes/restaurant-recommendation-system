@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BARRIERS = (ROOT / ".github" / "workflows" / "barriers.yml").read_text(encoding="utf-8")
 PUBLISH = (ROOT / ".github" / "workflows" / "publish.yml").read_text(encoding="utf-8")
-COMPOSE = (ROOT / "compose.production.yaml").read_text(encoding="utf-8")
+COMPOSE = (ROOT / "compose.demonstracao.yaml").read_text(encoding="utf-8")
 UPDATE = (ROOT / "deploy" / "update-vps.sh").read_text(encoding="utf-8")
 CADDY = (ROOT / "deploy" / "caddy-site.caddy").read_text(encoding="utf-8")
 ENV = (ROOT / ".env.example").read_text(encoding="utf-8")
@@ -32,6 +32,7 @@ def test_images_publish_only_from_the_manual_workflow():
     assert "pull_request:" not in PUBLISH
     assert "\n  push:" not in PUBLISH
     assert "python -m evals.release_gate" in PUBLISH
+    assert "caddy-site.caddy" in PUBLISH
     assert "api/Dockerfile" in PUBLISH
     assert "web/Dockerfile" in PUBLISH
     assert "ghcr.io/otnielgomes/restaurant-recommendation-system/api" in PUBLISH
