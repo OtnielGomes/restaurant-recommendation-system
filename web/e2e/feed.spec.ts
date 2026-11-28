@@ -310,8 +310,8 @@ test("a dish card shows its cuisine as text, including beside a still", async ({
   const dishes =
     feed.sections.find((section) => section.name === "Seus pratos")?.items.filter((item) => item.kind === "dish") ?? [];
   const withStill = dishes.find((item) => item.cuisine === "saudavel");
-  const withoutStill = dishes.find((item) => item.cuisine === "indiana");
-  expect(withStill && withoutStill).toBeTruthy();
+  const indianaDish = dishes.find((item) => item.cuisine === "indiana");
+  expect(withStill && indianaDish).toBeTruthy();
 
   await page.goto("/?consumer_id=1&session_district_id=1");
   const section = page.getByRole("heading", { name: "Seus pratos" }).locator("xpath=..");
@@ -319,10 +319,42 @@ test("a dish card shows its cuisine as text, including beside a still", async ({
   await expect(illustrated).toContainText("saudável");
   await expect(illustrated.locator("img")).toHaveAttribute("alt", "");
   await expect(illustrated.locator("img")).toHaveCount(1);
-  const plain = section.getByRole("listitem").filter({ hasText: withoutStill!.name });
-  await expect(plain).toContainText("indiana");
-  await expect(plain.locator("img")).toHaveCount(0);
+  const indianaCard = section.getByRole("listitem").filter({ hasText: indianaDish!.name });
+  await expect(indianaCard).toContainText("indiana");
+  await expect(indianaCard.locator("img")).toHaveAttribute("alt", "");
+  await expect(indianaCard.locator("img")).toHaveAttribute("src", "/cuisines/indiana.jpg");
   await expect(page.locator("#feed article img")).toHaveCount(0);
+});
+
+test("a cuisine illustration appears on its token and on a dish of that cuisine", async ({ page, request }) => {
+  const cuisine = "indiana";
+  const response = await request.post("http://localhost:8000/feed", {
+    data: { consumer_id: 1, session_district_id: 1, cuisine },
+  });
+  const feed = (await response.json()) as {
+    sections: { name: string; items: { kind: string; name: string; cuisine: string }[] }[];
+  };
+  const items = feed.sections.flatMap((section) => section.items);
+  const dish = items.find((item) => item.kind === "dish" && item.cuisine === cuisine);
+  const token = items.find((item) => item.kind === "cuisine" && item.name === cuisine);
+  expect(dish && token).toBeTruthy();
+
+  await page.goto(`/?consumer_id=1&session_district_id=1&cuisine=${cuisine}`);
+  const tokenImage = page
+    .getByRole("heading", { name: "Cozinhas" })
+    .locator("xpath=..")
+    .getByRole("link", { name: "indiana", exact: true })
+    .locator("img");
+  await expect(tokenImage).toHaveAttribute("alt", "");
+  await expect(tokenImage).toHaveAttribute("src", "/cuisines/indiana.jpg");
+  await expect(tokenImage).toHaveAttribute("width", "96");
+  await expect(tokenImage).toHaveAttribute("height", "96");
+
+  const marker = page.locator("#feed li").filter({ hasText: dish!.name }).locator("img");
+  await expect(marker).toHaveAttribute("alt", "");
+  await expect(marker).toHaveAttribute("src", "/cuisines/indiana.jpg");
+  await expect(marker).toHaveAttribute("width", "40");
+  await expect(marker).toHaveAttribute("height", "40");
 });
 
 test("cuisine tokens and dish cards show a fixed illustration", async ({ page }) => {

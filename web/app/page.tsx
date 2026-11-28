@@ -162,6 +162,22 @@ const CUISINE_ART: Record<string, string> = {
   mexicana: "/cuisines/mexicana.jpg",
   arabe: "/cuisines/arabe.jpg",
   saudavel: "/cuisines/saudavel.jpg",
+  acai: "/cuisines/acai.jpg",
+  africana: "/cuisines/africana.jpg",
+  chinesa: "/cuisines/chinesa.jpg",
+  churrasco: "/cuisines/churrasco.jpg",
+  coreana: "/cuisines/coreana.jpg",
+  doces: "/cuisines/doces.jpg",
+  francesa: "/cuisines/francesa.jpg",
+  hamburguer: "/cuisines/hamburguer.jpg",
+  indiana: "/cuisines/indiana.jpg",
+  mariscos: "/cuisines/mariscos.jpg",
+  mediterranea: "/cuisines/mediterranea.jpg",
+  mineira: "/cuisines/mineira.jpg",
+  nordestina: "/cuisines/nordestina.jpg",
+  peruana: "/cuisines/peruana.jpg",
+  portuguesa: "/cuisines/portuguesa.jpg",
+  vegetariana: "/cuisines/vegetariana.jpg",
 };
 
 function cuisineArt(name: string): string | undefined {
