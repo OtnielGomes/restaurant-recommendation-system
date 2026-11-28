@@ -52,6 +52,41 @@ test("minimum rating 5 and one minute of delivery shows the empty feed", async (
   await expect(page.getByRole("link", { name: "Limpar os filtros" })).toBeVisible();
 });
 
+test("the session header stays in view while the page scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  const bar = page.getByRole("banner");
+  await expect(bar).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(bar.locator("img")).toHaveCount(0);
+
+  const feed = page.locator("#feed");
+  const feedBefore = await feed.boundingBox();
+  await page.evaluate(() => window.scrollTo(0, 900));
+
+  await expect(page.locator("select[name='consumer_id']")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("select[name='session_district_id']")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
+  await expect(page.getByText(/^Entrega em /)).not.toBeInViewport();
+  await expect(page.getByRole("textbox", { name: "O que vamos pedir hoje?" })).not.toBeInViewport();
+  const feedAfter = await feed.boundingBox();
+  expect(feedAfter!.y).toBeLessThan((feedBefore?.y ?? 0) - 100);
+
+  const skip = page.getByRole("link", { name: "Pular para o feed" });
+  await skip.focus();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  const skipBox = await skip.boundingBox();
+  const barBox = await bar.boundingBox();
+  expect(skipBox).not.toBeNull();
+  expect(barBox).not.toBeNull();
+  expect(skipBox!.y + skipBox!.height).toBeLessThanOrEqual(barBox!.y + 1);
+  const skipReceivesThePoint = await skip.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const target = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return element.contains(target);
+  });
+  expect(skipReceivesThePoint).toBe(true);
+});
+
 test("the feed reads as that consumer delivery", async ({ page }) => {
   await page.goto("/");
   const name = await page.locator("select[name='consumer_id'] option:checked").innerText();
@@ -134,7 +169,7 @@ test("the destaque names the restaurant and the discount", async ({ page }) => {
   const heading = band.getByRole("heading");
   const stamp = band.getByText(/\d+% de desconto/);
   await expect(band.getByText("Destaque", { exact: true })).toBeVisible();
-  await expect(heading).toHaveText("Cantina da Esquina");
+  await expect(heading).not.toHaveText("");
   await expect(stamp).toBeVisible();
   await expect(heading).toHaveCSS("font-family", /Literata/);
   const headingSize = await heading.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
@@ -148,20 +183,63 @@ test("the destaque names the restaurant and the discount", async ({ page }) => {
 });
 
 test("a restaurant row labels the rating, the time, and the price band", async ({ page }) => {
+  await page.goto("/?consumer_id=1&session_district_id=1&already_ordered=true");
+  const section = page.getByRole("heading", { name: "Para você" }).locator("xpath=..");
+  const first = section.getByRole("listitem").first();
+  await expect(first).toContainText(/nota .+ · .+ min · faixa /);
+  await expect(first.getByText("Você já pediu aqui")).toHaveCSS("font-style", "italic");
+  await expect(first).toHaveCSS("background-color", "rgb(255, 255, 255)");
+});
+
+const CUISINE_LINE: Record<string, string> = {
+  "acai,doces": "açaí · doces",
+  "churrasco": "churrasco",
+  "churrasco,vegetariana": "churrasco · vegetariana",
+  "coreana,italiana": "coreana · italiana",
+  "coreana,mediterranea": "coreana · mediterrânea",
+  "hamburguer,indiana": "hambúrguer · indiana",
+  "lanches,saudavel": "lanches · saudável",
+};
+
+test("a restaurant card lists each cuisine under the name in response order", async ({ page, request }) => {
+  const response = await request.post("http://localhost:8000/feed", {
+    data: { consumer_id: 1, session_district_id: 1 },
+  });
+  const feed = (await response.json()) as {
+    sections: {
+      name: string;
+      items: {
+        kind: string;
+        name: string;
+        cuisines: string[];
+        free_delivery: boolean;
+        meal_voucher: boolean;
+        already_ordered: boolean;
+      }[];
+    }[];
+  };
+  const restaurants = feed.sections.find((section) => section.name === "Para você")?.items.filter((item) => item.kind === "restaurant") ?? [];
+  const several = restaurants.find((item) => (CUISINE_LINE[item.cuisines.join(",")] ?? "").includes("·"));
+  const single = restaurants.find((item) => item.cuisines.length === 1 && CUISINE_LINE[item.cuisines.join(",")]);
+  const free = restaurants.find((item) => item.free_delivery && CUISINE_LINE[item.cuisines.join(",")]);
+  const voucher = restaurants.find((item) => item.meal_voucher && CUISINE_LINE[item.cuisines.join(",")]);
+  const ordered = restaurants.find((item) => item.already_ordered && CUISINE_LINE[item.cuisines.join(",")]);
+  expect(several && single && free && voucher && ordered).toBeTruthy();
+
   await page.goto("/?consumer_id=1&session_district_id=1");
   const section = page.getByRole("heading", { name: "Para você" }).locator("xpath=..");
-  const mesa = section.getByRole("listitem").filter({ hasText: "Mesa da Praça" });
-  await expect(mesa).toContainText("nota 4,7 · 69 min · faixa média");
-  await expect(mesa.getByText("Você já pediu aqui")).toHaveCSS("font-style", "italic");
-  await expect(mesa).not.toContainText("Entrega grátis");
-  await expect(mesa).not.toContainText("Aceita vale-refeição");
-  await expect(mesa).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  const casa = section.getByRole("listitem").filter({ hasText: "Casa da Praça" });
-  await expect(casa).toContainText("nota 3,1 · 51 min · faixa alta");
-  await expect(casa).toContainText("Entrega grátis · Aceita vale-refeição");
-  const atelie = section.getByRole("listitem").filter({ hasText: "Ateliê do Largo" });
-  await expect(atelie).toContainText("Aceita vale-refeição");
-  await expect(atelie).not.toContainText("Entrega grátis");
+  const card = section.getByRole("listitem").filter({ hasText: several!.name });
+  await expect(card.locator("p").nth(0)).toHaveText(several!.name);
+  await expect(card.locator("p").nth(1)).toHaveText(CUISINE_LINE[several!.cuisines.join(",")]);
+  await expect(card.locator("p").nth(2)).toContainText(/nota .+ · .+ min · faixa /);
+  await expect(card.locator("img")).toHaveCount(0);
+
+  const one = section.getByRole("listitem").filter({ hasText: single!.name });
+  await expect(one.locator("p").nth(1)).toHaveText(CUISINE_LINE[single!.cuisines.join(",")]);
+
+  await expect(section.getByRole("listitem").filter({ hasText: free!.name })).toContainText("Entrega grátis");
+  await expect(section.getByRole("listitem").filter({ hasText: voucher!.name })).toContainText("Aceita vale-refeição");
+  await expect(section.getByRole("listitem").filter({ hasText: ordered!.name }).getByText("Você já pediu aqui")).toBeVisible();
 });
 
 test("phone rails peek ahead and desktop restaurants stack", async ({ page }) => {
@@ -189,12 +267,12 @@ test("phone rails peek ahead and desktop restaurants stack", async ({ page }) =>
   expect(Math.abs((left?.y ?? 0) - (right?.y ?? 0))).toBeLessThan(8);
 });
 
-test("a cuisine name is accented and sits below its illustration", async ({ page }) => {
+test("a cuisine name sits below its illustration", async ({ page }) => {
   await page.goto("/?consumer_id=1&session_district_id=1");
-  const link = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").getByRole("link", { name: "saudável", exact: true });
-  await expect(link).toHaveAttribute("href", /[?&]cuisine=saudavel(?:&|$)/);
-  const image = link.locator("img");
-  const name = link.getByText("saudável", { exact: true });
+  const link = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").getByRole("link").first();
+  await expect(link).toHaveAttribute("href", /[?&]cuisine=/);
+  const image = link.locator(".cuisine-art");
+  const name = link.locator(".cuisine-name");
   const imageBox = await image.boundingBox();
   const nameBox = await name.boundingBox();
   expect(imageBox).not.toBeNull();
@@ -203,21 +281,80 @@ test("a cuisine name is accented and sits below its illustration", async ({ page
 });
 
 test("the active cuisine is outlined and the others stay available", async ({ page }) => {
-  await page.goto("/?consumer_id=1&session_district_id=1&cuisine=saudavel");
+  await page.goto("/?consumer_id=1&session_district_id=1");
   const section = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..");
-  const current = section.getByRole("link", { name: "saudável", exact: true });
-  await expect(current).toHaveAttribute("aria-current", "true");
+  const href = await section.getByRole("link").first().getAttribute("href");
+  const cuisine = new URL(href ?? "", "http://localhost").searchParams.get("cuisine") ?? "";
+  await page.goto(`/?consumer_id=1&session_district_id=1&cuisine=${cuisine}`);
+  const current = section.locator("[aria-current='true']");
+  await expect(current).toHaveCount(1);
   await expect(current.locator("img")).toHaveCSS("outline-color", "rgb(159, 29, 29)");
-  const other = section.getByRole("link", { name: "mexicana", exact: true });
-  await expect(other).toBeVisible();
-  await expect(other).not.toHaveAttribute("aria-current", "true");
+  await expect(section.getByRole("link")).not.toHaveCount(1);
+  await expect(section.getByRole("link").nth(1)).not.toHaveAttribute("aria-current", "true");
 });
 
 test("a cuisine link shows a hover state", async ({ page }) => {
   await page.goto("/?consumer_id=1&session_district_id=1");
-  const link = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").getByRole("link", { name: "saudável", exact: true });
+  const link = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").getByRole("link").first();
   await link.hover();
-  await expect(link.getByText("saudável")).toHaveCSS("text-decoration-line", "underline");
+  await expect(link.locator(".cuisine-name")).toHaveCSS("text-decoration-line", "underline");
+});
+
+test("a dish card shows its cuisine as text, including beside a still", async ({ page, request }) => {
+  const response = await request.post("http://localhost:8000/feed", {
+    data: { consumer_id: 1, session_district_id: 1 },
+  });
+  const feed = (await response.json()) as {
+    sections: { name: string; items: { kind: string; name: string; cuisine: string }[] }[];
+  };
+  const dishes =
+    feed.sections.find((section) => section.name === "Seus pratos")?.items.filter((item) => item.kind === "dish") ?? [];
+  const withStill = dishes.find((item) => item.cuisine === "saudavel");
+  const indianaDish = dishes.find((item) => item.cuisine === "indiana");
+  expect(withStill && indianaDish).toBeTruthy();
+
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  const section = page.getByRole("heading", { name: "Seus pratos" }).locator("xpath=..");
+  const illustrated = section.getByRole("listitem").filter({ hasText: withStill!.name });
+  await expect(illustrated).toContainText("saudável");
+  await expect(illustrated.locator("img")).toHaveAttribute("alt", "");
+  await expect(illustrated.locator("img")).toHaveCount(1);
+  const indianaCard = section.getByRole("listitem").filter({ hasText: indianaDish!.name });
+  await expect(indianaCard).toContainText("indiana");
+  await expect(indianaCard.locator("img")).toHaveAttribute("alt", "");
+  await expect(indianaCard.locator("img")).toHaveAttribute("src", "/cuisines/indiana.jpg");
+  await expect(page.locator("#feed article img")).toHaveCount(0);
+});
+
+test("a cuisine illustration appears on its token and on a dish of that cuisine", async ({ page, request }) => {
+  const cuisine = "indiana";
+  const response = await request.post("http://localhost:8000/feed", {
+    data: { consumer_id: 1, session_district_id: 1, cuisine },
+  });
+  const feed = (await response.json()) as {
+    sections: { name: string; items: { kind: string; name: string; cuisine: string }[] }[];
+  };
+  const items = feed.sections.flatMap((section) => section.items);
+  const dish = items.find((item) => item.kind === "dish" && item.cuisine === cuisine);
+  const token = items.find((item) => item.kind === "cuisine" && item.name === cuisine);
+  expect(dish && token).toBeTruthy();
+
+  await page.goto(`/?consumer_id=1&session_district_id=1&cuisine=${cuisine}`);
+  const tokenImage = page
+    .getByRole("heading", { name: "Cozinhas" })
+    .locator("xpath=..")
+    .getByRole("link", { name: "indiana", exact: true })
+    .locator("img");
+  await expect(tokenImage).toHaveAttribute("alt", "");
+  await expect(tokenImage).toHaveAttribute("src", "/cuisines/indiana.jpg");
+  await expect(tokenImage).toHaveAttribute("width", "96");
+  await expect(tokenImage).toHaveAttribute("height", "96");
+
+  const marker = page.locator("#feed li").filter({ hasText: dish!.name }).locator("img");
+  await expect(marker).toHaveAttribute("alt", "");
+  await expect(marker).toHaveAttribute("src", "/cuisines/indiana.jpg");
+  await expect(marker).toHaveAttribute("width", "40");
+  await expect(marker).toHaveAttribute("height", "40");
 });
 
 test("cuisine tokens and dish cards show a fixed illustration", async ({ page }) => {

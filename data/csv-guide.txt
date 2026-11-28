@@ -11,3 +11,4 @@ preferences.csv: as preferências declaradas de cada consumidor.
 relatos.csv: opiniões anônimas sobre o restaurante. Sem autor, sem consumidor e sem pedido.
 searches.csv: as buscas registradas, com palavra, consumidor, distrito, turno e instante. O ranqueamento usa as últimas vinte daquele consumidor naquele distrito.
 destaques.csv: o destaque, com restaurante, distrito, desconto de 1 a 100 e turno opcional. Sem a linha, não há destaque.
+catalog_vectors.csv: vetores de nome de restaurante, nome de prato, cozinha e ingrediente. A carga copia o arquivo para o pgvector e não chama o modelo de embedding.

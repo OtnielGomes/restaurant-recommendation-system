@@ -18,7 +18,7 @@ Terms live in [`GLOSSARY.md`](GLOSSARY.md). Decisions live in [`docs/adr/`](docs
 
 ## Run
 
-Copy `.env.example` to `.env` and fill the keys you need. The Compose stack reads that file. Python tests and the generators do not call OpenAI. The release experiment does.
+Copy `.env.example` to `.env` and fill the keys you need. The Compose stack reads that file. Python tests, the generators, and the release barriers do not call OpenAI.
 
 ```bash
 docker compose up --build

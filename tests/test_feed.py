@@ -123,7 +123,7 @@ def test_mais_pedidos_counts_night_orders_in_a_morning_session():
     assert [item.restaurant_id for item in mais.items] == [1, 2, 4]
 
 
-def test_a_keyword_ranks_a_listed_ingredient_and_keeps_a_restaurant_that_does_not_match():
+def test_a_keyword_keeps_only_the_restaurant_with_the_listed_ingredient():
     restaurants = {
         1: _restaurant(1, 1, {1}, set()),
         2: _restaurant(2, 1, {1}, set()),
@@ -146,7 +146,7 @@ def test_a_keyword_ranks_a_listed_ingredient_and_keeps_a_restaurant_that_does_no
     sections = session_feed(1, 1, MORNING, catalog=catalog, keyword="Mussarela").sections
     shown = [item.restaurant_id for section in sections if section.name == "Para você" for item in section.items]
 
-    assert shown == [2, 1]
+    assert shown == [2]
 
 
 def test_only_the_latest_twenty_searches_for_this_consumer_and_district_change_order():

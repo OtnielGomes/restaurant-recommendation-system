@@ -4,6 +4,7 @@ import os
 import sys
 import time
 import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -30,6 +31,7 @@ from api.recommendation.pricing import DAILY_CAP_USD, MONTHLY_CAP_USD, cost_usd,
 from api.recommendation.recommend import RecommendationFilter, recommend
 from api.recommendation.relatos import EMBEDDING_MODEL, embedder_for, rank_relatos, wording_for
 from api.recommendation.spend import SpendLedger
+from api.recommendation.store import load_consumers, load_cuisines, load_districts, load_feed_catalog, load_seed
 
 
 def _load_env_file(path: Path) -> None:
@@ -63,9 +65,18 @@ def _runtime_embedder():
 
 
 EMBEDDER = _runtime_embedder()
-CATALOG = load_catalog(embedder=EMBEDDER)
+# Relato vectors are not part of the feed. Startup must not call the embedding model.
+CATALOG = load_catalog()
 
-app = FastAPI(title="Recomendação")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if "pytest" not in sys.modules:
+        load_seed()
+    yield
+
+
+app = FastAPI(title="Recomendação", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -137,6 +148,7 @@ class SessionFeedRequest(BaseModel):
     maximum_delivery_minutes: int | None = None
     meal_voucher: bool | None = None
     sort: Literal["rating", "delivery_time"] | None = None
+    frase: str | None = None
 
 
 class RestaurantItemOut(BaseModel):
@@ -190,6 +202,7 @@ class SessionFeedOut(BaseModel):
 
     destaque: DestaqueOut | None
     sections: list[FeedSectionOut]
+    absence_sentence: str = ""
 
 
 class RecommendationOut(BaseModel):
@@ -206,20 +219,42 @@ class RecommendationOut(BaseModel):
 def list_consumers() -> list[ConsumerOption]:
     return [
         ConsumerOption(
-            consumer_id=consumer.consumer_id,
-            fictional_name=consumer.fictional_name,
-            session_district_id=consumer.session_district_id,
+            consumer_id=row["consumer_id"],
+            fictional_name=row["full_name"],
+            session_district_id=row["session_district_id"],
         )
-        for consumer in CATALOG.consumers.values()
+        for row in load_consumers()
     ]
+
+
+@app.get("/cuisines")
+def list_cuisines() -> list[str]:
+    return load_cuisines()
 
 
 @app.get("/districts")
 def list_districts() -> list[DistrictOption]:
     return [
-        DistrictOption(district_id=district_id, name=name)
-        for district_id, name in CATALOG.districts.items()
+        DistrictOption(district_id=row["district_id"], name=row["name"])
+        for row in load_districts()
     ]
+
+
+def _without_dropped_cuisine(keyword: str | None, dropped: str | None) -> str | None:
+    """A dropped Cozinha is not sent to semantic recall, even inside a longer Busca."""
+    if not keyword:
+        return None
+    if not dropped:
+        return keyword
+    cleaned = " ".join(keyword.casefold().replace(dropped.casefold(), " ").split())
+    return cleaned or None
+
+
+def _query_vector(keyword: str | None) -> tuple[float, ...] | None:
+    """Embed the Busca text only. A missing key leaves Busca on keywords."""
+    if not keyword or not os.environ.get("OPENAI_API_KEY", "").strip():
+        return None
+    return tuple(app.state.embedder([keyword])[0])
 
 
 def unconfigured_completer(_instruction: str) -> FilterDraft:
@@ -234,73 +269,155 @@ app.state.traces = []
 PAUSED = "A demonstração está pausada."
 
 
+def _cuisine_names(catalog) -> frozenset[str]:
+    names = {name.casefold() for restaurant in catalog.restaurants.values() for name in restaurant.cuisines}
+    names.update(str(dish["cuisine"]).casefold() for dish in catalog.dishes)
+    names.update(name.casefold() for names in catalog.consumers.values() for name in names.preferences)
+    return frozenset(names)
+
+
+def _closed_terms(catalog) -> frozenset[str]:
+    terms = set(_cuisine_names(catalog))
+    terms.update(str(dish["name"]).casefold() for dish in catalog.dishes)
+    terms.update(name.casefold() for names in catalog.ingredients_by_dish.values() for name in names)
+    return frozenset(terms)
+
+
 @app.post("/feed")
-def create_session_feed(body: SessionFeedRequest) -> SessionFeedOut:
-    if body.consumer_id not in CATALOG.consumers or body.session_district_id not in CATALOG.districts:
+def create_session_feed(body: SessionFeedRequest, request: Request) -> SessionFeedOut:
+    loaded = load_feed_catalog()
+    if body.consumer_id not in loaded.consumers or body.session_district_id not in loaded.districts:
         raise HTTPException(status_code=404, detail="Sessão não encontrada.")
     keyword = body.keyword.strip() if body.keyword else None
+    cuisine = body.cuisine
+    minimum_rating = body.minimum_rating
+    price_band = body.price_band
+    already_ordered = body.already_ordered
+    dropped_cuisine = None
+    synonyms: tuple[str, ...] = ()
+    frase = body.frase.strip() if body.frase else ""
+    started = time.perf_counter()
+    model_spans: list[dict] = []
+    if frase:
+        names = tuple(row["full_name"] for row in load_consumers() if row["full_name"].strip())
+        if sentence_is_sensitive(frase, names):
+            raise HTTPException(status_code=400, detail="Pedido recusado.")
+        if request.app.state.complete_filter is not unconfigured_completer:
+            if request.app.state.ledger.paused():
+                raise HTTPException(status_code=503, detail=PAUSED)
+            call_started = time.perf_counter()
+            interpreted = interpret_request(
+                frase,
+                request.app.state.complete_filter,
+                names=names,
+                district_names=loaded.districts.values(),
+                cuisines=_cuisine_names(loaded),
+                closed_terms=_closed_terms(loaded),
+            )
+            if interpreted.dropped_cuisine:
+                dropped_cuisine = interpreted.dropped_cuisine
+            else:
+                if interpreted.filter.cuisine:
+                    cuisine = interpreted.filter.cuisine
+                if interpreted.filter.minimum_rating is not None:
+                    minimum_rating = interpreted.filter.minimum_rating
+                if interpreted.filter.price_band is not None:
+                    price_band = interpreted.filter.price_band
+                if interpreted.filter.already_ordered is not None:
+                    already_ordered = interpreted.filter.already_ordered
+                synonyms = interpreted.synonyms
+            usage = getattr(request.app.state.complete_filter, "usage", None) or {}
+            _charge(request, usage)
+            model_spans.append({"name": "model", "latency_ms": (time.perf_counter() - call_started) * 1000})
+    keyword = _without_dropped_cuisine(keyword, dropped_cuisine)
+    embed_started = time.perf_counter()
+    query_vector = _query_vector(keyword)
+    if query_vector is not None:
+        model_spans.append({"name": "model", "latency_ms": (time.perf_counter() - embed_started) * 1000})
     feed = session_feed(
         consumer_id=body.consumer_id,
         session_district_id=body.session_district_id,
         moment=session_moment(),
-        catalog=CATALOG,
+        catalog=loaded,
         keyword=keyword or None,
         filters=FeedFilters(
-            cuisine=body.cuisine,
-            minimum_rating=body.minimum_rating,
-            price_band=body.price_band,
-            already_ordered=body.already_ordered,
+            cuisine=cuisine,
+            minimum_rating=minimum_rating,
+            price_band=price_band,
+            already_ordered=already_ordered,
             free_delivery=body.free_delivery,
             maximum_delivery_minutes=body.maximum_delivery_minutes,
             meal_voucher=body.meal_voucher,
+            dropped_cuisine=dropped_cuisine,
         ),
         sort=body.sort,
+        query_vector=query_vector,
+        synonyms=synonyms,
     )
     destaque = None
     if feed.destaque is not None:
         destaque = DestaqueOut(
-            restaurant_name=CATALOG.restaurants[feed.destaque.restaurant_id].name,
+            restaurant_name=feed.destaque.restaurant_name,
             discount_percent=feed.destaque.discount_percent,
         )
-    return SessionFeedOut(
+    response = SessionFeedOut(
         destaque=destaque,
         sections=[
             FeedSectionOut(
                 name=section.name,
-                items=[_feed_item(item, body.consumer_id) for item in section.items],
+                items=[_feed_item(item) for item in section.items],
             )
             for section in feed.sections
         ],
+        absence_sentence=feed.absence_sentence,
     )
+    request.app.state.traces.append(
+        {
+            "consumer_id": body.consumer_id,
+            "session_district_id": body.session_district_id,
+            "filters": {
+                "cuisine": cuisine,
+                "minimum_rating": minimum_rating,
+                "price_band": price_band,
+                "already_ordered": already_ordered,
+                "free_delivery": body.free_delivery,
+                "maximum_delivery_minutes": body.maximum_delivery_minutes,
+                "meal_voucher": body.meal_voucher,
+                "synonyms": list(synonyms),
+                "dropped_cuisine": dropped_cuisine,
+            },
+            "latency_ms": (time.perf_counter() - started) * 1000,
+            "section_counts": {section.name: len(section.items) for section in feed.sections},
+            "spans": model_spans,
+        }
+    )
+    _publish_trace(request.app.state.traces[-1])
+    return response
 
 
 def _feed_item(
     item: FeedRestaurant | FeedDish | FeedCuisine,
-    consumer_id: int,
 ) -> RestaurantItemOut | DishItemOut | CuisineItemOut:
     if isinstance(item, FeedRestaurant):
-        restaurant = CATALOG.restaurants[item.restaurant_id]
-        ordered = CATALOG.consumers[consumer_id].ordered_restaurant_ids
         return RestaurantItemOut(
             kind="restaurant",
-            restaurant_id=restaurant.restaurant_id,
-            name=restaurant.name,
-            price_band=restaurant.price_band,
-            rating=restaurant.rating,
-            delivery_minutes=restaurant.delivery_minutes,
-            cuisines=sorted(restaurant.cuisines),
-            free_delivery=restaurant.free_delivery,
-            meal_voucher=restaurant.accepts_meal_voucher,
-            already_ordered=restaurant.restaurant_id in ordered,
+            restaurant_id=item.restaurant_id,
+            name=item.name,
+            price_band=item.price_band,
+            rating=item.rating,
+            delivery_minutes=item.delivery_minutes,
+            cuisines=list(item.cuisines),
+            free_delivery=item.free_delivery,
+            meal_voucher=item.meal_voucher,
+            already_ordered=item.already_ordered,
         )
     if isinstance(item, FeedDish):
-        dish = next(row for row in CATALOG.dishes if int(row["dish_id"]) == item.dish_id)
         return DishItemOut(
             kind="dish",
             dish_id=item.dish_id,
             name=item.name,
-            restaurant_name=CATALOG.restaurants[item.restaurant_id].name,
-            cuisine=dish["cuisine"],
+            restaurant_name=item.restaurant_name,
+            cuisine=item.cuisine,
         )
     return CuisineItemOut(kind="cuisine", name=item.name)
 
@@ -324,6 +441,8 @@ def create_recommendation(body: RecommendationRequest, request: Request) -> Reco
                 request.app.state.complete_filter,
                 names=(consumer.fictional_name for consumer in CATALOG.consumers.values()),
                 district_names=CATALOG.districts.values(),
+                cuisines=_cuisine_names(CATALOG),
+                closed_terms=_closed_terms(CATALOG),
             )
         except RefusedRequest:
             raise HTTPException(status_code=400, detail="Pedido recusado.") from None
@@ -456,8 +575,9 @@ def _publish_trace(trace: dict) -> None:
         name="recomendacao",
         run_type="chain",
         inputs={
-            "consumer_id": trace["consumer_id"],
-            "session_district_id": trace["session_district_id"],
+            key: trace[key]
+            for key in ("consumer_id", "session_district_id", "filters", "latency_ms", "section_counts")
+            if key in trace
         },
         outputs={"span_count": len(trace["spans"])},
     )
@@ -470,9 +590,7 @@ def _publish_trace(trace: dict) -> None:
             inputs={},
             extra={
                 "metadata": {
-                    "model": span["model"],
-                    "tokens": span["tokens"],
-                    "latency_ms": span["latency_ms"],
+                    key: span[key] for key in ("model", "tokens", "latency_ms") if key in span
                 }
             },
         )
@@ -498,5 +616,28 @@ def write_with_luna(prompt: str) -> str:
     return getattr(response, "output_text", "") or ""
 
 
+def complete_filter_with_model(instruction: str) -> FilterDraft:
+    """One chat call proposes a closed filter. Code accepts or drops each field."""
+    from openai import OpenAI
+
+    client = OpenAI()
+    response = client.responses.parse(
+        model=CHAT_MODEL,
+        input=instruction,
+        temperature=0,
+        reasoning={"effort": "none"},
+        text_format=FilterDraft,
+    )
+    usage = getattr(response, "usage", None)
+    complete_filter_with_model.usage = {
+        "model": CHAT_MODEL,
+        "input_tokens": int(getattr(usage, "input_tokens", 0) or 0),
+        "output_tokens": int(getattr(usage, "output_tokens", 0) or 0),
+    }
+    parsed = getattr(response, "output_parsed", None)
+    return parsed if isinstance(parsed, FilterDraft) else FilterDraft()
+
+
 if "pytest" not in sys.modules and os.environ.get("OPENAI_API_KEY", "").strip():
     app.state.card_writer = write_with_luna
+    app.state.complete_filter = complete_filter_with_model

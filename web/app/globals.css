@@ -98,17 +98,31 @@ summary:focus-visible {
   line-height: 1.4;
 }
 
+.session-pin {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fff;
+}
+
+.session-pin:has(.skip:focus) {
+  padding: 0.75rem 0.75rem 0;
+}
+
 .skip {
   position: absolute;
   left: 0.75rem;
   top: 0.75rem;
-  z-index: 10;
+  z-index: 1;
   background: #fff;
   padding: 0.5rem 0.75rem;
   transform: translateY(-200%);
 }
 
 .skip:focus {
+  position: static;
+  display: inline-block;
+  margin: 0 0 0.75rem;
   transform: none;
 }
 

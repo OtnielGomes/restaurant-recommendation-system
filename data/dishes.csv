@@ -1,184 +1,701 @@
 dish_id,restaurant_id,name,cuisine
-1,1,Quesadilla,mexicana
-2,1,Nachos,mexicana
-3,1,Burrito,mexicana
-4,1,Guacamole,mexicana
-5,1,Chilli,mexicana
-6,1,Fajita,mexicana
-7,2,Pizza de rúcula,pizza
-8,2,Guacamole,mexicana
-9,2,Taco,mexicana
-10,2,Quesadilla,mexicana
-11,2,Focaccia,pizza
-12,2,Pizza margherita,pizza
-13,2,Pizza portuguesa,pizza
-14,3,Calzone,pizza
-15,3,Onion rings,lanches
-16,3,Pizza calabresa,pizza
-17,3,Hot dog,lanches
-18,3,Hambúrguer,lanches
-19,3,Cheeseburger,lanches
-20,3,Pizza portuguesa,pizza
-21,3,Smash burger,lanches
-22,4,Picanha na brasa,brasileira
-23,4,Dobradinha,brasileira
-24,4,Galinhada,brasileira
-25,4,Feijoada,brasileira
-26,4,Virado à paulista,brasileira
-27,4,Baião de dois,brasileira
-28,4,Moqueca,brasileira
-29,5,Uramaki,japonesa
-30,5,Coalhada,arabe
-31,5,Ramen,japonesa
-32,5,Yakissoba,japonesa
-33,5,Gyoza,japonesa
-34,6,Focaccia,pizza
-35,6,Charuto de folha,arabe
-36,6,Tabule,arabe
-37,6,Homus,arabe
-38,6,Pizza portuguesa,pizza
-39,6,Falafel,arabe
-40,7,Pizza margherita,pizza
-41,7,Calzone,pizza
-42,7,Pizza calabresa,pizza
-43,7,Pizza quatro queijos,pizza
-44,7,Pizza de rúcula,pizza
-45,7,Focaccia,pizza
-46,7,Pizza portuguesa,pizza
-47,8,Pizza margherita,pizza
-48,8,Nachos,mexicana
-49,8,Pizza calabresa,pizza
-50,8,Calzone,pizza
-51,8,Pizza quatro queijos,pizza
-52,9,Coalhada,arabe
-53,9,Escondidinho,brasileira
-54,9,Kafta,arabe
-55,9,Baião de dois,brasileira
-56,9,Dobradinha,brasileira
-57,9,Kibe,arabe
-58,10,Calzone,pizza
-59,10,Pizza de rúcula,pizza
-60,10,Focaccia,pizza
-61,10,Pizza calabresa,pizza
-62,11,Sushi combo,japonesa
-63,11,Sopa detox,saudavel
-64,11,Missoshiro,japonesa
-65,11,Omelete de claras,saudavel
-66,11,Poke,saudavel
-67,11,Açaí,saudavel
-68,11,Wrap integral,saudavel
-69,11,Gyoza,japonesa
-70,12,Tabule,arabe
-71,12,Pizza margherita,pizza
-72,12,Pizza calabresa,pizza
-73,12,Kibe,arabe
-74,12,Calzone,pizza
-75,12,Pizza portuguesa,pizza
-76,13,Uramaki,japonesa
-77,13,Yakissoba,japonesa
-78,13,Donburi,japonesa
-79,13,Gyoza,japonesa
-80,13,Missoshiro,japonesa
-81,13,Ramen,japonesa
-82,13,Temaki,japonesa
-83,13,Sushi combo,japonesa
-84,14,Sopa detox,saudavel
-85,14,Sushi combo,japonesa
-86,14,Uramaki,japonesa
-87,14,Donburi,japonesa
-88,14,Frango grelhado,saudavel
-89,15,Coalhada,arabe
-90,15,Guacamole,mexicana
-91,15,Nachos,mexicana
-92,15,Taco,mexicana
-93,15,Tabule,arabe
-94,15,Fajita,mexicana
-95,15,Enchilada,mexicana
-96,15,Quesadilla,mexicana
-97,16,Galinhada,brasileira
-98,16,Dobradinha,brasileira
-99,16,Escondidinho,brasileira
-100,16,Baião de dois,brasileira
-101,17,Enchilada,mexicana
-102,17,Sopa detox,saudavel
-103,17,Salada de quinoa,saudavel
-104,17,Açaí,saudavel
-105,17,Quesadilla,mexicana
-106,18,Charuto de folha,arabe
-107,18,Batata frita,lanches
-108,18,Hot dog,lanches
-109,18,Coalhada,arabe
-110,18,Frango crocante,lanches
-111,18,Kafta,arabe
-112,19,Missoshiro,japonesa
-113,19,Ramen,japonesa
-114,19,Donburi,japonesa
-115,19,Sushi combo,japonesa
-116,19,Gyoza,japonesa
-117,19,Uramaki,japonesa
-118,19,Yakissoba,japonesa
-119,19,Temaki,japonesa
-120,20,Dobradinha,brasileira
-121,20,Poke,saudavel
-122,20,Omelete de claras,saudavel
-123,20,Feijoada,brasileira
-124,20,Baião de dois,brasileira
-125,21,Sushi combo,japonesa
-126,21,Cheeseburger,lanches
-127,21,Batata frita,lanches
-128,21,Onion rings,lanches
-129,21,Hot dog,lanches
-130,22,Falafel,arabe
-131,22,Coalhada,arabe
-132,22,Tabule,arabe
-133,22,Homus,arabe
-134,22,Kibe,arabe
-135,23,Taco,mexicana
-136,23,Omelete de claras,saudavel
-137,23,Guacamole,mexicana
-138,23,Nachos,mexicana
-139,23,Chilli,mexicana
-140,23,Quesadilla,mexicana
-141,23,Fajita,mexicana
-142,23,Açaí,saudavel
-143,24,Batata frita,lanches
-144,24,Salada de quinoa,saudavel
-145,24,Frango crocante,lanches
-146,24,Bowl de grão-de-bico,saudavel
-147,24,Milk-shake,lanches
-148,24,Onion rings,lanches
-149,24,Smash burger,lanches
-150,25,Salada de quinoa,saudavel
-151,25,Omelete de claras,saudavel
-152,25,Wrap integral,saudavel
-153,25,Bowl de grão-de-bico,saudavel
-154,25,Frango grelhado,saudavel
-155,25,Poke,saudavel
-156,25,Sopa detox,saudavel
-157,26,Pizza napolitana,pizza
-158,26,Frango grelhado,saudavel
-159,26,Poke,saudavel
-160,26,Salada de quinoa,saudavel
-161,26,Bowl de grão-de-bico,saudavel
-162,27,Falafel,arabe
-163,27,Polpetone,italiana
-164,27,Risoto,italiana
-165,27,Kafta,arabe
-166,27,Lasanha,italiana
-167,28,Taco,mexicana
-168,28,Burrito,mexicana
-169,28,Enchilada,mexicana
-170,28,Guacamole,mexicana
-171,28,Fajita,mexicana
-172,28,Chilli,mexicana
-173,28,Nachos,mexicana
-174,29,Chilli,mexicana
-175,29,Moqueca,brasileira
-176,29,Burrito,mexicana
-177,29,Guacamole,mexicana
-178,29,Virado à paulista,brasileira
-179,29,Baião de dois,brasileira
-180,30,Espaguete ao sugo,italiana
-181,30,Kibe,arabe
-182,30,Nhoque,italiana
-183,30,Lasanha,italiana
+1,1,Acai na tigela 1,acai
+2,1,Brigadeiro 2,doces
+3,1,Acai com banana 3,acai
+4,1,Pudim 4,doces
+5,1,Acai com granola 5,acai
+6,1,Brownie 6,doces
+7,2,Kibe 7,arabe
+8,2,Temaki 8,japonesa
+9,2,Homus 9,arabe
+10,2,Sushi 10,japonesa
+11,2,Esfiha 11,arabe
+12,2,Lamen 12,japonesa
+13,3,Kibe 13,arabe
+14,3,Moqueca 14,brasileira
+15,3,Homus 15,arabe
+16,3,Feijoada 16,brasileira
+17,3,Esfiha 17,arabe
+18,3,Virado 18,brasileira
+19,4,Yakisoba 19,chinesa
+20,4,Temaki 20,japonesa
+21,4,Dumpling 21,chinesa
+22,4,Sushi 22,japonesa
+23,4,Arroz frito 23,chinesa
+24,4,Lamen 24,japonesa
+25,5,Picanha 25,churrasco
+26,5,Bauru 26,lanches
+27,5,Linguica 27,churrasco
+28,5,Misto 28,lanches
+29,5,Costela 29,churrasco
+30,5,Wrap 30,lanches
+31,6,Bibimbap 31,coreana
+32,6,Kimchi 32,coreana
+33,6,Bulgogi 33,coreana
+34,6,Bibimbap 34,coreana
+35,6,Kimchi 35,coreana
+36,6,Bulgogi 36,coreana
+37,7,Pudim 37,doces
+38,7,Tabule 38,mediterranea
+39,7,Brownie 39,doces
+40,7,Falafel 40,mediterranea
+41,7,Brigadeiro 41,doces
+42,7,Coalhada 42,mediterranea
+43,8,Yakisoba 43,chinesa
+44,8,Ratatouille 44,francesa
+45,8,Dumpling 45,chinesa
+46,8,Quiche 46,francesa
+47,8,Arroz frito 47,chinesa
+48,8,Creme 48,francesa
+49,9,Yakisoba 49,chinesa
+50,9,Cheeseburger 50,hamburguer
+51,9,Dumpling 51,chinesa
+52,9,Hamburguer 52,hamburguer
+53,9,Arroz frito 53,chinesa
+54,9,Smash 54,hamburguer
+55,10,Curry 55,indiana
+56,10,Burrito 56,mexicana
+57,10,Dal 57,indiana
+58,10,Taco 58,mexicana
+59,10,Naan 59,indiana
+60,10,Nachos 60,mexicana
+61,11,Risoto 61,italiana
+62,11,Salada 62,saudavel
+63,11,Nhoque 63,italiana
+64,11,Bowl 64,saudavel
+65,11,Lasanha 65,italiana
+66,11,Wrap verde 66,saudavel
+67,12,Sushi 67,japonesa
+68,12,Salada 68,saudavel
+69,12,Lamen 69,japonesa
+70,12,Bowl 70,saudavel
+71,12,Temaki 71,japonesa
+72,12,Wrap verde 72,saudavel
+73,13,Misto 73,lanches
+74,13,Salada 74,saudavel
+75,13,Wrap 75,lanches
+76,13,Bowl 76,saudavel
+77,13,Bauru 77,lanches
+78,13,Wrap verde 78,saudavel
+79,14,Moqueca de peixe 79,mariscos
+80,14,Arroz chaufa 80,peruana
+81,14,Polvo 81,mariscos
+82,14,Ceviche 82,peruana
+83,14,Camarao 83,mariscos
+84,14,Lomo 84,peruana
+85,15,Misto 85,lanches
+86,15,Tabule 86,mediterranea
+87,15,Wrap 87,lanches
+88,15,Falafel 88,mediterranea
+89,15,Bauru 89,lanches
+90,15,Coalhada 90,mediterranea
+91,16,Taco 91,mexicana
+92,16,Burrito 92,mexicana
+93,16,Nachos 93,mexicana
+94,16,Taco 94,mexicana
+95,16,Burrito 95,mexicana
+96,16,Nachos 96,mexicana
+97,17,Tutú 97,mineira
+98,17,Calabresa 98,pizza
+99,17,Feijao tropeiro 99,mineira
+100,17,Margherita 100,pizza
+101,17,Frango com quiabo 101,mineira
+102,17,Quatro queijos 102,pizza
+103,18,Pudim 103,doces
+104,18,Carne de sol 104,nordestina
+105,18,Brownie 105,doces
+106,18,Baião 106,nordestina
+107,18,Brigadeiro 107,doces
+108,18,Tapioca 108,nordestina
+109,19,Picanha 109,churrasco
+110,19,Arroz chaufa 110,peruana
+111,19,Linguica 111,churrasco
+112,19,Ceviche 112,peruana
+113,19,Costela 113,churrasco
+114,19,Lomo 114,peruana
+115,20,Feijoada 115,brasileira
+116,20,Calabresa 116,pizza
+117,20,Virado 117,brasileira
+118,20,Margherita 118,pizza
+119,20,Moqueca 119,brasileira
+120,20,Quatro queijos 120,pizza
+121,21,Moqueca de peixe 121,mariscos
+122,21,Caldo verde 122,portuguesa
+123,21,Polvo 123,mariscos
+124,21,Bacalhau 124,portuguesa
+125,21,Camarao 125,mariscos
+126,21,Pastel de nata 126,portuguesa
+127,22,Bowl 127,saudavel
+128,22,Salada 128,saudavel
+129,22,Wrap verde 129,saudavel
+130,22,Bowl 130,saudavel
+131,22,Salada 131,saudavel
+132,22,Wrap verde 132,saudavel
+133,23,Picanha 133,churrasco
+134,23,Grão 134,vegetariana
+135,23,Linguica 135,churrasco
+136,23,Legumes 136,vegetariana
+137,23,Costela 137,churrasco
+138,23,Torta 138,vegetariana
+139,24,Acai na tigela 139,acai
+140,24,Cheeseburger 140,hamburguer
+141,24,Acai com banana 141,acai
+142,24,Hamburguer 142,hamburguer
+143,24,Acai com granola 143,acai
+144,24,Smash 144,hamburguer
+145,25,Kibe 145,arabe
+146,25,Burrito 146,mexicana
+147,25,Homus 147,arabe
+148,25,Taco 148,mexicana
+149,25,Esfiha 149,arabe
+150,25,Nachos 150,mexicana
+151,26,Feijoada 151,brasileira
+152,26,Burrito 152,mexicana
+153,26,Virado 153,brasileira
+154,26,Taco 154,mexicana
+155,26,Moqueca 155,brasileira
+156,26,Nachos 156,mexicana
+157,27,Yakisoba 157,chinesa
+158,27,Calabresa 158,pizza
+159,27,Dumpling 159,chinesa
+160,27,Margherita 160,pizza
+161,27,Arroz frito 161,chinesa
+162,27,Quatro queijos 162,pizza
+163,28,Picanha 163,churrasco
+164,28,Bauru 164,lanches
+165,28,Linguica 165,churrasco
+166,28,Misto 166,lanches
+167,28,Costela 167,churrasco
+168,28,Wrap 168,lanches
+169,29,Bibimbap 169,coreana
+170,29,Salada 170,saudavel
+171,29,Bulgogi 171,coreana
+172,29,Bowl 172,saudavel
+173,29,Kimchi 173,coreana
+174,29,Wrap verde 174,saudavel
+175,30,Pudim 175,doces
+176,30,Caldo verde 176,portuguesa
+177,30,Brownie 177,doces
+178,30,Bacalhau 178,portuguesa
+179,30,Brigadeiro 179,doces
+180,30,Pastel de nata 180,portuguesa
+181,31,Quiche 181,francesa
+182,31,Temaki 182,japonesa
+183,31,Creme 183,francesa
+184,31,Sushi 184,japonesa
+185,31,Ratatouille 185,francesa
+186,31,Lamen 186,japonesa
+187,32,Hamburguer 187,hamburguer
+188,32,Carne de sol 188,nordestina
+189,32,Smash 189,hamburguer
+190,32,Baião 190,nordestina
+191,32,Cheeseburger 191,hamburguer
+192,32,Tapioca 192,nordestina
+193,33,Picanha 193,churrasco
+194,33,Naan 194,indiana
+195,33,Linguica 195,churrasco
+196,33,Curry 196,indiana
+197,33,Costela 197,churrasco
+198,33,Dal 198,indiana
+199,34,Risoto 199,italiana
+200,34,Caldo verde 200,portuguesa
+201,34,Nhoque 201,italiana
+202,34,Bacalhau 202,portuguesa
+203,34,Lasanha 203,italiana
+204,34,Pastel de nata 204,portuguesa
+205,35,Sushi 205,japonesa
+206,35,Calabresa 206,pizza
+207,35,Lamen 207,japonesa
+208,35,Margherita 208,pizza
+209,35,Temaki 209,japonesa
+210,35,Quatro queijos 210,pizza
+211,36,Misto 211,lanches
+212,36,Bauru 212,lanches
+213,36,Wrap 213,lanches
+214,36,Misto 214,lanches
+215,36,Bauru 215,lanches
+216,36,Wrap 216,lanches
+217,37,Moqueca de peixe 217,mariscos
+218,37,Camarao 218,mariscos
+219,37,Polvo 219,mariscos
+220,37,Moqueca de peixe 220,mariscos
+221,37,Camarao 221,mariscos
+222,37,Polvo 222,mariscos
+223,38,Sushi 223,japonesa
+224,38,Tabule 224,mediterranea
+225,38,Lamen 225,japonesa
+226,38,Falafel 226,mediterranea
+227,38,Temaki 227,japonesa
+228,38,Coalhada 228,mediterranea
+229,39,Taco 229,mexicana
+230,39,Carne de sol 230,nordestina
+231,39,Nachos 231,mexicana
+232,39,Baião 232,nordestina
+233,39,Burrito 233,mexicana
+234,39,Tapioca 234,nordestina
+235,40,Kibe 235,arabe
+236,40,Frango com quiabo 236,mineira
+237,40,Homus 237,arabe
+238,40,Tutú 238,mineira
+239,40,Esfiha 239,arabe
+240,40,Feijao tropeiro 240,mineira
+241,41,Bibimbap 241,coreana
+242,41,Carne de sol 242,nordestina
+243,41,Bulgogi 243,coreana
+244,41,Baião 244,nordestina
+245,41,Kimchi 245,coreana
+246,41,Tapioca 246,nordestina
+247,42,Baião 247,nordestina
+248,42,Arroz chaufa 248,peruana
+249,42,Tapioca 249,nordestina
+250,42,Ceviche 250,peruana
+251,42,Carne de sol 251,nordestina
+252,42,Lomo 252,peruana
+253,43,Quiche 253,francesa
+254,43,Calabresa 254,pizza
+255,43,Creme 255,francesa
+256,43,Margherita 256,pizza
+257,43,Ratatouille 257,francesa
+258,43,Quatro queijos 258,pizza
+259,44,Bacalhau 259,portuguesa
+260,44,Caldo verde 260,portuguesa
+261,44,Pastel de nata 261,portuguesa
+262,44,Bacalhau 262,portuguesa
+263,44,Caldo verde 263,portuguesa
+264,44,Pastel de nata 264,portuguesa
+265,45,Bowl 265,saudavel
+266,45,Salada 266,saudavel
+267,45,Wrap verde 267,saudavel
+268,45,Bowl 268,saudavel
+269,45,Salada 269,saudavel
+270,45,Wrap verde 270,saudavel
+271,46,Sushi 271,japonesa
+272,46,Grão 272,vegetariana
+273,46,Lamen 273,japonesa
+274,46,Legumes 274,vegetariana
+275,46,Temaki 275,japonesa
+276,46,Torta 276,vegetariana
+277,47,Acai na tigela 277,acai
+278,47,Arroz chaufa 278,peruana
+279,47,Acai com banana 279,acai
+280,47,Ceviche 280,peruana
+281,47,Acai com granola 281,acai
+282,47,Lomo 282,peruana
+283,48,Kibe 283,arabe
+284,48,Esfiha 284,arabe
+285,48,Homus 285,arabe
+286,48,Kibe 286,arabe
+287,48,Esfiha 287,arabe
+288,48,Homus 288,arabe
+289,49,Acai na tigela 289,acai
+290,49,Moqueca 290,brasileira
+291,49,Acai com banana 291,acai
+292,49,Feijoada 292,brasileira
+293,49,Acai com granola 293,acai
+294,49,Virado 294,brasileira
+295,50,Yakisoba 295,chinesa
+296,50,Brigadeiro 296,doces
+297,50,Dumpling 297,chinesa
+298,50,Pudim 298,doces
+299,50,Arroz frito 299,chinesa
+300,50,Brownie 300,doces
+301,51,Picanha 301,churrasco
+302,51,Costela 302,churrasco
+303,51,Linguica 303,churrasco
+304,51,Picanha 304,churrasco
+305,51,Costela 305,churrasco
+306,51,Linguica 306,churrasco
+307,52,Bibimbap 307,coreana
+308,52,Bauru 308,lanches
+309,52,Bulgogi 309,coreana
+310,52,Misto 310,lanches
+311,52,Kimchi 311,coreana
+312,52,Wrap 312,lanches
+313,53,Pudim 313,doces
+314,53,Tabule 314,mediterranea
+315,53,Brownie 315,doces
+316,53,Falafel 316,mediterranea
+317,53,Brigadeiro 317,doces
+318,53,Coalhada 318,mediterranea
+319,54,Feijoada 319,brasileira
+320,54,Ratatouille 320,francesa
+321,54,Virado 321,brasileira
+322,54,Quiche 322,francesa
+323,54,Moqueca 323,brasileira
+324,54,Creme 324,francesa
+325,55,Hamburguer 325,hamburguer
+326,55,Cheeseburger 326,hamburguer
+327,55,Smash 327,hamburguer
+328,55,Hamburguer 328,hamburguer
+329,55,Cheeseburger 329,hamburguer
+330,55,Smash 330,hamburguer
+331,56,Hamburguer 331,hamburguer
+332,56,Naan 332,indiana
+333,56,Smash 333,hamburguer
+334,56,Curry 334,indiana
+335,56,Cheeseburger 335,hamburguer
+336,56,Dal 336,indiana
+337,57,Risoto 337,italiana
+338,57,Caldo verde 338,portuguesa
+339,57,Nhoque 339,italiana
+340,57,Bacalhau 340,portuguesa
+341,57,Lasanha 341,italiana
+342,57,Pastel de nata 342,portuguesa
+343,58,Pudim 343,doces
+344,58,Temaki 344,japonesa
+345,58,Brownie 345,doces
+346,58,Sushi 346,japonesa
+347,58,Brigadeiro 347,doces
+348,58,Lamen 348,japonesa
+349,59,Acai na tigela 349,acai
+350,59,Bauru 350,lanches
+351,59,Acai com banana 351,acai
+352,59,Misto 352,lanches
+353,59,Acai com granola 353,acai
+354,59,Wrap 354,lanches
+355,60,Misto 355,lanches
+356,60,Camarao 356,mariscos
+357,60,Wrap 357,lanches
+358,60,Moqueca de peixe 358,mariscos
+359,60,Bauru 359,lanches
+360,60,Polvo 360,mariscos
+361,61,Quiche 361,francesa
+362,61,Tabule 362,mediterranea
+363,61,Creme 363,francesa
+364,61,Falafel 364,mediterranea
+365,61,Ratatouille 365,francesa
+366,61,Coalhada 366,mediterranea
+367,62,Taco 367,mexicana
+368,62,Burrito 368,mexicana
+369,62,Nachos 369,mexicana
+370,62,Taco 370,mexicana
+371,62,Burrito 371,mexicana
+372,62,Nachos 372,mexicana
+373,63,Kibe 373,arabe
+374,63,Frango com quiabo 374,mineira
+375,63,Homus 375,arabe
+376,63,Tutú 376,mineira
+377,63,Esfiha 377,arabe
+378,63,Feijao tropeiro 378,mineira
+379,64,Misto 379,lanches
+380,64,Carne de sol 380,nordestina
+381,64,Wrap 381,lanches
+382,64,Baião 382,nordestina
+383,64,Bauru 383,lanches
+384,64,Tapioca 384,nordestina
+385,65,Acai na tigela 385,acai
+386,65,Arroz chaufa 386,peruana
+387,65,Acai com banana 387,acai
+388,65,Ceviche 388,peruana
+389,65,Acai com granola 389,acai
+390,65,Lomo 390,peruana
+391,66,Margherita 391,pizza
+392,66,Calabresa 392,pizza
+393,66,Quatro queijos 393,pizza
+394,66,Margherita 394,pizza
+395,66,Calabresa 395,pizza
+396,66,Quatro queijos 396,pizza
+397,67,Margherita 397,pizza
+398,67,Caldo verde 398,portuguesa
+399,67,Quatro queijos 399,pizza
+400,67,Bacalhau 400,portuguesa
+401,67,Calabresa 401,pizza
+402,67,Pastel de nata 402,portuguesa
+403,68,Bowl 403,saudavel
+404,68,Salada 404,saudavel
+405,68,Wrap verde 405,saudavel
+406,68,Bowl 406,saudavel
+407,68,Salada 407,saudavel
+408,68,Wrap verde 408,saudavel
+409,69,Legumes 409,vegetariana
+410,69,Grão 410,vegetariana
+411,69,Torta 411,vegetariana
+412,69,Legumes 412,vegetariana
+413,69,Grão 413,vegetariana
+414,69,Torta 414,vegetariana
+415,70,Acai na tigela 415,acai
+416,70,Acai com granola 416,acai
+417,70,Acai com banana 417,acai
+418,70,Acai na tigela 418,acai
+419,70,Acai com granola 419,acai
+420,70,Acai com banana 420,acai
+421,71,Kibe 421,arabe
+422,71,Esfiha 422,arabe
+423,71,Homus 423,arabe
+424,71,Kibe 424,arabe
+425,71,Esfiha 425,arabe
+426,71,Homus 426,arabe
+427,72,Feijoada 427,brasileira
+428,72,Moqueca 428,brasileira
+429,72,Virado 429,brasileira
+430,72,Feijoada 430,brasileira
+431,72,Moqueca 431,brasileira
+432,72,Virado 432,brasileira
+433,73,Yakisoba 433,chinesa
+434,73,Caldo verde 434,portuguesa
+435,73,Dumpling 435,chinesa
+436,73,Bacalhau 436,portuguesa
+437,73,Arroz frito 437,chinesa
+438,73,Pastel de nata 438,portuguesa
+439,74,Picanha 439,churrasco
+440,74,Frango com quiabo 440,mineira
+441,74,Linguica 441,churrasco
+442,74,Tutú 442,mineira
+443,74,Costela 443,churrasco
+444,74,Feijao tropeiro 444,mineira
+445,75,Bibimbap 445,coreana
+446,75,Kimchi 446,coreana
+447,75,Bulgogi 447,coreana
+448,75,Bibimbap 448,coreana
+449,75,Kimchi 449,coreana
+450,75,Bulgogi 450,coreana
+451,76,Pudim 451,doces
+452,76,Brigadeiro 452,doces
+453,76,Brownie 453,doces
+454,76,Pudim 454,doces
+455,76,Brigadeiro 455,doces
+456,76,Brownie 456,doces
+457,77,Quiche 457,francesa
+458,77,Calabresa 458,pizza
+459,77,Creme 459,francesa
+460,77,Margherita 460,pizza
+461,77,Ratatouille 461,francesa
+462,77,Quatro queijos 462,pizza
+463,78,Feijoada 463,brasileira
+464,78,Cheeseburger 464,hamburguer
+465,78,Virado 465,brasileira
+466,78,Hamburguer 466,hamburguer
+467,78,Moqueca 467,brasileira
+468,78,Smash 468,hamburguer
+469,79,Curry 469,indiana
+470,79,Naan 470,indiana
+471,79,Dal 471,indiana
+472,79,Curry 472,indiana
+473,79,Naan 473,indiana
+474,79,Dal 474,indiana
+475,80,Risoto 475,italiana
+476,80,Lasanha 476,italiana
+477,80,Nhoque 477,italiana
+478,80,Risoto 478,italiana
+479,80,Lasanha 479,italiana
+480,80,Nhoque 480,italiana
+481,81,Sushi 481,japonesa
+482,81,Burrito 482,mexicana
+483,81,Lamen 483,japonesa
+484,81,Taco 484,mexicana
+485,81,Temaki 485,japonesa
+486,81,Nachos 486,mexicana
+487,82,Sushi 487,japonesa
+488,82,Bauru 488,lanches
+489,82,Lamen 489,japonesa
+490,82,Misto 490,lanches
+491,82,Temaki 491,japonesa
+492,82,Wrap 492,lanches
+493,83,Moqueca de peixe 493,mariscos
+494,83,Frango com quiabo 494,mineira
+495,83,Polvo 495,mariscos
+496,83,Tutú 496,mineira
+497,83,Camarao 497,mariscos
+498,83,Feijao tropeiro 498,mineira
+499,84,Falafel 499,mediterranea
+500,84,Tabule 500,mediterranea
+501,84,Coalhada 501,mediterranea
+502,84,Falafel 502,mediterranea
+503,84,Tabule 503,mediterranea
+504,84,Coalhada 504,mediterranea
+505,85,Moqueca de peixe 505,mariscos
+506,85,Burrito 506,mexicana
+507,85,Polvo 507,mariscos
+508,85,Taco 508,mexicana
+509,85,Camarao 509,mariscos
+510,85,Nachos 510,mexicana
+511,86,Risoto 511,italiana
+512,86,Frango com quiabo 512,mineira
+513,86,Nhoque 513,italiana
+514,86,Tutú 514,mineira
+515,86,Lasanha 515,italiana
+516,86,Feijao tropeiro 516,mineira
+517,87,Baião 517,nordestina
+518,87,Grão 518,vegetariana
+519,87,Tapioca 519,nordestina
+520,87,Legumes 520,vegetariana
+521,87,Carne de sol 521,nordestina
+522,87,Torta 522,vegetariana
+523,88,Yakisoba 523,chinesa
+524,88,Arroz chaufa 524,peruana
+525,88,Dumpling 525,chinesa
+526,88,Ceviche 526,peruana
+527,88,Arroz frito 527,chinesa
+528,88,Lomo 528,peruana
+529,89,Margherita 529,pizza
+530,89,Calabresa 530,pizza
+531,89,Quatro queijos 531,pizza
+532,89,Margherita 532,pizza
+533,89,Calabresa 533,pizza
+534,89,Quatro queijos 534,pizza
+535,90,Misto 535,lanches
+536,90,Caldo verde 536,portuguesa
+537,90,Wrap 537,lanches
+538,90,Bacalhau 538,portuguesa
+539,90,Bauru 539,lanches
+540,90,Pastel de nata 540,portuguesa
+541,91,Bacalhau 541,portuguesa
+542,91,Salada 542,saudavel
+543,91,Pastel de nata 543,portuguesa
+544,91,Bowl 544,saudavel
+545,91,Caldo verde 545,portuguesa
+546,91,Wrap verde 546,saudavel
+547,92,Legumes 547,vegetariana
+548,92,Grão 548,vegetariana
+549,92,Torta 549,vegetariana
+550,92,Legumes 550,vegetariana
+551,92,Grão 551,vegetariana
+552,92,Torta 552,vegetariana
+553,93,Acai na tigela 553,acai
+554,93,Calabresa 554,pizza
+555,93,Acai com banana 555,acai
+556,93,Margherita 556,pizza
+557,93,Acai com granola 557,acai
+558,93,Quatro queijos 558,pizza
+559,94,Kibe 559,arabe
+560,94,Cheeseburger 560,hamburguer
+561,94,Homus 561,arabe
+562,94,Hamburguer 562,hamburguer
+563,94,Esfiha 563,arabe
+564,94,Smash 564,hamburguer
+565,95,Feijoada 565,brasileira
+566,95,Salada 566,saudavel
+567,95,Virado 567,brasileira
+568,95,Bowl 568,saudavel
+569,95,Moqueca 569,brasileira
+570,95,Wrap verde 570,saudavel
+571,96,Yakisoba 571,chinesa
+572,96,Cheeseburger 572,hamburguer
+573,96,Dumpling 573,chinesa
+574,96,Hamburguer 574,hamburguer
+575,96,Arroz frito 575,chinesa
+576,96,Smash 576,hamburguer
+577,97,Picanha 577,churrasco
+578,97,Cheeseburger 578,hamburguer
+579,97,Linguica 579,churrasco
+580,97,Hamburguer 580,hamburguer
+581,97,Costela 581,churrasco
+582,97,Smash 582,hamburguer
+583,98,Kibe 583,arabe
+584,98,Kimchi 584,coreana
+585,98,Homus 585,arabe
+586,98,Bibimbap 586,coreana
+587,98,Esfiha 587,arabe
+588,98,Bulgogi 588,coreana
+589,99,Kibe 589,arabe
+590,99,Brigadeiro 590,doces
+591,99,Homus 591,arabe
+592,99,Pudim 592,doces
+593,99,Esfiha 593,arabe
+594,99,Brownie 594,doces
+595,100,Quiche 595,francesa
+596,100,Bauru 596,lanches
+597,100,Creme 597,francesa
+598,100,Misto 598,lanches
+599,100,Ratatouille 599,francesa
+600,100,Wrap 600,lanches
+601,101,Hamburguer 601,hamburguer
+602,101,Cheeseburger 602,hamburguer
+603,101,Smash 603,hamburguer
+604,101,Hamburguer 604,hamburguer
+605,101,Cheeseburger 605,hamburguer
+606,102,Curry 606,indiana
+607,102,Caldo verde 607,portuguesa
+608,102,Dal 608,indiana
+609,102,Bacalhau 609,portuguesa
+610,102,Naan 610,indiana
+611,103,Bibimbap 611,coreana
+612,103,Lasanha 612,italiana
+613,103,Bulgogi 613,coreana
+614,103,Risoto 614,italiana
+615,103,Kimchi 615,coreana
+616,104,Yakisoba 616,chinesa
+617,104,Temaki 617,japonesa
+618,104,Dumpling 618,chinesa
+619,104,Sushi 619,japonesa
+620,104,Arroz frito 620,chinesa
+621,105,Misto 621,lanches
+622,105,Calabresa 622,pizza
+623,105,Wrap 623,lanches
+624,105,Margherita 624,pizza
+625,105,Bauru 625,lanches
+626,106,Moqueca de peixe 626,mariscos
+627,106,Caldo verde 627,portuguesa
+628,106,Polvo 628,mariscos
+629,106,Bacalhau 629,portuguesa
+630,106,Camarao 630,mariscos
+631,107,Bibimbap 631,coreana
+632,107,Tabule 632,mediterranea
+633,107,Bulgogi 633,coreana
+634,107,Falafel 634,mediterranea
+635,107,Kimchi 635,coreana
+636,108,Moqueca de peixe 636,mariscos
+637,108,Burrito 637,mexicana
+638,108,Polvo 638,mariscos
+639,108,Taco 639,mexicana
+640,108,Camarao 640,mariscos
+641,109,Tutú 641,mineira
+642,109,Carne de sol 642,nordestina
+643,109,Feijao tropeiro 643,mineira
+644,109,Baião 644,nordestina
+645,109,Frango com quiabo 645,mineira
+646,110,Baião 646,nordestina
+647,110,Arroz chaufa 647,peruana
+648,110,Tapioca 648,nordestina
+649,110,Ceviche 649,peruana
+650,110,Carne de sol 650,nordestina
+651,111,Feijoada 651,brasileira
+652,111,Arroz chaufa 652,peruana
+653,111,Virado 653,brasileira
+654,111,Ceviche 654,peruana
+655,111,Moqueca 655,brasileira
+656,112,Taco 656,mexicana
+657,112,Calabresa 657,pizza
+658,112,Nachos 658,mexicana
+659,112,Margherita 659,pizza
+660,112,Burrito 660,mexicana
+661,113,Prato Sem Historia 661,africana
+662,113,Caldo de amendoim 662,africana
+663,113,Quiabo salteado 663,africana
+664,113,Prato Sem Historia 664,africana
+665,113,Caldo de amendoim 665,africana
+666,114,Quiche 666,francesa
+667,114,Salada 667,saudavel
+668,114,Creme 668,francesa
+669,114,Bowl 669,saudavel
+670,114,Ratatouille 670,francesa
+671,115,Legumes 671,vegetariana
+672,115,Grão 672,vegetariana
+673,115,Torta 673,vegetariana
+674,115,Legumes 674,vegetariana
+675,115,Grão 675,vegetariana
+676,116,Acai na tigela 676,acai
+677,116,Costela 677,churrasco
+678,116,Acai com banana 678,acai
+679,116,Picanha 679,churrasco
+680,116,Acai com granola 680,acai
+681,117,Kibe 681,arabe
+682,117,Costela 682,churrasco
+683,117,Homus 683,arabe
+684,117,Picanha 684,churrasco
+685,117,Esfiha 685,arabe
+686,118,Feijoada 686,brasileira
+687,118,Carne de sol 687,nordestina
+688,118,Virado 688,brasileira
+689,118,Baião 689,nordestina
+690,118,Moqueca 690,brasileira
+691,119,Yakisoba 691,chinesa
+692,119,Arroz frito 692,chinesa
+693,119,Dumpling 693,chinesa
+694,119,Yakisoba 694,chinesa
+695,119,Arroz frito 695,chinesa
+696,120,Picanha 696,churrasco
+697,120,Costela 697,churrasco
+698,120,Linguica 698,churrasco
+699,120,Picanha 699,churrasco
+700,120,Costela 700,churrasco

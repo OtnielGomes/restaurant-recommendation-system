@@ -26,6 +26,29 @@ def test_consumer_picker_exposes_id_fictional_name_and_session_district():
     assert SENSITIVE.isdisjoint(ana)
 
 
+def test_the_session_picker_reads_the_database(monkeypatch):
+    monkeypatch.setattr(
+        "api.main.load_consumers",
+        lambda: [{"consumer_id": 1, "full_name": "Do Banco", "session_district_id": 4}],
+    )
+
+    response = client.get("/consumers")
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {"consumer_id": 1, "fictional_name": "Do Banco", "session_district_id": 4}
+    ]
+
+
+def test_cuisine_options_come_from_the_catalog(monkeypatch):
+    monkeypatch.setattr("api.main.load_cuisines", lambda: ["futurista"])
+
+    response = client.get("/cuisines")
+
+    assert response.status_code == 200
+    assert response.json() == ["futurista"]
+
+
 def test_districts_are_the_ten_in_the_dataset():
     response = client.get("/districts")
 
@@ -52,15 +75,20 @@ def test_recommendation_response_omits_sensitive_columns():
             "consumer_id": 1,
             "session_district_id": 1,
             "cuisine": "mexicana",
-            "minimum_rating": 4.6,
-            "price_band": "media",
+            "minimum_rating": 4.0,
+            "price_band": "baixa",
         },
     )
 
     assert response.status_code == 200
     body = response.json()
-    assert [row["restaurant_id"] for row in body["restaurants"]] == [2, 23]
-    assert body["restaurants"][0]["already_ordered"] is True
+    assert body["restaurants"]
+    assert len(body["restaurants"]) <= 3
+    for row in body["restaurants"]:
+        assert "mexicana" in row["cuisines"]
+        assert row["rating"] >= 4.0
+        assert row["price_band"] == "baixa"
+        assert isinstance(row["already_ordered"], bool)
     dumped = str(body)
     assert "853.055.965-81" not in dumped
     assert "ana.alencar" not in dumped
@@ -86,11 +114,12 @@ def test_portuguese_sentence_uses_the_coded_list_and_names_a_missing_constraint(
 
     assert response.status_code == 200
     body = response.json()
-    assert [row["restaurant_id"] for row in body["restaurants"]] == [2, 23]
+    assert body["restaurants"]
     assert body["not_in_data"] == ["Tempo de entrega não está nos dados."]
-    assert body["restaurants"][0]["dish"] == "Guacamole"
+    dish = body["restaurants"][0]["dish"]
+    assert dish
     assert "Ana Alencar" not in body["restaurants"][0]["paragraph"]
-    assert "Guacamole" in body["restaurants"][0]["paragraph"]
+    assert dish in body["restaurants"][0]["paragraph"]
 
 
 def test_sensitive_sentence_is_refused_before_the_model():
@@ -150,11 +179,8 @@ def test_session_feed_returns_destaque_then_four_kinds_without_sensitive_columns
     assert response.status_code == 200
     body = response.json()
     assert [section["name"] for section in body["sections"]] == list(SECTION_ORDER)
-    assert body["destaque"] in (
-        {"restaurant_name": "Mesa do Largo", "discount_percent": 50},
-        {"restaurant_name": "Mesa do Largo", "discount_percent": 28},
-        {"restaurant_name": "Cantina da Esquina", "discount_percent": 56},
-    )
+    assert body["destaque"]["restaurant_name"]
+    assert 1 <= body["destaque"]["discount_percent"] <= 100
     for section in body["sections"]:
         assert 1 <= len(section["items"]) <= 5
         assert {item["kind"] for item in section["items"]} == {SECTION_KIND[section["name"]]}

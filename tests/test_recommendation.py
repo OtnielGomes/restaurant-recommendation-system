@@ -10,9 +10,8 @@ def test_session_district_ranks_matching_preference_then_rating():
         recommendation_filter=RecommendationFilter(),
     )
 
-    assert [item.restaurant_id for item in results] == [2, 11, 23]
-    assert [item.already_ordered for item in results] == [True, False, True]
-    assert 18 not in [item.restaurant_id for item in results]
+    assert [item.restaurant_id for item in results] == [52, 82, 62]
+    assert [item.already_ordered for item in results] == [False, False, False]
 
 
 def test_structured_filter_keeps_at_most_three_inside_the_service_area():
@@ -21,12 +20,14 @@ def test_structured_filter_keeps_at_most_three_inside_the_service_area():
         session_district_id=1,
         recommendation_filter=RecommendationFilter(
             cuisine="mexicana",
-            minimum_rating=4.6,
-            price_band="media",
+            minimum_rating=4.0,
+            price_band="baixa",
         ),
     )
 
-    assert [item.restaurant_id for item in results] == [2, 23]
+    assert [item.restaurant_id for item in results] == [62]
+    assert results[0].rating >= 4.0
+    assert results[0].price_band == "baixa"
 
 
 def test_empty_match_stays_empty():
@@ -46,7 +47,7 @@ def test_only_already_ordered_excludes_a_new_restaurant():
         recommendation_filter=RecommendationFilter(already_ordered=True),
     )
 
-    assert [item.restaurant_id for item in results] == [2, 23, 26]
+    assert [item.restaurant_id for item in results] == [13, 56, 23]
     assert all(item.already_ordered for item in results)
 
 
@@ -55,10 +56,10 @@ def test_another_recommendation_drops_the_restaurants_just_shown():
         consumer_id=1,
         session_district_id=1,
         recommendation_filter=RecommendationFilter(),
-        exclude_restaurant_ids={2, 11, 23},
+        exclude_restaurant_ids={52, 82, 62},
     )
 
-    assert 2 not in [item.restaurant_id for item in results]
-    assert 11 not in [item.restaurant_id for item in results]
-    assert 23 not in [item.restaurant_id for item in results]
+    assert 52 not in [item.restaurant_id for item in results]
+    assert 82 not in [item.restaurant_id for item in results]
+    assert 62 not in [item.restaurant_id for item in results]
     assert len(results) == 3

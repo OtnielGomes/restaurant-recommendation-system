@@ -1,8 +1,8 @@
 ---
-description: Whenever a bug is fixed during development, add a regression test that reproduces and guards against it.
+description: When a bug is fixed, add a regression test that fails on the bug and passes after the fix.
 alwaysApply: true
 ---
 
 # Regression tests on bug fixes
 
-Whenever you fix a bug, add a regression test.
+When you fix a bug, add a regression test that fails on the bug and passes after the fix.

@@ -2,16 +2,7 @@
 
 import Form from "next/form";
 
-const CUISINES = [
-  ["brasileira", "brasileira"],
-  ["japonesa", "japonesa"],
-  ["italiana", "italiana"],
-  ["pizza", "pizza"],
-  ["lanches", "lanches"],
-  ["mexicana", "mexicana"],
-  ["arabe", "árabe"],
-  ["saudavel", "saudável"],
-] as const;
+import { cuisineLabel } from "./cuisine-labels";
 
 const BANDS = [
   ["baixa", "baixa"],
@@ -39,6 +30,7 @@ export type FeedQuery = {
   maximumDelivery: string;
   mealVoucher: boolean;
   sort: string;
+  frase: string;
 };
 
 export type FilterChip = { label: string; removeLabel: string; href: string };
@@ -48,6 +40,7 @@ const fieldClass = "control mt-1 block w-full bg-white p-2 text-[#3b1515]";
 export function FeedForm({
   consumers,
   districts,
+  cuisines,
   query,
   chips,
   heading,
@@ -56,6 +49,7 @@ export function FeedForm({
 }: {
   consumers: ConsumerOption[];
   districts: DistrictOption[];
+  cuisines: string[];
   query: FeedQuery;
   chips: FilterChip[];
   heading: string;
@@ -64,7 +58,11 @@ export function FeedForm({
 }) {
   return (
     <Form action="/" className="mx-auto max-w-5xl text-[#3b1515]">
-      <header className="session-bar flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+      <div className="session-pin">
+        <a className="skip control" href="#feed">
+          Pular para o feed
+        </a>
+        <header className="session-bar flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
         <span>Ver o feed de</span>
         <label>
           <span className="sr-only">Consumidor</span>
@@ -115,11 +113,26 @@ export function FeedForm({
           </select>
         </label>
         </span>
-      </header>
+        </header>
+      </div>
       <main className="safe grid gap-4 px-6 py-6">
       <div>
         <h1 className="text-4xl text-[#3b1515]">{heading}</h1>
         <p className="mt-1 text-[#3b1515]">{deliveryLine}</p>
+      </div>
+      <div className="grid gap-2">
+        <label>
+          O que vamos pedir hoje?
+          <input
+            className={fieldClass}
+            name="frase"
+            autoComplete="off"
+            defaultValue={query.frase}
+          />
+        </label>
+        <button className="control w-fit bg-white px-4 py-2 text-[#9f1d1d]" type="submit">
+          Ver opções
+        </button>
       </div>
       <div>
         <details {...(chips.length > 0 ? { open: true } : {})}>
@@ -139,9 +152,9 @@ export function FeedForm({
             Cozinha
             <select className={fieldClass} name="cuisine" autoComplete="off" defaultValue={query.cuisine}>
               <option value="">qualquer</option>
-              {CUISINES.map(([value, label]) => (
+              {cuisines.map((value) => (
                 <option key={value} value={value}>
-                  {label}
+                  {cuisineLabel(value)}
                 </option>
               ))}
             </select>

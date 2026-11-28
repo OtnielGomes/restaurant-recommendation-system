@@ -1,3 +1,4 @@
+import { cuisineLabel } from "./cuisine-labels";
 import { FeedForm, type ConsumerOption, type DistrictOption, type FeedQuery, type FilterChip } from "./feed-form";
 
 const SECTION_LIMIT = 5;
@@ -11,6 +12,7 @@ type RestaurantItem = {
   rating: number;
   delivery_minutes: number;
   free_delivery: boolean;
+  cuisines: string[];
   meal_voucher: boolean;
   already_ordered: boolean;
 };
@@ -20,7 +22,10 @@ type FeedItem = RestaurantItem | DishItem | CuisineItem;
 type SessionFeed = {
   destaque: { restaurant_name: string; discount_percent: number } | null;
   sections: { name: string; items: FeedItem[] }[];
+  absence_sentence?: string;
 };
+
+const REFUSED = "Pedido recusado.";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -31,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const loaded = await loadCatalog();
   if (!loaded) {
     return (
-      <FeedPage consumers={[]} districts={[]} query={blankQuery()} chips={[]} heading="Feed" deliveryLine="Entrega em" results={<Unavailable />} />
+      <FeedPage consumers={[]} districts={[]} cuisines={[]} query={blankQuery()} chips={[]} heading="Feed" deliveryLine="Entrega em" results={<Unavailable />} />
     );
   }
 
@@ -41,6 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       <FeedPage
         consumers={loaded.consumers}
         districts={loaded.districts}
+        cuisines={loaded.cuisines}
         query={rawQuery(query)}
         chips={chipsFor(query)}
         heading="Consumidor fora da lista"
@@ -51,11 +57,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   }
 
   const feed = await loadFeed(session.consumer, session.districtId, query);
+  if (feed === "refused") {
+    return (
+      <FeedPage
+        consumers={loaded.consumers}
+        districts={loaded.districts}
+        cuisines={loaded.cuisines}
+        query={toQuery(session.consumer, session.districtId, query)}
+        chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
+        heading={session.consumer.fictional_name}
+        deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
+        results={<p className="mt-8 text-[#3b1515]">{REFUSED}</p>}
+      />
+    );
+  }
   if (!feed) {
     return (
       <FeedPage
         consumers={loaded.consumers}
         districts={loaded.districts}
+        cuisines={loaded.cuisines}
         query={toQuery(session.consumer, session.districtId, query)}
         chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
         heading={session.consumer.fictional_name}
@@ -73,12 +94,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
     <FeedPage
       consumers={loaded.consumers}
       districts={loaded.districts}
+      cuisines={loaded.cuisines}
       query={toQuery(session.consumer, session.districtId, query)}
       chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
       heading={session.consumer.fictional_name}
       deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
       results={
         <>
+          {feed.absence_sentence ? <p className="mt-8 text-[#3b1515]">{feed.absence_sentence}</p> : null}
           {feed.destaque ? (
             <article className="border-b border-[#f3d6d0] pb-6">
               <p className="text-sm text-[#9f1d1d]">Destaque</p>
@@ -129,16 +152,6 @@ const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, 
 const minutesFormat = new Intl.NumberFormat("pt-BR");
 
 const PRICE_LABEL: Record<string, string> = { baixa: "baixa", media: "média", alta: "alta" };
-const CUISINE_LABEL: Record<string, string> = {
-  brasileira: "brasileira",
-  japonesa: "japonesa",
-  italiana: "italiana",
-  pizza: "pizza",
-  lanches: "lanches",
-  mexicana: "mexicana",
-  arabe: "árabe",
-  saudavel: "saudável",
-};
 
 const CUISINE_ART: Record<string, string> = {
   brasileira: "/cuisines/brasileira.jpg",
@@ -149,19 +162,32 @@ const CUISINE_ART: Record<string, string> = {
   mexicana: "/cuisines/mexicana.jpg",
   arabe: "/cuisines/arabe.jpg",
   saudavel: "/cuisines/saudavel.jpg",
+  acai: "/cuisines/acai.jpg",
+  africana: "/cuisines/africana.jpg",
+  chinesa: "/cuisines/chinesa.jpg",
+  churrasco: "/cuisines/churrasco.jpg",
+  coreana: "/cuisines/coreana.jpg",
+  doces: "/cuisines/doces.jpg",
+  francesa: "/cuisines/francesa.jpg",
+  hamburguer: "/cuisines/hamburguer.jpg",
+  indiana: "/cuisines/indiana.jpg",
+  mariscos: "/cuisines/mariscos.jpg",
+  mediterranea: "/cuisines/mediterranea.jpg",
+  mineira: "/cuisines/mineira.jpg",
+  nordestina: "/cuisines/nordestina.jpg",
+  peruana: "/cuisines/peruana.jpg",
+  portuguesa: "/cuisines/portuguesa.jpg",
+  vegetariana: "/cuisines/vegetariana.jpg",
 };
 
 function cuisineArt(name: string): string | undefined {
   return CUISINE_ART[name.toLowerCase()];
 }
 
-function cuisineLabel(name: string): string {
-  return CUISINE_LABEL[name.toLowerCase()] ?? name;
-}
-
 function FeedPage({
   consumers,
   districts,
+  cuisines,
   query,
   chips,
   heading,
@@ -170,6 +196,7 @@ function FeedPage({
 }: {
   consumers: ConsumerOption[];
   districts: DistrictOption[];
+  cuisines: string[];
   query: FeedQuery;
   chips: FilterChip[];
   heading: string;
@@ -177,23 +204,19 @@ function FeedPage({
   results: React.ReactNode;
 }) {
   return (
-    <>
-      <a className="skip control" href="#feed">
-        Pular para o feed
-      </a>
-      <FeedForm
-        consumers={consumers}
-        districts={districts}
-        query={query}
-        chips={chips}
-        heading={heading}
-        deliveryLine={deliveryLine}
-      >
-        <div id="feed" className="feed-in mt-2" aria-live="polite">
-          {results}
-        </div>
-      </FeedForm>
-    </>
+    <FeedForm
+      consumers={consumers}
+      districts={districts}
+      cuisines={cuisines}
+      query={query}
+      chips={chips}
+      heading={heading}
+      deliveryLine={deliveryLine}
+    >
+      <div id="feed" className="feed-in mt-2" aria-live="polite">
+        {results}
+      </div>
+    </FeedForm>
   );
 }
 
@@ -205,17 +228,25 @@ function apiUrl(): string {
   return process.env.API_URL ?? "http://localhost:8000";
 }
 
-async function loadCatalog(): Promise<{ consumers: ConsumerOption[]; districts: DistrictOption[] } | null> {
+async function loadCatalog(): Promise<{
+  consumers: ConsumerOption[];
+  districts: DistrictOption[];
+  cuisines: string[];
+} | null> {
   try {
-    const [people, places] = await Promise.all([
+    const [people, places, cuisineRows] = await Promise.all([
       fetch(`${apiUrl()}/consumers`, { cache: "no-store" }),
       fetch(`${apiUrl()}/districts`, { cache: "no-store" }),
+      fetch(`${apiUrl()}/cuisines`, { cache: "no-store" }),
     ]);
-    if (!people.ok || !places.ok) return null;
+    if (!people.ok || !places.ok || !cuisineRows.ok) return null;
     const consumers = (await people.json()) as ConsumerOption[];
     const districts = (await places.json()) as DistrictOption[];
-    if (!Array.isArray(consumers) || consumers.length === 0 || !Array.isArray(districts)) return null;
-    return { consumers, districts };
+    const cuisines = (await cuisineRows.json()) as string[];
+    if (!Array.isArray(consumers) || consumers.length === 0 || !Array.isArray(districts) || !Array.isArray(cuisines)) {
+      return null;
+    }
+    return { consumers, districts, cuisines };
   } catch {
     return null;
   }
@@ -241,7 +272,7 @@ async function loadFeed(
   consumer: ConsumerOption,
   districtId: number,
   query: SearchParams,
-): Promise<SessionFeed | null> {
+): Promise<SessionFeed | "refused" | null> {
   const body: Record<string, unknown> = {
     consumer_id: consumer.consumer_id,
     session_district_id: districtId,
@@ -262,6 +293,8 @@ async function loadFeed(
   if (maximumDelivery) body.maximum_delivery_minutes = Number(maximumDelivery);
   if (first(query.meal_voucher) === "true") body.meal_voucher = true;
   if (sort) body.sort = sort;
+  const frase = first(query.frase)?.trim();
+  if (frase) body.frase = frase;
   try {
     const response = await fetch(`${apiUrl()}/feed`, {
       method: "POST",
@@ -269,6 +302,7 @@ async function loadFeed(
       body: JSON.stringify(body),
       cache: "no-store",
     });
+    if (response.status === 400) return "refused";
     if (!response.ok) return null;
     return (await response.json()) as SessionFeed;
   } catch {
@@ -289,6 +323,7 @@ function toQuery(consumer: ConsumerOption, districtId: number, query: SearchPara
     maximumDelivery: first(query.maximum_delivery_minutes) ?? "",
     mealVoucher: first(query.meal_voucher) === "true",
     sort: first(query.sort) ?? "",
+    frase: first(query.frase) ?? "",
   };
 }
 
@@ -305,6 +340,7 @@ function rawQuery(query: SearchParams): FeedQuery {
     maximumDelivery: first(query.maximum_delivery_minutes) ?? "",
     mealVoucher: first(query.meal_voucher) === "true",
     sort: first(query.sort) ?? "",
+    frase: first(query.frase) ?? "",
   };
 }
 
@@ -321,6 +357,7 @@ function blankQuery(): FeedQuery {
     maximumDelivery: "",
     mealVoucher: false,
     sort: "",
+    frase: "",
   };
 }
 
@@ -359,6 +396,8 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
   add("free_delivery", first(query.free_delivery) === "true" ? "true" : undefined, "Entrega grátis", "Remover entrega grátis");
   add("meal_voucher", first(query.meal_voucher) === "true" ? "true" : undefined, "vale-refeição", "Remover vale-refeição");
   add("sort", first(query.sort), first(query.sort) === "rating" ? "nota média" : "tempo de entrega", "Remover ordenação");
+  const frase = first(query.frase)?.trim();
+  add("frase", frase, frase ?? "", "Remover o pedido");
   return rows;
 }
 
@@ -420,15 +459,18 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
         <CuisineMarker name={item.cuisine} />
         <div>
           <p className="font-display text-xl break-words">{item.name}</p>
+          {item.cuisine !== "" ? <p>{cuisineLabel(item.cuisine)}</p> : null}
           <p className="text-sm break-words">{item.restaurant_name}</p>
         </div>
       </li>
     );
   }
   const extras = restaurantExtras(item);
+  const cuisines = cuisineLine(item.cuisines);
   return (
     <li className="flex w-56 shrink-0 flex-col gap-1 bg-white p-4">
       <p className="font-display text-xl break-words">{item.name}</p>
+      {cuisines ? <p>{cuisines}</p> : null}
       <p className="tabular-nums">
         nota {ratingFormat.format(item.rating)} · {minutesFormat.format(item.delivery_minutes)} min · faixa{" "}
         {PRICE_LABEL[item.price_band] ?? item.price_band}
@@ -437,6 +479,11 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
       {item.already_ordered ? <p className="text-sm italic">Você já pediu aqui</p> : null}
     </li>
   );
+}
+
+function cuisineLine(names: string[]): string | null {
+  if (names.length === 0) return null;
+  return names.map((name) => cuisineLabel(name)).join(" · ");
 }
 
 function restaurantExtras(item: RestaurantItem): string | null {
