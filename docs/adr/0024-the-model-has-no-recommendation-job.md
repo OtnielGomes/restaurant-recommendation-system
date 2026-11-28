@@ -1,0 +1,3 @@
+# The model has no recommendation job
+
+In this horizon the chat model does not interpret a frase, write a paragraph, judge fundamentação, rerank, emit a restaurant, or attach a label that changes the feed. Code applies the filter and orders the feed from stored columns. Search stays a coded keyword match. Another recommendation job for the model was rejected because those jobs either choose the restaurant or add a call that leaves the eligible set unchanged. ADR 0001's sentence that the model fills the filter and writes the recommendation does not apply to this horizon. ADR 0025 returns frase parsing only: one chat call may propose a closed filter, and code accepts it.
