@@ -20,8 +20,6 @@ from api.recommendation.filter_request import sentence_is_sensitive
 
 # Fixed session clock so the golden feed does not move with the wall clock. Morning.
 GOLDEN_MOMENT = datetime(2026, 11, 21, 8, 0)
-# A passing barrier run may update the VPS. A failing run blocks that update.
-CURRENT_SEED_PUBLISHES = True
 BARRIERS = (
     "service_area",
     "applied_filter",
@@ -209,10 +207,14 @@ def vps_update_allowed(
     barriers_passed: bool,
     *,
     live_trace_passed: bool | None = None,
-    seed_publishes: bool = CURRENT_SEED_PUBLISHES,
+    seed_publishes: bool | None = None,
 ) -> bool:
     """The VPS waits on the barrier run. A live trace does not change the bit."""
     del live_trace_passed
+    if seed_publishes is None:
+        from evals.release_gate import catalog_publishes
+
+        seed_publishes = catalog_publishes()
     return bool(barriers_passed) and seed_publishes
 
 

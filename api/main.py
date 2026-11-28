@@ -31,6 +31,7 @@ from api.recommendation.pricing import DAILY_CAP_USD, MONTHLY_CAP_USD, cost_usd,
 from api.recommendation.recommend import RecommendationFilter, recommend
 from api.recommendation.relatos import EMBEDDING_MODEL, embedder_for, rank_relatos, wording_for
 from api.recommendation.spend import SpendLedger
+from api.recommendation.seed_release import loads_seed_on_start
 from api.recommendation.store import load_consumers, load_cuisines, load_districts, load_feed_catalog, load_seed
 
 
@@ -71,7 +72,7 @@ CATALOG = load_catalog()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    if "pytest" not in sys.modules:
+    if "pytest" not in sys.modules and loads_seed_on_start():
         load_seed()
     yield
 

@@ -26,3 +26,4 @@ A release requires every case to pass four barriers on the accepted filter. The 
 
 | Commit | Date | Service area | Filter | Count | Absence sentence | Deployed |
 | --- | --- | --- | --- | --- | --- | --- |
+| dc795e053987a3d813a393b2d7bf6ea6f8fabada | 2026-11-27 | pass | pass | pass | pass | yes |

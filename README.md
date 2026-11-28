@@ -35,3 +35,11 @@ cd web && npx playwright install chromium && npx playwright test
 ```
 
 Compose serves the API on port 8000 (`POST /feed`) and the web app on port 3000. Python dependencies come from `uv` (see [ADR 0012](docs/adr/0012-python-dependencies-use-uv.md)).
+
+## Release
+
+A pull request and a push to `main` run the dataset contract, the four barriers, lint, types, and the web build. The OpenAI key is empty. That run does not call LangSmith and does not publish an image.
+
+The manual experiment is `uv run python -m evals.release_experiment`. It appends one row to `docs/release-experiments.md`. Publishing is a separate workflow, started by hand for the full SHA named in that row. It pushes the `api` and `web` images to GHCR and updates the Compose project `recomenda` on the VPS. The database image stays `pgvector/pgvector:0.8.1-pg17` and is not pushed. The new seed is loaded beside the served database and replaces it only after that load finishes. A restart that is not a release keeps the data volume.
+
+The public host is `https://recomenda.otnielgomes.tech`. Each release copies [`deploy/caddy-site.caddy`](deploy/caddy-site.caddy) to `/opt/recomenda/`. The Caddy already on the VPS imports that file. This repository does not reload Caddy and does not deploy the portfolio site. Secrets stay in the ignored `.env` on the VPS and in GitHub Actions secrets. The published stack is [`compose.demonstracao.yaml`](compose.demonstracao.yaml).

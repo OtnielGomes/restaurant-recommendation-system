@@ -1,0 +1,3 @@
+# The demonstração request is coded
+
+The demonstração reads the catalog from CSVs in the api process and answers the visitante with stored columns and coded filters, on one host, with no chat call and no new database, queue, or index. The page has no free-text frase: cuisine is the closed list, and search stays a keyword. When a golden-set frase names a cuisine outside that list, the feed stays the default feed and must include the sentence "Essa cozinha não está nos dados." A chat model filling the filter or writing the page was rejected, which narrows ADR 0001 for this request, because the demo has to run with an empty API key. ADR 0025 returns frase parsing. ADR 0027 supersedes the refusal of a database: Postgres loads the CSVs and pgvector recalls candidates.
