@@ -38,10 +38,10 @@
     },
     "domain-modeling": {
       "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
+      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
       "sourceType": "github",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": "b78689833404148c769077355e12dbe5ad996a158a1e21e58ddf169e439d9d8c"
+      "computedHash": "7d4453f798d7785c945972abe0871493caf884fa3ee82725cc71e783de6176ea"
     },
     "fastapi": {
       "source": "fastapi/fastapi",
@@ -108,24 +108,24 @@
     },
     "langsmith-dataset": {
       "source": "langchain-ai/langsmith-skills",
-      "commit": "03cece7be50d98feb6cc0c9bfac25b4a072f2a27",
+      "commit": "88065c987e6ae2d457a48544a8dde15256edfd0e",
       "sourceType": "github",
       "skillPath": "config/skills/langsmith-dataset/SKILL.md",
-      "computedHash": "a70ba876c28e9a01bdf7563e7e7ecba5f7b93e05a45e5395ccb262b1e73f3732"
+      "computedHash": "e4ca1cbc3889b561c15c8bf28a69fe29e25e442afb85b5253f46b8b6e585754e"
     },
     "langsmith-evaluator": {
       "source": "langchain-ai/langsmith-skills",
-      "commit": "03cece7be50d98feb6cc0c9bfac25b4a072f2a27",
+      "commit": "88065c987e6ae2d457a48544a8dde15256edfd0e",
       "sourceType": "github",
       "skillPath": "config/skills/langsmith-evaluator/SKILL.md",
-      "computedHash": "29de2073adc8a3708efba6b2e540c69fbd2b4530baf37b67b3117a3e8fe6295e"
+      "computedHash": "3af74119a031da8414a8bc0fc46224d95c9282a9d4ed715522f6a5a4053e50c2"
     },
     "langsmith-trace": {
       "source": "langchain-ai/langsmith-skills",
-      "commit": "03cece7be50d98feb6cc0c9bfac25b4a072f2a27",
+      "commit": "88065c987e6ae2d457a48544a8dde15256edfd0e",
       "sourceType": "github",
       "skillPath": "config/skills/langsmith-trace/SKILL.md",
-      "computedHash": "3d21635007a71b43f42a32b3f18cc6e1f483453f0edbec3128b2284d09eee370"
+      "computedHash": "935b92c84d084684347dc2caf25dcf28b373f950316abc5b19306641a72d9eae"
     },
     "multi-stage-dockerfile": {
       "source": "github/awesome-copilot",
@@ -241,10 +241,10 @@
     },
     "web-design-guidelines": {
       "source": "vercel-labs/agent-skills",
-      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
       "sourceType": "github",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": "4f68ae07187fb0d1fb78c88b503d089da4cf5a9d9625d1f2e425b1590bf96d92"
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71"
     },
     "wizard": {
       "source": "mattpocock/skills",
