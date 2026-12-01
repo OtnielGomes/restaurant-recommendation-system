@@ -48,6 +48,8 @@ def test_the_published_compose_keeps_pgvector_official_and_the_volume():
     assert "ghcr.io/otnielgomes/restaurant-recommendation-system/web" in COMPOSE
     assert "db-data:/var/lib/postgresql/data" in COMPOSE
     assert 'LOAD_SEED_ON_START: "false"' in COMPOSE
+    assert 'HOSTNAME: "0.0.0.0"' in COMPOSE
+    assert "API_URL: http://recomenda-api-1:8000" in COMPOSE
     assert "https://recomenda.otnielgomes.tech" in COMPOSE
     assert "caddy" not in COMPOSE.lower()
     assert "recomenda.otnielgomes.tech" in CADDY
