@@ -190,23 +190,64 @@ test("applying a filter without JavaScript reloads the feed", async ({ browser }
   await context.close();
 });
 
-test("the destaque names the restaurant and the discount", async ({ page }) => {
+const SECTION_ORDER = ["Para você", "Seus pratos", "Mais pedidos", "Cozinhas"];
+
+test("the destaque reads as the offer above Para você", async ({ page, request }) => {
+  const response = await request.post("http://localhost:8000/feed", {
+    data: { consumer_id: 1, session_district_id: 1 },
+  });
+  const feed = (await response.json()) as {
+    destaque: { restaurant_name: string; discount_percent: number } | null;
+    sections: { name: string }[];
+  };
+  const offer = feed.destaque;
+  expect(offer).not.toBeNull();
+
   await page.goto("/?consumer_id=1&session_district_id=1");
-  const band = page.locator("#feed article");
-  const heading = band.getByRole("heading");
-  const stamp = band.getByText(/\d+% de desconto/);
-  await expect(band.getByText("Destaque", { exact: true })).toBeVisible();
-  await expect(heading).not.toHaveText("");
-  await expect(stamp).toBeVisible();
-  await expect(heading).toHaveCSS("font-family", /Literata/);
-  const headingSize = await heading.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  const heading = page.getByRole("heading", { name: "Destaque", exact: true });
+  const paraVoce = page.getByRole("heading", { name: "Para você", exact: true });
+  await expect(heading).toBeVisible();
+  const headingBox = await heading.boundingBox();
+  const paraBox = await paraVoce.boundingBox();
+  expect(headingBox).not.toBeNull();
+  expect(paraBox).not.toBeNull();
+  expect(headingBox!.y).toBeLessThan(paraBox!.y);
+
+  const band = heading.locator("xpath=..");
+  await expect(band.getByRole("heading")).toHaveCount(1);
+  const name = band.getByText(offer!.restaurant_name, { exact: true });
+  const stamp = band.getByText(`${offer!.discount_percent}% de desconto`, { exact: true });
+  await expect(name).toBeVisible();
+  await expect(name).toHaveCSS("font-family", /Literata/);
+  const nameSize = await name.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
   const stampSize = await stamp.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-  expect(headingSize).toBeGreaterThan(stampSize);
-  const background = await band.evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(background === "rgba(0, 0, 0, 0)" || background === "rgb(255, 247, 244)").toBe(true);
+  expect(nameSize).toBeGreaterThan(stampSize);
+  await expect(stamp).toHaveCSS("font-variant-numeric", /tabular-nums/);
   await expect(stamp).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(stamp).toHaveCSS("border-top-color", "rgb(159, 29, 29)");
   await expect(band.locator("img")).toHaveCount(0);
+
+  const shown = feed.sections.map((section) => section.name);
+  let previous = -1;
+  for (const sectionName of shown) {
+    const index = SECTION_ORDER.indexOf(sectionName);
+    expect(index).toBeGreaterThan(previous);
+    previous = index;
+  }
+  await expect(page.locator("#feed section").getByRole("heading")).toHaveText(shown);
+});
+
+test("a feed with no destaque shows no offer band", async ({ page, request }) => {
+  const response = await request.post("http://localhost:8000/feed", {
+    data: { consumer_id: 1, session_district_id: 2 },
+  });
+  const feed = (await response.json()) as { destaque: { restaurant_name: string; discount_percent: number } | null };
+  expect(feed.destaque).toBeNull();
+
+  await page.goto("/?consumer_id=1&session_district_id=2");
+  await expect(page.getByRole("heading", { name: "Para você" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Destaque", exact: true })).toHaveCount(0);
+  await expect(page.getByText(/% de desconto/)).toHaveCount(0);
 });
 
 test("a restaurant row labels the rating, the time, and the price band", async ({ page }) => {

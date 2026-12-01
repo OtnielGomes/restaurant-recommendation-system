@@ -96,8 +96,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
           {feed.absence_sentence ? <p className="mt-8 text-[#3b1515]">{feed.absence_sentence}</p> : null}
           {feed.destaque ? (
             <article className="border-b border-[#f3d6d0] pb-6">
-              <p className="text-sm text-[#9f1d1d]">Destaque</p>
-              <h2 className="font-display mt-1 text-4xl break-words text-[#3b1515]">{feed.destaque.restaurant_name}</h2>
+              <h2 className="section-title text-2xl text-[#3b1515]">Destaque</h2>
+              <p className="font-display mt-1 text-4xl break-words text-[#3b1515]">{feed.destaque.restaurant_name}</p>
               <p className="discount-stamp mt-3">{discountLabel(feed.destaque.discount_percent)}</p>
             </article>
           ) : null}
