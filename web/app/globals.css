@@ -133,6 +133,11 @@ summary:focus-visible {
   padding-right: max(1.5rem, env(safe-area-inset-right));
 }
 
+.safe .control,
+.feed-in {
+  scroll-margin-top: 8rem;
+}
+
 .session-bar {
   border-bottom: 1px solid #f3d6d0;
   background: #fff;

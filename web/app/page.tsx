@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const loaded = await loadCatalog();
   if (!loaded) {
     return (
-      <FeedPage consumers={[]} districts={[]} cuisines={[]} query={blankQuery()} chips={[]} heading="Feed" deliveryLine="Entrega em" results={<Unavailable />} />
+      <FeedPage consumers={[]} districts={[]} cuisines={[]} query={blankQuery()} chips={[]} results={<Unavailable />} />
     );
   }
 
@@ -49,8 +49,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         cuisines={loaded.cuisines}
         query={rawQuery(query)}
         chips={chipsFor(query)}
-        heading="Consumidor fora da lista"
-        deliveryLine="Entrega em"
         results={<Unavailable />}
       />
     );
@@ -65,8 +63,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         cuisines={loaded.cuisines}
         query={toQuery(session.consumer, session.districtId, query)}
         chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
-        heading={session.consumer.fictional_name}
-        deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
         results={<p className="mt-8 text-[#3b1515]">{REFUSED}</p>}
       />
     );
@@ -79,8 +75,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         cuisines={loaded.cuisines}
         query={toQuery(session.consumer, session.districtId, query)}
         chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
-        heading={session.consumer.fictional_name}
-        deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
         results={<Unavailable />}
       />
     );
@@ -97,8 +91,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       cuisines={loaded.cuisines}
       query={toQuery(session.consumer, session.districtId, query)}
       chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
-      heading={session.consumer.fictional_name}
-      deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
       results={
         <>
           {feed.absence_sentence ? <p className="mt-8 text-[#3b1515]">{feed.absence_sentence}</p> : null}
@@ -190,8 +182,6 @@ function FeedPage({
   cuisines,
   query,
   chips,
-  heading,
-  deliveryLine,
   results,
 }: {
   consumers: ConsumerOption[];
@@ -199,8 +189,6 @@ function FeedPage({
   cuisines: string[];
   query: FeedQuery;
   chips: FilterChip[];
-  heading: string;
-  deliveryLine: string;
   results: React.ReactNode;
 }) {
   return (
@@ -210,8 +198,6 @@ function FeedPage({
       cuisines={cuisines}
       query={query}
       chips={chips}
-      heading={heading}
-      deliveryLine={deliveryLine}
     >
       <div id="feed" className="feed-in mt-2" aria-live="polite">
         {results}
@@ -363,10 +349,6 @@ function blankQuery(): FeedQuery {
 
 function clearFiltersHref(consumerId: number, districtId: number): string {
   return `/?consumer_id=${consumerId}&session_district_id=${districtId}`;
-}
-
-function districtName(districts: DistrictOption[], districtId: number): string {
-  return districts.find((row) => row.district_id === districtId)?.name ?? "";
 }
 
 function chipsFor(query: SearchParams, consumerId?: number, districtId?: number): FilterChip[] {

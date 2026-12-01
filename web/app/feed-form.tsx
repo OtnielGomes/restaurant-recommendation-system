@@ -43,8 +43,6 @@ export function FeedForm({
   cuisines,
   query,
   chips,
-  heading,
-  deliveryLine,
   children,
 }: {
   consumers: ConsumerOption[];
@@ -52,8 +50,6 @@ export function FeedForm({
   cuisines: string[];
   query: FeedQuery;
   chips: FilterChip[];
-  heading: string;
-  deliveryLine: string;
   children: React.ReactNode;
 }) {
   return (
@@ -91,8 +87,7 @@ export function FeedForm({
             ))}
           </select>
         </label>
-        <span className="inline-flex items-center gap-2">
-        <span>· em</span>
+        <span>em</span>
         <label>
           <span className="sr-only">Distrito</span>
           <select
@@ -112,14 +107,10 @@ export function FeedForm({
             ))}
           </select>
         </label>
-        </span>
         </header>
       </div>
       <main className="safe grid gap-4 px-6 py-6">
-      <div>
-        <h1 className="text-4xl text-[#3b1515]">{heading}</h1>
-        <p className="mt-1 text-[#3b1515]">{deliveryLine}</p>
-      </div>
+      <h1 className="font-display text-4xl text-[#3b1515]">Feed de um consumidor</h1>
       <div className="grid gap-2">
         <label>
           O que vamos pedir hoje?

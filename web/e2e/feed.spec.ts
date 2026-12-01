@@ -50,6 +50,7 @@ test("minimum rating 5 and one minute of delivery shows the empty feed", async (
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
   await expect(page.getByText("Nenhuma seção neste feed.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Limpar os filtros" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Feed de um consumidor");
 });
 
 test("the session header stays in view while the page scrolls", async ({ page }) => {
@@ -66,7 +67,7 @@ test("the session header stays in view while the page scrolls", async ({ page })
   await expect(page.locator("select[name='consumer_id']")).toBeInViewport({ ratio: 1 });
   await expect(page.locator("select[name='session_district_id']")).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
-  await expect(page.getByText(/^Entrega em /)).not.toBeInViewport();
+  await expect(page.getByText(/^Entrega em /)).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "O que vamos pedir hoje?" })).not.toBeInViewport();
   const feedAfter = await feed.boundingBox();
   expect(feedAfter!.y).toBeLessThan((feedBefore?.y ?? 0) - 100);
@@ -85,20 +86,46 @@ test("the session header stays in view while the page scrolls", async ({ page })
     return element.contains(target);
   });
   expect(skipReceivesThePoint).toBe(true);
+
+  await page.goto("/#feed");
+  const jumpedFeed = await page.locator("#feed").boundingBox();
+  const jumpedBar = await bar.boundingBox();
+  expect(jumpedFeed!.y).toBeGreaterThanOrEqual(jumpedBar!.y + jumpedBar!.height - 1);
+
+  const field = page.getByRole("textbox", { name: "O que vamos pedir hoje?" });
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await field.focus();
+  const fieldBox = await field.boundingBox();
+  const focusedBar = await bar.boundingBox();
+  expect(fieldBox!.y).toBeGreaterThanOrEqual(focusedBar!.y + focusedBar!.height - 1);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/#feed");
+  const narrowFeed = await page.locator("#feed").boundingBox();
+  const narrowBar = await bar.boundingBox();
+  expect(narrowFeed!.y).toBeGreaterThanOrEqual(narrowBar!.y + narrowBar!.height - 1);
 });
 
-test("the feed reads as that consumer delivery", async ({ page }) => {
+test("the heading stays the feed and the bar names the session", async ({ page }) => {
   await page.goto("/");
   const name = await page.locator("select[name='consumer_id'] option:checked").innerText();
   const district = await page.locator("select[name='session_district_id'] option:checked").innerText();
   const bar = page.getByRole("banner");
   await expect(page.getByText("Vendo como")).toHaveCount(0);
   await expect(bar).toContainText("Ver o feed de");
-  await expect(bar).toContainText("· em");
-  await expect(bar.locator("span").filter({ hasText: "· em" }).locator("select[name='session_district_id']")).toHaveCount(1);
+  await expect(bar.getByText("em", { exact: true })).toBeVisible();
+  await expect(bar).not.toContainText("·");
+  await expect(bar.locator("img")).toHaveCount(0);
+  await expect(bar.locator("select[name='consumer_id']")).toBeVisible();
+  await expect(bar.locator("select[name='session_district_id']")).toBeVisible();
   await expect(bar).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-  await expect(page.getByText(`Entrega em ${district}`)).toBeVisible();
+  await expect(bar).toHaveCSS("font-family", /Source Sans 3/);
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("Feed de um consumidor");
+  await expect(heading).not.toHaveText(name);
+  await expect(heading).toHaveCSS("font-family", /Literata/);
+  await expect(page.getByText(`Entrega em ${district}`)).toHaveCount(0);
+  await expect(page.getByText(/^Entrega em /)).toHaveCount(0);
   await expect(page.getByText(/bairro/i)).toHaveCount(0);
   await expect(page.locator("#feed")).toBeVisible();
   await expect(page.getByRole("link", { name: "Pular para o feed" })).toHaveAttribute("href", "#feed");
@@ -379,6 +406,15 @@ test("axe reports no serious or critical violation", async ({ page }) => {
 
 test("an unknown consumer says what to do next", async ({ page }) => {
   await page.goto("/?consumer_id=999");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Feed de um consumidor");
   await expect(page.getByText("Escolha um consumidor da lista e tente de novo.")).toBeVisible();
   await expect(page.locator("select[name='consumer_id']")).toHaveValue("999");
+  await expect(page.getByText(/^Entrega em /)).toHaveCount(0);
+});
+
+test("a refused frase keeps the feed heading", async ({ page }) => {
+  await page.goto(`/?frase=${encodeURIComponent("Meu CPF é 853.055.965-81")}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Feed de um consumidor");
+  await expect(page.getByText("Pedido recusado.")).toBeVisible();
+  await expect(page.getByText(/^Entrega em /)).toHaveCount(0);
 });
