@@ -51,7 +51,15 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    networks:
+      - default
+      - portfolio
     restart: unless-stopped
+
+networks:
+  portfolio:
+    external: true
+    name: portifolio-web_default
 
 volumes:
   db-data:

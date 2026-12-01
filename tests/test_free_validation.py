@@ -63,6 +63,18 @@ def test_a_release_switches_only_after_the_load_and_a_restart_keeps_the_volume()
     assert "down -v" not in UPDATE
     assert "volume rm" not in UPDATE
     assert "pgvector" not in UPDATE
+    assert UPDATE.index("--force-recreate") < UPDATE.index("recomenda-web-1")
+    assert "portifolio-web_default" in UPDATE
+    assert 'ghcr.io/otnielgomes/restaurant-recommendation-system/${service}:${IMAGE_TAG}' in UPDATE
+
+
+def test_the_web_stays_reachable_from_the_portfolio_caddy():
+    web = COMPOSE.split("web:", 1)[1]
+    assert "networks:" in web
+    assert "- default" in web
+    assert "- portfolio" in web
+    assert "external: true" in COMPOSE
+    assert "name: portifolio-web_default" in COMPOSE
 
 
 def test_the_env_example_lists_secrets_and_leaves_them_empty():
