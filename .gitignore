@@ -10,6 +10,9 @@ __pycache__/
 .ruff_cache/
 .scratch/
 
+api-dev.log
+api-dev.err
+
 .agents/
 .cursor/
 
@@ -26,3 +29,4 @@ web/.next/
 web/test-results/
 web/playwright-report/
 web/blob-report/
+web/tsconfig.tsbuildinfo
