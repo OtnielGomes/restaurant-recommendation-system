@@ -95,9 +95,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         <>
           {feed.absence_sentence ? <p className="mt-8 text-[#3b1515]">{feed.absence_sentence}</p> : null}
           {feed.destaque ? (
-            <article className="border-b border-[#f3d6d0] pb-6">
-              <h2 className="section-title text-2xl text-[#3b1515]">Destaque</h2>
-              <p className="font-display mt-1 text-4xl break-words text-[#3b1515]">{feed.destaque.restaurant_name}</p>
+            <article className="offer-band">
+              <h2 className="section-title text-2xl">Destaque</h2>
+              <p className="font-display mt-1 text-4xl break-words">{feed.destaque.restaurant_name}</p>
               <p className="discount-stamp mt-3">{discountLabel(feed.destaque.discount_percent)}</p>
             </article>
           ) : null}
@@ -111,7 +111,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
           ) : (
             sections.map((section) => (
               <section key={section.name} className="mt-8">
-                <h2 className="section-title text-2xl text-[#3b1515]">{section.name}</h2>
+                <h2 className="section-title section-mark text-2xl">{section.name}</h2>
                 <ul className={railClass(section)} tabIndex={0}>
                   {section.items.map((item) => (
                     <FeedCard
@@ -142,8 +142,6 @@ function discountLabel(discountPercent: number): string {
 }
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const minutesFormat = new Intl.NumberFormat("pt-BR");
-
-const PRICE_LABEL: Record<string, string> = { baixa: "baixa", media: "média", alta: "alta" };
 
 const CUISINE_ART: Record<string, string> = {
   brasileira: "/cuisines/brasileira.jpg",
@@ -303,7 +301,6 @@ function toQuery(consumer: ConsumerOption, districtId: number, query: SearchPara
     keyword: first(query.keyword) ?? "",
     cuisine: first(query.cuisine) ?? "",
     minimumRating: first(query.minimum_rating) ?? "",
-    priceBand: first(query.price_band) ?? "",
     alreadyOrdered: first(query.already_ordered) ?? "",
     freeDelivery: first(query.free_delivery) === "true",
     maximumDelivery: first(query.maximum_delivery_minutes) ?? "",
@@ -320,7 +317,6 @@ function rawQuery(query: SearchParams): FeedQuery {
     keyword: first(query.keyword) ?? "",
     cuisine: first(query.cuisine) ?? "",
     minimumRating: first(query.minimum_rating) ?? "",
-    priceBand: first(query.price_band) ?? "",
     alreadyOrdered: first(query.already_ordered) ?? "",
     freeDelivery: first(query.free_delivery) === "true",
     maximumDelivery: first(query.maximum_delivery_minutes) ?? "",
@@ -337,7 +333,6 @@ function blankQuery(): FeedQuery {
     keyword: "",
     cuisine: "",
     minimumRating: "",
-    priceBand: "",
     alreadyOrdered: "",
     freeDelivery: false,
     maximumDelivery: "",
@@ -373,9 +368,6 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
   add("cuisine", cuisine, cuisineLabel(cuisine ?? ""), `Remover cozinha: ${cuisineLabel(cuisine ?? "")}`);
   const minimumRating = first(query.minimum_rating);
   add("minimum_rating", minimumRating, `nota média a partir de ${minimumRating}`, "Remover nota média mínima");
-  const priceBand = first(query.price_band);
-  const priceLabel = PRICE_LABEL[priceBand ?? ""];
-  add("price_band", priceLabel ? priceBand : undefined, priceLabel ? `faixa ${priceLabel}` : "", "Remover faixa de preço");
   const alreadyOrdered = first(query.already_ordered);
   add(
     "already_ordered",
@@ -419,7 +411,7 @@ function cuisineHref(query: SearchParams, consumerId: number, districtId: number
 
 function railClass(section: { name: string }): string {
   if (section.name === "Cozinhas") return "rail tokens mt-3";
-  return "rows mt-3";
+  return "rail slips mt-3";
 }
 
 function itemKey(item: FeedItem): string {
@@ -452,7 +444,7 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
   }
   if (item.kind === "dish") {
     return (
-      <li className="flex w-full items-start gap-3 bg-white p-4">
+      <li className="flex items-start gap-3 bg-white p-4">
         <CuisineMarker name={item.cuisine} />
         <div className="min-w-0">
           <p className="font-display text-xl break-words">{item.name}</p>
@@ -462,11 +454,10 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
       </li>
     );
   }
-  const extras = restaurantExtras(item);
   const cuisines = cuisineLine(item.cuisines);
   const still = item.cuisines[0] ? cuisineArt(item.cuisines[0]) : undefined;
   return (
-    <li className="flex w-full items-start gap-3 bg-white p-4">
+    <li className="flex items-start gap-3 bg-white p-4">
       {still ? (
         <img src={still} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover" />
       ) : null}
@@ -475,9 +466,9 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
         {cuisines ? <p>{cuisines}</p> : null}
         <p className="tabular-nums">nota {ratingFormat.format(item.rating)}</p>
         <p className="tabular-nums">{minutesFormat.format(item.delivery_minutes)} min</p>
-        <p className="tabular-nums">faixa {PRICE_LABEL[item.price_band] ?? item.price_band}</p>
-        {extras ? <p className="text-sm">{extras}</p> : null}
-        {item.already_ordered ? <p className="bg-[#f3d6d0] text-sm">Você já pediu aqui</p> : null}
+        {item.free_delivery ? <p className="offer-flag offer-free">Entrega grátis</p> : null}
+        {item.meal_voucher ? <p className="offer-flag offer-voucher">Aceita vale-refeição</p> : null}
+        {item.already_ordered ? <p className="offer-flag offer-ordered">Você já pediu aqui</p> : null}
       </div>
     </li>
   );
@@ -486,11 +477,4 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
 function cuisineLine(names: string[]): string | null {
   if (names.length === 0) return null;
   return names.map((name) => cuisineLabel(name)).join(", ");
-}
-
-function restaurantExtras(item: RestaurantItem): string | null {
-  const parts = [item.free_delivery ? "Entrega grátis" : null, item.meal_voucher ? "Aceita vale-refeição" : null].filter(
-    (part) => part !== null,
-  );
-  return parts.length > 0 ? parts.join(" · ") : null;
 }

@@ -131,6 +131,21 @@ details[open] > .filter-summary .filter-mark::before {
   font-variant-numeric: tabular-nums;
 }
 
+.offer-band {
+  background: #cc3333;
+  color: #fff7f4;
+  padding: 1rem 1.15rem 1.15rem;
+}
+
+.offer-band .font-display {
+  text-wrap: balance;
+}
+
+.offer-band .discount-stamp {
+  border-color: #fff7f4;
+  color: #fff7f4;
+}
+
 .session-pin {
   position: sticky;
   top: 0;
@@ -186,15 +201,12 @@ details[open] > .filter-summary .filter-mark::before {
   text-wrap: balance;
 }
 
-.rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  max-width: 100%;
-}
-
-.rows > li {
-  width: 100%;
+.section-mark {
+  display: inline-block;
+  background: #9f1d1d;
+  color: #fff7f4;
+  padding: 0.15rem 0.6rem;
+  line-height: 1.25;
 }
 
 .rail {
@@ -215,6 +227,40 @@ details[open] > .filter-summary .filter-mark::before {
   flex: 0 0 auto;
   max-width: 85%;
   scroll-snap-align: start;
+}
+
+.rail.slips {
+  align-items: stretch;
+}
+
+.offer-flag {
+  margin-top: 0.35rem;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-style: normal;
+}
+
+.offer-ordered {
+  background: #f3d6d0;
+  color: #3b1515;
+}
+
+.offer-free {
+  background: #1c6b45;
+  color: #fff7f4;
+}
+
+.offer-voucher {
+  background: #8a5a12;
+  color: #fff7f4;
+}
+
+.rail.slips > li {
+  flex-basis: min(18rem, 78%);
+  width: min(18rem, 78%);
+  max-width: none;
+  min-width: 0;
 }
 
 .rail.tokens > li {

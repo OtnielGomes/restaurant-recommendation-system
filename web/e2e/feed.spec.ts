@@ -174,7 +174,8 @@ test("filters stay closed on arrival with and without chips", async ({ page }) =
   await expect(summary).toBeVisible();
   const closedMark = await summary.locator("[aria-hidden='true']").evaluate((element) => getComputedStyle(element, "::before").content);
   expect(closedMark).toContain("▸");
-  await expect(page.getByRole("link", { name: "Remover faixa de preço" })).toContainText("faixa média");
+  await expect(page.getByRole("link", { name: "Remover faixa de preço" })).toHaveCount(0);
+  await expect(page.getByText("Faixa de preço")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Remover nota média mínima" })).toContainText("nota média a partir de 4");
   await expect(page.getByRole("link", { name: "Remover já pedido" })).toContainText("já pedido");
   await expect(page.getByRole("link", { name: "Remover ordenação" })).toContainText("ordenar por tempo de entrega");
@@ -197,7 +198,8 @@ test("filters stay closed on arrival with and without chips", async ({ page }) =
   await expect(page.getByRole("link", { name: "Remover restaurante novo para o consumidor" })).toContainText(
     "restaurante novo para o consumidor",
   );
-  await expect(page.getByRole("link", { name: "Remover faixa de preço" })).toContainText("faixa baixa");
+  await expect(page.getByRole("link", { name: "Remover faixa de preço" })).toHaveCount(0);
+  await expect(page.locator("select[name='price_band']")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Remover ordenação" })).toContainText("ordenar por nota média");
 });
 
@@ -256,7 +258,11 @@ test("the destaque reads as the offer above Para você", async ({ page, request 
   expect(nameSize).toBeGreaterThan(stampSize);
   await expect(stamp).toHaveCSS("font-variant-numeric", /tabular-nums/);
   await expect(stamp).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(stamp).toHaveCSS("border-top-color", "rgb(159, 29, 29)");
+  await expect(stamp).toHaveCSS("color", "rgb(255, 247, 244)");
+  await expect(stamp).toHaveCSS("border-top-color", "rgb(255, 247, 244)");
+  await expect(band).toHaveCSS("background-color", "rgb(204, 51, 51)");
+  await expect(heading).toHaveCSS("color", "rgb(255, 247, 244)");
+  await expect(name).toHaveCSS("color", "rgb(255, 247, 244)");
   await expect(band.locator("img")).toHaveCount(0);
 
   const shown = feed.sections.map((section) => section.name);
@@ -267,6 +273,11 @@ test("the destaque reads as the offer above Para você", async ({ page, request 
     previous = index;
   }
   await expect(page.locator("#feed section").getByRole("heading")).toHaveText(shown);
+  for (const sectionName of shown) {
+    const title = page.getByRole("heading", { name: sectionName, exact: true });
+    await expect(title).toHaveCSS("background-color", "rgb(159, 29, 29)");
+    await expect(title).toHaveCSS("color", "rgb(255, 247, 244)");
+  }
 });
 
 test("a feed with no destaque shows no offer band", async ({ page, request }) => {
@@ -282,13 +293,13 @@ test("a feed with no destaque shows no offer band", async ({ page, request }) =>
   await expect(page.getByText(/% de desconto/)).toHaveCount(0);
 });
 
-test("a restaurant row labels the rating, the time, and the price band", async ({ page }) => {
+test("a restaurant row labels the rating and the time", async ({ page }) => {
   await page.goto("/?consumer_id=1&session_district_id=1&already_ordered=true");
   const section = page.getByRole("heading", { name: "Para você" }).locator("xpath=..");
   const first = section.getByRole("listitem").first();
   await expect(first.getByText(/^nota /)).toBeVisible();
   await expect(first.getByText(/ min$/)).toBeVisible();
-  await expect(first.getByText(/^faixa /)).toBeVisible();
+  await expect(first.getByText(/^faixa /)).toHaveCount(0);
   const ordered = first.getByText("Você já pediu aqui");
   await expect(ordered).toHaveCSS("font-style", "normal");
   await expect(ordered).toHaveCSS("background-color", "rgb(243, 214, 208)");
@@ -364,7 +375,7 @@ test("a restaurant card lists each cuisine under the name in response order", as
   await expect(card.locator("p").nth(1)).toHaveText(CUISINE_LINE[several!.cuisines.join(",")]);
   await expect(card.getByText(/^nota /)).toBeVisible();
   await expect(card.getByText(/ min$/)).toBeVisible();
-  await expect(card.getByText(/^faixa /)).toBeVisible();
+  await expect(card.getByText(/^faixa /)).toHaveCount(0);
   const still = card.locator("img");
   await expect(still).toHaveCount(1);
   await expect(still).toHaveAttribute("src", `/cuisines/${several!.cuisines[0]}.jpg`);
@@ -376,29 +387,54 @@ test("a restaurant card lists each cuisine under the name in response order", as
   const one = section.getByRole("listitem").filter({ hasText: single!.name });
   await expect(one.locator("p").nth(1)).toHaveText(CUISINE_LINE[single!.cuisines.join(",")]);
 
-  await expect(section.getByRole("listitem").filter({ hasText: free!.name })).toContainText("Entrega grátis");
-  await expect(section.getByRole("listitem").filter({ hasText: voucher!.name })).toContainText("Aceita vale-refeição");
-  await expect(section.getByRole("listitem").filter({ hasText: ordered!.name }).getByText("Você já pediu aqui")).toBeVisible();
+  const freeLine = section.getByRole("listitem").filter({ hasText: free!.name }).getByText("Entrega grátis", { exact: true });
+  await expect(freeLine).toHaveText("Entrega grátis");
+  await expect(freeLine).toHaveCSS("background-color", "rgb(28, 107, 69)");
+  await expect(freeLine).toHaveCSS("color", "rgb(255, 247, 244)");
+  const voucherLine = section.getByRole("listitem").filter({ hasText: voucher!.name }).getByText("Aceita vale-refeição", { exact: true });
+  await expect(voucherLine).toHaveText("Aceita vale-refeição");
+  await expect(voucherLine).toHaveCSS("background-color", "rgb(138, 90, 18)");
+  await expect(voucherLine).toHaveCSS("color", "rgb(255, 247, 244)");
+  const orderedLine = section.getByRole("listitem").filter({ hasText: ordered!.name }).getByText("Você já pediu aqui", { exact: true });
+  await expect(orderedLine).toHaveCSS("background-color", "rgb(243, 214, 208)");
+  await expect(orderedLine).toHaveCSS("color", "rgb(59, 21, 21)");
+
+  const mixed = feed.sections
+    .map((part) => ({
+      name: part.name,
+      ordered: part.items.find((item) => item.kind === "restaurant" && item.already_ordered),
+      fresh: part.items.find((item) => item.kind === "restaurant" && !item.already_ordered),
+    }))
+    .find((part) => part.ordered && part.fresh);
+  expect(mixed?.ordered && mixed.fresh).toBeTruthy();
+  const rail = page.getByRole("heading", { name: mixed!.name }).locator("xpath=../ul");
+  const orderedBox = await rail.getByRole("listitem").filter({ hasText: mixed!.ordered!.name }).boundingBox();
+  const freshBox = await rail.getByRole("listitem").filter({ hasText: mixed!.fresh!.name }).boundingBox();
+  expect(orderedBox!.height).toBeCloseTo(freshBox!.height, 0);
 });
 
-test("restaurant rows stack at a phone width and at 1280px", async ({ page }) => {
+test("Para você, Seus pratos, and Mais pedidos sit side by side at a phone width and at 1280px", async ({ page }) => {
   await page.goto("/?consumer_id=1&session_district_id=1");
   await expect(page.getByRole("heading", { name: "Para você" })).toHaveCSS("text-wrap", "balance");
 
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const name of ["Para você", "Mais pedidos"]) {
+    for (const name of ["Para você", "Seus pratos", "Mais pedidos"]) {
       const list = page.getByRole("heading", { name }).locator("xpath=../ul");
-      await expect(list).not.toHaveCSS("scroll-snap-type", "x mandatory");
+      await expect(list).toHaveCSS("scroll-snap-type", "x mandatory");
+      await expect(list).toHaveCSS("overflow-x", "auto");
       const railBox = await list.boundingBox();
       const first = await list.getByRole("listitem").nth(0).boundingBox();
       const second = await list.getByRole("listitem").nth(1).boundingBox();
       expect(railBox).not.toBeNull();
       expect(first).not.toBeNull();
       expect(second).not.toBeNull();
-      expect(second!.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0) - 1);
+      expect(second!.x).toBeGreaterThan((first?.x ?? 0) + (first?.width ?? 0) - 1);
+      expect(Math.abs((second?.y ?? 0) - (first?.y ?? 0))).toBeLessThan(2);
       expect((first?.x ?? 0) + (first?.width ?? 0)).toBeLessThanOrEqual((railBox?.x ?? 0) + (railBox?.width ?? 0) + 1);
-      expect((second?.x ?? 0) + (second?.width ?? 0)).toBeLessThanOrEqual((railBox?.x ?? 0) + (railBox?.width ?? 0) + 1);
+      if (width === 1280) {
+        expect((second?.x ?? 0) + (second?.width ?? 0)).toBeLessThanOrEqual((railBox?.x ?? 0) + (railBox?.width ?? 0) + 1);
+      }
     }
   }
 
@@ -487,14 +523,13 @@ test("a dish row leads with the dish, then the cuisine, then a smaller restauran
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     const list = section.locator("ul");
-    await expect(list).not.toHaveCSS("scroll-snap-type", "x mandatory");
-    const listBox = await list.boundingBox();
+    await expect(list).toHaveCSS("scroll-snap-type", "x mandatory");
     const cardBox = await card.boundingBox();
     const nameBox = await name.boundingBox();
     const first = await list.getByRole("listitem").nth(0).boundingBox();
     const second = await list.getByRole("listitem").nth(1).boundingBox();
-    expect(second!.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0) - 1);
-    expect((cardBox?.x ?? 0) + (cardBox?.width ?? 0)).toBeLessThanOrEqual((listBox?.x ?? 0) + (listBox?.width ?? 0) + 1);
+    expect(second!.x).toBeGreaterThan((first?.x ?? 0) + (first?.width ?? 0) - 1);
+    expect(Math.abs((second?.y ?? 0) - (first?.y ?? 0))).toBeLessThan(2);
     expect((nameBox?.x ?? 0) + (nameBox?.width ?? 0)).toBeLessThanOrEqual((cardBox?.x ?? 0) + (cardBox?.width ?? 0) + 1);
     const fitted = await name.evaluate((element) => element.scrollWidth <= element.clientWidth + 1);
     expect(fitted).toBe(true);

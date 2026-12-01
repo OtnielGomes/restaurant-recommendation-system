@@ -4,12 +4,6 @@ import Form from "next/form";
 
 import { cuisineLabel } from "./cuisine-labels";
 
-const BANDS = [
-  ["baixa", "baixa"],
-  ["media", "média"],
-  ["alta", "alta"],
-] as const;
-
 export type ConsumerOption = {
   consumer_id: number;
   fictional_name: string;
@@ -24,7 +18,6 @@ export type FeedQuery = {
   keyword: string;
   cuisine: string;
   minimumRating: string;
-  priceBand: string;
   alreadyOrdered: string;
   freeDelivery: boolean;
   maximumDelivery: string;
@@ -110,7 +103,7 @@ export function FeedForm({
         </header>
       </div>
       <main className="safe grid gap-4 px-6 py-6">
-      <h1 className="font-display text-4xl text-[#3b1515]">Feed de um consumidor</h1>
+      <h1 className="section-title font-display text-4xl text-[#3b1515]">Feed de um consumidor</h1>
       <div className="grid gap-2">
         <label>
           Frase da sessão
@@ -127,8 +120,11 @@ export function FeedForm({
         </button>
       </div>
       <div>
-        <details {...(chips.length > 0 ? { open: true } : {})}>
-        <summary className="control filter-summary" role="button">Filtros</summary>
+        <details>
+        <summary className="control filter-summary" role="button">
+          <span className="filter-mark" aria-hidden="true" />
+          Filtros
+        </summary>
         <div className="grid gap-3 p-4 sm:grid-cols-2">
           <label>
             Busca
@@ -164,17 +160,6 @@ export function FeedForm({
               step="0.1"
               defaultValue={query.minimumRating}
             />
-          </label>
-          <label>
-            Faixa de preço
-            <select className={fieldClass} name="price_band" autoComplete="off" defaultValue={query.priceBand}>
-              <option value="">qualquer</option>
-              {BANDS.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
           </label>
           <label>
             Histórico
@@ -227,8 +212,8 @@ export function FeedForm({
         <ul className="flex flex-wrap gap-2">
           {chips.map((chip) => (
             <li key={chip.removeLabel}>
-              <a className="control inline-flex items-center gap-2 bg-white px-3 py-1 text-[#3b1515]" href={chip.href} aria-label={chip.removeLabel}>
-                <span>{chip.label}</span>
+              <a className="control filter-chip inline-flex max-w-64 items-center gap-2 bg-white px-3 py-1 text-[#3b1515]" href={chip.href} aria-label={chip.removeLabel}>
+                <span className="min-w-0 truncate">{chip.label}</span>
                 <span aria-hidden="true">×</span>
               </a>
             </li>
