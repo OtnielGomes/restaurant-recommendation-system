@@ -4,12 +4,6 @@ import Form from "next/form";
 
 import { cuisineLabel } from "./cuisine-labels";
 
-const BANDS = [
-  ["baixa", "baixa"],
-  ["media", "média"],
-  ["alta", "alta"],
-] as const;
-
 export type ConsumerOption = {
   consumer_id: number;
   fictional_name: string;
@@ -24,7 +18,6 @@ export type FeedQuery = {
   keyword: string;
   cuisine: string;
   minimumRating: string;
-  priceBand: string;
   alreadyOrdered: string;
   freeDelivery: boolean;
   maximumDelivery: string;
@@ -33,7 +26,7 @@ export type FeedQuery = {
   frase: string;
 };
 
-export type FilterChip = { label: string; removeLabel: string; href: string };
+export type FilterChip = { label: string; removeLabel: string; href: string; truncated?: boolean };
 
 const fieldClass = "control mt-1 block w-full bg-white p-2 text-[#3b1515]";
 
@@ -43,8 +36,6 @@ export function FeedForm({
   cuisines,
   query,
   chips,
-  heading,
-  deliveryLine,
   children,
 }: {
   consumers: ConsumerOption[];
@@ -52,8 +43,6 @@ export function FeedForm({
   cuisines: string[];
   query: FeedQuery;
   chips: FilterChip[];
-  heading: string;
-  deliveryLine: string;
   children: React.ReactNode;
 }) {
   return (
@@ -91,8 +80,7 @@ export function FeedForm({
             ))}
           </select>
         </label>
-        <span className="inline-flex items-center gap-2">
-        <span>· em</span>
+        <span>em</span>
         <label>
           <span className="sr-only">Distrito</span>
           <select
@@ -112,31 +100,31 @@ export function FeedForm({
             ))}
           </select>
         </label>
-        </span>
         </header>
       </div>
       <main className="safe grid gap-4 px-6 py-6">
-      <div>
-        <h1 className="text-4xl text-[#3b1515]">{heading}</h1>
-        <p className="mt-1 text-[#3b1515]">{deliveryLine}</p>
-      </div>
+      <h1 className="section-title font-display text-4xl text-[#3b1515]">Feed de um consumidor</h1>
       <div className="grid gap-2">
-        <label>
-          O que vamos pedir hoje?
+        <label className="grid gap-2">
+          <span className="font-display text-2xl leading-snug text-[#3b1515]">O que gostaria de comer hoje?</span>
           <input
             className={fieldClass}
             name="frase"
             autoComplete="off"
+            placeholder="almoço rápido no Itaim…"
             defaultValue={query.frase}
           />
         </label>
-        <button className="control w-fit bg-white px-4 py-2 text-[#9f1d1d]" type="submit">
+        <button className="control submit-action w-fit px-4 py-2" type="submit">
           Ver opções
         </button>
       </div>
       <div>
-        <details {...(chips.length > 0 ? { open: true } : {})}>
-        <summary className="control filter-summary" role="button">Filtros</summary>
+        <details>
+        <summary className="control filter-summary">
+          <span className="filter-mark" aria-hidden="true" />
+          Filtros
+        </summary>
         <div className="grid gap-3 p-4 sm:grid-cols-2">
           <label>
             Busca
@@ -172,17 +160,6 @@ export function FeedForm({
               step="0.1"
               defaultValue={query.minimumRating}
             />
-          </label>
-          <label>
-            Faixa de preço
-            <select className={fieldClass} name="price_band" autoComplete="off" defaultValue={query.priceBand}>
-              <option value="">qualquer</option>
-              {BANDS.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
           </label>
           <label>
             Histórico
@@ -225,7 +202,7 @@ export function FeedForm({
               <option value="delivery_time">tempo de entrega</option>
             </select>
           </label>
-          <button className="control w-fit bg-white px-4 py-2 text-[#9f1d1d]" type="submit">
+          <button className="control submit-action w-fit px-4 py-2" type="submit">
             Aplicar filtros
           </button>
         </div>
@@ -235,8 +212,8 @@ export function FeedForm({
         <ul className="flex flex-wrap gap-2">
           {chips.map((chip) => (
             <li key={chip.removeLabel}>
-              <a className="control inline-flex items-center gap-2 bg-white px-3 py-1 text-[#3b1515]" href={chip.href} aria-label={chip.removeLabel}>
-                <span>{chip.label}</span>
+              <a className="control filter-chip inline-flex items-center gap-2 bg-white px-3 py-1 text-[#3b1515]" href={chip.href} aria-label={chip.removeLabel}>
+                <span className={chip.truncated ? "block max-w-64 truncate" : undefined}>{chip.label}</span>
                 <span aria-hidden="true">×</span>
               </a>
             </li>

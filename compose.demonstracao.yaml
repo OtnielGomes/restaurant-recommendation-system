@@ -43,7 +43,8 @@ services:
   web:
     image: ghcr.io/otnielgomes/restaurant-recommendation-system/web:${IMAGE_TAG:?set IMAGE_TAG}
     environment:
-      API_URL: http://api:8000
+      HOSTNAME: "0.0.0.0"
+      API_URL: http://recomenda-api-1:8000
       SITE_URL: https://recomenda.otnielgomes.tech
     ports:
       - "127.0.0.1:3010:3000"

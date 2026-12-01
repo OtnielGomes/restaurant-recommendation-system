@@ -25,7 +25,7 @@ type SessionFeed = {
   absence_sentence?: string;
 };
 
-const REFUSED = "Pedido recusado.";
+const REFUSED = "Pedido recusado. Reescreva a frase da sessão e veja as opções de novo.";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const loaded = await loadCatalog();
   if (!loaded) {
     return (
-      <FeedPage consumers={[]} districts={[]} cuisines={[]} query={blankQuery()} chips={[]} heading="Feed" deliveryLine="Entrega em" results={<Unavailable />} />
+      <FeedPage consumers={[]} districts={[]} cuisines={[]} query={blankQuery()} chips={[]} results={<Unavailable />} />
     );
   }
 
@@ -49,8 +49,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         cuisines={loaded.cuisines}
         query={rawQuery(query)}
         chips={chipsFor(query)}
-        heading="Consumidor fora da lista"
-        deliveryLine="Entrega em"
         results={<Unavailable />}
       />
     );
@@ -65,8 +63,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         cuisines={loaded.cuisines}
         query={toQuery(session.consumer, session.districtId, query)}
         chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
-        heading={session.consumer.fictional_name}
-        deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
         results={<p className="mt-8 text-[#3b1515]">{REFUSED}</p>}
       />
     );
@@ -79,8 +75,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         cuisines={loaded.cuisines}
         query={toQuery(session.consumer, session.districtId, query)}
         chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
-        heading={session.consumer.fictional_name}
-        deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
         results={<Unavailable />}
       />
     );
@@ -97,15 +91,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       cuisines={loaded.cuisines}
       query={toQuery(session.consumer, session.districtId, query)}
       chips={chipsFor(query, session.consumer.consumer_id, session.districtId)}
-      heading={session.consumer.fictional_name}
-      deliveryLine={`Entrega em ${districtName(loaded.districts, session.districtId)}`}
       results={
         <>
           {feed.absence_sentence ? <p className="mt-8 text-[#3b1515]">{feed.absence_sentence}</p> : null}
           {feed.destaque ? (
-            <article className="border-b border-[#f3d6d0] pb-6">
-              <p className="text-sm text-[#9f1d1d]">Destaque</p>
-              <h2 className="font-display mt-1 text-4xl break-words text-[#3b1515]">{feed.destaque.restaurant_name}</h2>
+            <article className="offer-band">
+              <h2 className="section-title text-2xl">Destaque</h2>
+              <p className="font-display mt-1 text-4xl break-words">{feed.destaque.restaurant_name}</p>
               <p className="discount-stamp mt-3">{discountLabel(feed.destaque.discount_percent)}</p>
             </article>
           ) : null}
@@ -119,7 +111,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
           ) : (
             sections.map((section) => (
               <section key={section.name} className="mt-8">
-                <h2 className="section-title text-2xl text-[#3b1515]">{section.name}</h2>
+                <h2 className="section-title section-mark text-2xl">{section.name}</h2>
                 <ul className={railClass(section)} tabIndex={0}>
                   {section.items.map((item) => (
                     <FeedCard
@@ -150,8 +142,6 @@ function discountLabel(discountPercent: number): string {
 }
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const minutesFormat = new Intl.NumberFormat("pt-BR");
-
-const PRICE_LABEL: Record<string, string> = { baixa: "baixa", media: "média", alta: "alta" };
 
 const CUISINE_ART: Record<string, string> = {
   brasileira: "/cuisines/brasileira.jpg",
@@ -190,8 +180,6 @@ function FeedPage({
   cuisines,
   query,
   chips,
-  heading,
-  deliveryLine,
   results,
 }: {
   consumers: ConsumerOption[];
@@ -199,8 +187,6 @@ function FeedPage({
   cuisines: string[];
   query: FeedQuery;
   chips: FilterChip[];
-  heading: string;
-  deliveryLine: string;
   results: React.ReactNode;
 }) {
   return (
@@ -210,8 +196,6 @@ function FeedPage({
       cuisines={cuisines}
       query={query}
       chips={chips}
-      heading={heading}
-      deliveryLine={deliveryLine}
     >
       <div id="feed" className="feed-in mt-2" aria-live="polite">
         {results}
@@ -317,7 +301,6 @@ function toQuery(consumer: ConsumerOption, districtId: number, query: SearchPara
     keyword: first(query.keyword) ?? "",
     cuisine: first(query.cuisine) ?? "",
     minimumRating: first(query.minimum_rating) ?? "",
-    priceBand: first(query.price_band) ?? "",
     alreadyOrdered: first(query.already_ordered) ?? "",
     freeDelivery: first(query.free_delivery) === "true",
     maximumDelivery: first(query.maximum_delivery_minutes) ?? "",
@@ -334,7 +317,6 @@ function rawQuery(query: SearchParams): FeedQuery {
     keyword: first(query.keyword) ?? "",
     cuisine: first(query.cuisine) ?? "",
     minimumRating: first(query.minimum_rating) ?? "",
-    priceBand: first(query.price_band) ?? "",
     alreadyOrdered: first(query.already_ordered) ?? "",
     freeDelivery: first(query.free_delivery) === "true",
     maximumDelivery: first(query.maximum_delivery_minutes) ?? "",
@@ -351,7 +333,6 @@ function blankQuery(): FeedQuery {
     keyword: "",
     cuisine: "",
     minimumRating: "",
-    priceBand: "",
     alreadyOrdered: "",
     freeDelivery: false,
     maximumDelivery: "",
@@ -365,10 +346,6 @@ function clearFiltersHref(consumerId: number, districtId: number): string {
   return `/?consumer_id=${consumerId}&session_district_id=${districtId}`;
 }
 
-function districtName(districts: DistrictOption[], districtId: number): string {
-  return districts.find((row) => row.district_id === districtId)?.name ?? "";
-}
-
 function chipsFor(query: SearchParams, consumerId?: number, districtId?: number): FilterChip[] {
   const kept = new URLSearchParams();
   if (consumerId !== undefined) kept.set("consumer_id", String(consumerId));
@@ -377,27 +354,40 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
   else if (first(query.session_district_id)) kept.set("session_district_id", first(query.session_district_id) ?? "");
   const base = Object.fromEntries(kept.entries());
   const rows: FilterChip[] = [];
-  const add = (key: string, value: string | undefined, label: string, removeLabel: string) => {
+  const add = (key: string, value: string | undefined, label: string, removeLabel: string, truncated = false) => {
     if (!value) return;
     const params = new URLSearchParams(base);
     for (const [name, current] of Object.entries(query)) {
       const text = first(current);
       if (text && name !== key && name !== "consumer_id" && name !== "session_district_id") params.set(name, text);
     }
-    rows.push({ label, removeLabel, href: `/?${params.toString()}` });
+    rows.push({ label, removeLabel, href: `/?${params.toString()}`, truncated });
   };
   add("keyword", first(query.keyword)?.trim(), first(query.keyword)?.trim() ?? "", "Remover busca");
   const cuisine = first(query.cuisine);
   add("cuisine", cuisine, cuisineLabel(cuisine ?? ""), `Remover cozinha: ${cuisineLabel(cuisine ?? "")}`);
-  add("minimum_rating", first(query.minimum_rating), `nota ${first(query.minimum_rating)}`, "Remover nota média mínima");
-  add("price_band", first(query.price_band), PRICE_LABEL[first(query.price_band) ?? ""] ?? "", "Remover faixa de preço");
-  add("already_ordered", first(query.already_ordered), "histórico", "Remover histórico");
-  add("maximum_delivery_minutes", first(query.maximum_delivery_minutes), `${first(query.maximum_delivery_minutes)} min`, "Remover tempo máximo de entrega");
+  const minimumRating = first(query.minimum_rating);
+  add("minimum_rating", minimumRating, `nota média a partir de ${minimumRating}`, "Remover nota média mínima");
+  const alreadyOrdered = first(query.already_ordered);
+  add(
+    "already_ordered",
+    alreadyOrdered === "true" || alreadyOrdered === "false" ? alreadyOrdered : undefined,
+    alreadyOrdered === "true" ? "já pedido" : "restaurante novo para o consumidor",
+    alreadyOrdered === "true" ? "Remover já pedido" : "Remover restaurante novo para o consumidor",
+  );
+  const maximumDelivery = first(query.maximum_delivery_minutes);
+  add("maximum_delivery_minutes", maximumDelivery, `até ${maximumDelivery} min`, "Remover tempo máximo de entrega");
   add("free_delivery", first(query.free_delivery) === "true" ? "true" : undefined, "Entrega grátis", "Remover entrega grátis");
   add("meal_voucher", first(query.meal_voucher) === "true" ? "true" : undefined, "vale-refeição", "Remover vale-refeição");
-  add("sort", first(query.sort), first(query.sort) === "rating" ? "nota média" : "tempo de entrega", "Remover ordenação");
+  const sort = first(query.sort);
+  add(
+    "sort",
+    sort === "rating" || sort === "delivery_time" ? sort : undefined,
+    sort === "rating" ? "ordenar por nota média" : "ordenar por tempo de entrega",
+    "Remover ordenação",
+  );
   const frase = first(query.frase)?.trim();
-  add("frase", frase, frase ?? "", "Remover o pedido");
+  add("frase", frase, frase ?? "", "Remover o pedido", true);
   return rows;
 }
 
@@ -419,10 +409,9 @@ function cuisineHref(query: SearchParams, consumerId: number, districtId: number
   return `/?${params.toString()}`;
 }
 
-function railClass(section: { name: string; items: FeedItem[] }): string {
+function railClass(section: { name: string }): string {
   if (section.name === "Cozinhas") return "rail tokens mt-3";
-  if (section.items[0]?.kind === "restaurant") return "rail rows mt-3";
-  return "rail mt-3";
+  return "rail slips mt-3";
 }
 
 function itemKey(item: FeedItem): string {
@@ -434,7 +423,7 @@ function itemKey(item: FeedItem): string {
 function CuisineMarker({ name }: { name: string }) {
   const src = cuisineArt(name);
   if (!src) return null;
-  return <img src={src} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover" />;
+  return <img src={src} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover" />;
 }
 
 function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: FeedItem; cuisineHref?: string; cuisineActive?: boolean }) {
@@ -444,7 +433,7 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
       <li>
         <a className="cuisine-link control" href={href} aria-current={cuisineActive ? "true" : undefined}>
           {src ? (
-            <img className="cuisine-art" src={src} alt="" width={96} height={96} />
+            <img className="cuisine-art" src={src} alt="" width={96} height={96} loading="lazy" />
           ) : (
             <span className="cuisine-art cuisine-art-plain" />
           )}
@@ -455,9 +444,9 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
   }
   if (item.kind === "dish") {
     return (
-      <li className="flex w-72 shrink-0 gap-3 border-l-8 border-[#9f1d1d] bg-[#fff7f4] p-4">
+      <li className="flex items-start gap-3 bg-white p-4">
         <CuisineMarker name={item.cuisine} />
-        <div>
+        <div className="min-w-0">
           <p className="font-display text-xl break-words">{item.name}</p>
           {item.cuisine !== "" ? <p>{cuisineLabel(item.cuisine)}</p> : null}
           <p className="text-sm break-words">{item.restaurant_name}</p>
@@ -465,30 +454,27 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
       </li>
     );
   }
-  const extras = restaurantExtras(item);
   const cuisines = cuisineLine(item.cuisines);
+  const still = item.cuisines[0] ? cuisineArt(item.cuisines[0]) : undefined;
   return (
-    <li className="flex w-56 shrink-0 flex-col gap-1 bg-white p-4">
-      <p className="font-display text-xl break-words">{item.name}</p>
-      {cuisines ? <p>{cuisines}</p> : null}
-      <p className="tabular-nums">
-        nota {ratingFormat.format(item.rating)} · {minutesFormat.format(item.delivery_minutes)} min · faixa{" "}
-        {PRICE_LABEL[item.price_band] ?? item.price_band}
-      </p>
-      {extras ? <p className="text-sm">{extras}</p> : null}
-      {item.already_ordered ? <p className="text-sm italic">Você já pediu aqui</p> : null}
+    <li className="flex items-start gap-3 bg-white p-4">
+      {still ? (
+        <img src={still} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+      ) : null}
+      <div className="min-w-0">
+        <p className="font-display text-xl break-words">{item.name}</p>
+        {cuisines ? <p>{cuisines}</p> : null}
+        <p className="tabular-nums">nota {ratingFormat.format(item.rating)}</p>
+        <p className="tabular-nums">{minutesFormat.format(item.delivery_minutes)} min</p>
+        {item.free_delivery ? <p className="offer-flag offer-free">Entrega grátis</p> : null}
+        {item.meal_voucher ? <p className="offer-flag offer-voucher">Aceita vale-refeição</p> : null}
+        {item.already_ordered ? <p className="offer-flag offer-ordered">Você já pediu aqui</p> : null}
+      </div>
     </li>
   );
 }
 
 function cuisineLine(names: string[]): string | null {
   if (names.length === 0) return null;
-  return names.map((name) => cuisineLabel(name)).join(" · ");
-}
-
-function restaurantExtras(item: RestaurantItem): string | null {
-  const parts = [item.free_delivery ? "Entrega grátis" : null, item.meal_voucher ? "Aceita vale-refeição" : null].filter(
-    (part) => part !== null,
-  );
-  return parts.length > 0 ? parts.join(" · ") : null;
+  return names.map((name) => cuisineLabel(name)).join(", ");
 }

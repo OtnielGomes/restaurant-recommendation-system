@@ -24,6 +24,24 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
+.submit-action {
+  background: #9f1d1d;
+  color: #fff7f4;
+}
+
+.submit-action:hover {
+  background: #7c1717;
+}
+
+.submit-action:active {
+  background: #5c1010;
+}
+
+.submit-action:focus-visible {
+  outline: 2px solid #fff7f4;
+  outline-offset: 2px;
+}
+
 .cuisine-link {
   display: flex;
   width: 6rem;
@@ -72,8 +90,22 @@ summary:focus-visible {
   display: none;
 }
 
+.filter-mark::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 0.4rem;
+}
+
+details[open] > .filter-summary .filter-mark::before {
+  content: "▾";
+}
+
 .filter-summary::marker {
   content: "";
+}
+
+.filter-chip:hover {
+  background: #f3d6d0;
 }
 
 .filter-summary:hover {
@@ -96,6 +128,22 @@ summary:focus-visible {
   padding: 0.2rem 0.55rem;
   font-size: 1.125rem;
   line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.offer-band {
+  background: #cc3333;
+  color: #fff7f4;
+  padding: 1rem 1.15rem 1.15rem;
+}
+
+.offer-band .font-display {
+  text-wrap: balance;
+}
+
+.offer-band .discount-stamp {
+  border-color: #fff7f4;
+  color: #fff7f4;
 }
 
 .session-pin {
@@ -133,6 +181,11 @@ summary:focus-visible {
   padding-right: max(1.5rem, env(safe-area-inset-right));
 }
 
+.safe .control,
+.feed-in {
+  scroll-margin-top: 8rem;
+}
+
 .session-bar {
   border-bottom: 1px solid #f3d6d0;
   background: #fff;
@@ -146,6 +199,14 @@ summary:focus-visible {
 
 .section-title {
   text-wrap: balance;
+}
+
+.section-mark {
+  display: inline-block;
+  background: #9f1d1d;
+  color: #fff7f4;
+  padding: 0.15rem 0.6rem;
+  line-height: 1.25;
 }
 
 .rail {
@@ -168,23 +229,45 @@ summary:focus-visible {
   scroll-snap-align: start;
 }
 
+.rail.slips {
+  align-items: stretch;
+}
+
+.offer-flag {
+  margin-top: 0.35rem;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-style: normal;
+}
+
+.offer-ordered {
+  background: #f3d6d0;
+  color: #3b1515;
+}
+
+.offer-free {
+  background: #1c6b45;
+  color: #fff7f4;
+}
+
+.offer-voucher {
+  background: #8a5a12;
+  color: #fff7f4;
+}
+
+.rail.slips > li {
+  flex-basis: min(18rem, 78%);
+  width: min(18rem, 78%);
+  max-width: none;
+  min-width: 0;
+}
+
 .rail.tokens > li {
   max-width: none;
 }
 
 @media (min-width: 1024px) {
-  .rail.rows {
-    flex-direction: column;
-    overflow: visible;
-    scroll-snap-type: none;
-    padding-inline-end: 0;
-  }
-
-  .rail.rows > li {
-    width: 100% !important;
-    max-width: none;
-  }
-
   .rail.tokens {
     display: grid;
     grid-template-columns: repeat(5, 6rem);

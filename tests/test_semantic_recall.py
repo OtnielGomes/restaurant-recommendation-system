@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from api.main import EMBEDDER, app
-from api.recommendation.feed import session_feed
+from api.recommendation.feed import FeedFilters, session_feed
 from api.recommendation.store import load_feed_catalog, load_seed
 from evals.release_experiment import GOLDEN_CASES, execute_case
 
@@ -128,6 +128,14 @@ def _seed(root: Path) -> None:
     _write(root / "catalog_vectors.csv", header, rows)
 
 
+def _return_unit(_keyword: str) -> tuple[float, ...]:
+    return tuple(_unit(1.0))
+
+
+def _session(**kwargs):
+    return session_feed(1, 1, MORNING, load_feed_catalog(), **kwargs)
+
+
 def _restaurant_ids(feed) -> list[int]:
     return [
         item.restaurant_id
@@ -141,7 +149,7 @@ def test_a_neighbor_above_the_floor_and_inside_the_cap_joins_in_column_order(tmp
     _seed(tmp_path)
     try:
         load_seed(tmp_path)
-        feed = session_feed(1, 1, MORNING, keyword="caldo", query_vector=tuple(_unit(1.0)))
+        feed = _session(keyword="caldo", embed=_return_unit)
     finally:
         load_seed()
 
@@ -185,7 +193,7 @@ def test_a_dish_and_a_cuisine_neighbor_join_the_busca(tmp_path: Path):
     )
     try:
         load_seed(tmp_path)
-        feed = session_feed(1, 1, MORNING, keyword="caldo", query_vector=tuple(_unit(1.0)))
+        feed = _session(keyword="caldo", embed=_return_unit)
     finally:
         load_seed()
 
@@ -210,7 +218,7 @@ def test_a_neighbor_at_the_cosine_floor_joins(tmp_path: Path):
     )
     try:
         load_seed(tmp_path)
-        feed = session_feed(1, 1, MORNING, keyword="caldo", query_vector=tuple(_unit(1.0)))
+        feed = _session(keyword="caldo", embed=_return_unit)
     finally:
         load_seed()
 
@@ -285,7 +293,7 @@ def test_the_load_copies_seed_vectors_without_calling_the_embedding_model(tmp_pa
     _seed(tmp_path)
     try:
         load_seed(tmp_path)
-        feed = session_feed(1, 1, MORNING, keyword="caldo", query_vector=tuple(_unit(1.0)))
+        feed = _session(keyword="caldo", embed=_return_unit)
     finally:
         load_seed()
 
@@ -341,7 +349,7 @@ def test_a_cuisine_neighbor_does_not_open_every_restaurant_of_that_cuisine(tmp_p
     )
     try:
         load_seed(tmp_path)
-        feed = session_feed(1, 1, MORNING, keyword="caldo", query_vector=tuple(_unit(1.0)))
+        feed = _session(keyword="caldo", embed=_return_unit)
     finally:
         load_seed()
 
@@ -366,7 +374,7 @@ def test_a_consumed_dish_stays_when_recall_joins_its_restaurant(tmp_path: Path):
     )
     try:
         load_seed(tmp_path)
-        feed = session_feed(1, 1, MORNING, keyword="caldo", query_vector=tuple(_unit(1.0)))
+        feed = _session(keyword="caldo", embed=_return_unit)
     finally:
         load_seed()
 
@@ -374,11 +382,36 @@ def test_a_consumed_dish_stays_when_recall_joins_its_restaurant(tmp_path: Path):
     assert 2 in [item.dish_id for item in dishes.items]
 
 
-def test_a_short_query_vector_does_not_recall_neighbors(tmp_path: Path):
+def test_embed_receives_only_the_keyword_left_after_the_dropped_cuisine(tmp_path: Path):
+    _seed(tmp_path)
+    seen: list[str] = []
+
+    def embed(text: str) -> tuple[float, ...]:
+        seen.append(text)
+        return tuple(_unit(1.0))
+
+    try:
+        load_seed(tmp_path)
+        feed = _session(
+            keyword="Caldo Tailandesa",
+            filters=FeedFilters(dropped_cuisine="Tailandesa"),
+            closed_terms=("Far",),
+            embed=embed,
+        )
+    finally:
+        load_seed()
+
+    assert seen == ["caldo"]
+    assert [item.restaurant_id for item in feed.sections[0].items] == [1, 2, 3]
+    assert feed.absence_sentence == "Essa cozinha não está nos dados."
+    assert 6 not in _restaurant_ids(feed)
+
+
+def test_a_short_vector_from_embed_does_not_recall_neighbors(tmp_path: Path):
     _seed(tmp_path)
     try:
         load_seed(tmp_path)
-        feed = session_feed(1, 1, MORNING, keyword="caldo", query_vector=(1.0, 0.0))
+        feed = _session(keyword="caldo", embed=lambda _keyword: (1.0, 0.0))
     finally:
         load_seed()
 
@@ -402,7 +435,7 @@ def test_a_cuisine_that_exists_only_in_the_seed_loads(tmp_path: Path):
     )
     try:
         load_seed(tmp_path)
-        feed = session_feed(1, 1, MORNING, keyword="caldo")
+        feed = _session(keyword="caldo")
     finally:
         load_seed()
 

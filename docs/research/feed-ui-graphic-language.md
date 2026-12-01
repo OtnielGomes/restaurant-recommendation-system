@@ -4,6 +4,13 @@ Research note for a later visual pass on the demonstração. It maps this API's 
 
 Technical body in English. Accessed web pages on 2026-11-27.
 
+Issue #55 is the spec for the demonstração. This note is the research that preceded it. Two display choices in that spec are newer than the gaps below:
+
+- Para você, Seus pratos, Mais pedidos, and Cozinhas each title is a filled field in molho `#9f1d1d` with paper text `#fff7f4`. The field hugs the words. It is the same kind of marked field as Entrega grátis, and it is not that leaf green or the voucher bronze.
+- The destaque, when present, is one filled band of `#cc3333` with paper text `#fff7f4`, lighter than the molho used on the section titles and still a red. The name stays in Literata and larger than the stamp. The stamp stays "{n}% de desconto", tabular figures, and a transparent fill. Its border and text are paper, so they stay visible on the band. The band still has no image.
+
+No new ADR. The destaque fill is a lighter red beside the existing molho, and either can be reversed without changing the feed.
+
 ---
 
 ## 1. Resumo executivo

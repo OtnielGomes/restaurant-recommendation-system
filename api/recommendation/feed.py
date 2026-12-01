@@ -1,5 +1,6 @@
 """Rank the four feed sections for one session. Code orders every section."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -82,19 +83,14 @@ def session_feed(
     consumer_id: int,
     session_district_id: int,
     moment: datetime,
-    catalog: Catalog | None = None,
+    catalog: Catalog,
     keyword: str | None = None,
     filters: FeedFilters | None = None,
     sort: str | None = None,
-    query_vector: tuple[float, ...] | None = None,
-    synonyms: tuple[str, ...] = (),
+    closed_terms: tuple[str, ...] = (),
+    embed: Callable[[str], tuple[float, ...]] | None = None,
 ) -> SessionFeed:
-    if catalog is not None:
-        loaded = catalog
-    else:
-        from api.recommendation.store import load_feed_catalog
-
-        loaded = load_feed_catalog()
+    loaded = catalog
     turno = turno_of(moment)
     consumer = loaded.consumers[consumer_id]
     candidate_dishes = _dishes(loaded)
@@ -107,18 +103,23 @@ def session_feed(
         ordered = consumer.ordered_restaurant_ids
         serving = [restaurant for restaurant in serving if _passes_filters(restaurant, filters, ordered)]
     keywords = _district_keywords(loaded, consumer_id, session_district_id)
-    typed_terms = [keyword.casefold()] if keyword else []
-    typed_terms.extend(term.casefold() for term in synonyms)
+    dropped = None if filters is None else filters.dropped_cuisine
+    remaining = _without_dropped_cuisine(keyword, dropped)
+    typed_terms = [remaining.casefold()] if remaining else []
+    typed_terms.extend(term.casefold() for term in closed_terms)
     typed = tuple(typed_terms)
     if typed:
         keywords = typed + keywords
+    vector = None
+    if embed is not None and remaining:
+        vector = embed(remaining)
     recall = _Recall(set(), set(), set())
-    if query_vector is not None:
+    if vector is not None:
         from api.recommendation.store import recall_neighbors
 
-        hits = recall_neighbors(session_district_id, query_vector, COSINE_FLOOR, NEIGHBOR_CAP)
+        hits = recall_neighbors(session_district_id, vector, COSINE_FLOOR, NEIGHBOR_CAP)
         recall = _recall_from_hits(hits)
-    if typed or query_vector is not None:
+    if typed or vector is not None:
         serving = [
             restaurant
             for restaurant in serving
@@ -150,7 +151,7 @@ def session_feed(
             restaurant.restaurant_id,
         ),
     )
-    if not typed and query_vector is None:
+    if not typed and vector is None:
         dish_pool = [dish for dish in dishes if dish.dish_id in dish_notes]
     else:
         dish_pool = [
@@ -190,7 +191,7 @@ def session_feed(
         )
     consumed_cuisines = {dish_by_id[dish_id].cuisine for dish_id in turno_by_dish if dish_id in dish_by_id}
     cuisine_names = set(dish.cuisine for dish in dishes)
-    if query_vector is not None:
+    if vector is not None:
         cuisine_names = {
             cuisine
             for cuisine in cuisine_names
@@ -253,6 +254,16 @@ class _Dish:
     restaurant_id: int
     name: str
     cuisine: str
+
+
+def _without_dropped_cuisine(keyword: str | None, dropped: str | None) -> str | None:
+    """A dropped cozinha is not matched or embedded, even inside a longer busca."""
+    if not keyword:
+        return None
+    if not dropped:
+        return keyword
+    cleaned = " ".join(keyword.casefold().replace(dropped.casefold(), " ").split())
+    return cleaned or None
 
 
 def _restaurant_item(restaurant, ordered_ids: frozenset[int]) -> FeedRestaurant:
