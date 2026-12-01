@@ -25,7 +25,7 @@ type SessionFeed = {
   absence_sentence?: string;
 };
 
-const REFUSED = "Pedido recusado.";
+const REFUSED = "Pedido recusado. Reescreva a frase da sessão e veja as opções de novo.";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

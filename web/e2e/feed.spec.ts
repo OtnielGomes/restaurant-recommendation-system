@@ -68,7 +68,7 @@ test("the session header stays in view while the page scrolls", async ({ page })
   await expect(page.locator("select[name='session_district_id']")).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
   await expect(page.getByText(/^Entrega em /)).toHaveCount(0);
-  await expect(page.getByRole("textbox", { name: "O que vamos pedir hoje?" })).not.toBeInViewport();
+  await expect(page.getByRole("textbox", { name: "Frase da sessão" })).not.toBeInViewport();
   const feedAfter = await feed.boundingBox();
   expect(feedAfter!.y).toBeLessThan((feedBefore?.y ?? 0) - 100);
 
@@ -92,7 +92,7 @@ test("the session header stays in view while the page scrolls", async ({ page })
   const jumpedBar = await bar.boundingBox();
   expect(jumpedFeed!.y).toBeGreaterThanOrEqual(jumpedBar!.y + jumpedBar!.height - 1);
 
-  const field = page.getByRole("textbox", { name: "O que vamos pedir hoje?" });
+  const field = page.getByRole("textbox", { name: "Frase da sessão" });
   await page.evaluate(() => window.scrollTo(0, 900));
   await field.focus();
   const fieldBox = await field.boundingBox();
@@ -412,9 +412,50 @@ test("an unknown consumer says what to do next", async ({ page }) => {
   await expect(page.getByText(/^Entrega em /)).toHaveCount(0);
 });
 
+test("the frase field and both submits read as session actions", async ({ page, browser }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Filtros" }).click();
+  const frase = page.getByRole("textbox", { name: "Frase da sessão" });
+  await expect(frase).toHaveAttribute("placeholder", "almoço rápido no Itaim…");
+  await expect(page.getByRole("textbox", { name: "Busca" })).not.toHaveAttribute("placeholder", /.+/);
+
+  const rest = "rgb(159, 29, 29)";
+  const light = "rgb(255, 247, 244)";
+  for (const name of ["Ver opções", "Aplicar filtros"]) {
+    const button = page.getByRole("button", { name, exact: true });
+    await expect(button).toHaveAttribute("type", "submit");
+    await expect(button).toHaveCSS("background-color", rest);
+    await expect(button).toHaveCSS("color", light);
+    await button.hover();
+    const hover = await button.evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(hover).not.toBe(rest);
+    await page.mouse.down();
+    const active = await button.evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(active).not.toBe(rest);
+    expect(active).not.toBe(hover);
+    await page.mouse.up();
+    await button.focus();
+    const outline = await button.evaluate((element) => getComputedStyle(element).outlineColor);
+    expect(outline).not.toBe(rest);
+    const outlineWidth = await button.evaluate((element) => getComputedStyle(element).outlineWidth);
+    expect(outlineWidth).not.toBe("0px");
+  }
+
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await context.newPage();
+  await plain.goto("/");
+  await plain.getByRole("textbox", { name: "Frase da sessão" }).fill("pizza");
+  await plain.getByRole("button", { name: "Ver opções", exact: true }).click();
+  await expect(plain).toHaveURL(/frase=pizza/);
+  await plain.getByRole("textbox", { name: "Busca" }).fill("massa");
+  await plain.getByRole("button", { name: "Aplicar filtros", exact: true }).click();
+  await expect(plain).toHaveURL(/keyword=massa/);
+  await context.close();
+});
+
 test("a refused frase keeps the feed heading", async ({ page }) => {
   await page.goto(`/?frase=${encodeURIComponent("Meu CPF é 853.055.965-81")}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Feed de um consumidor");
-  await expect(page.getByText("Pedido recusado.")).toBeVisible();
+  await expect(page.getByText("Pedido recusado. Reescreva a frase da sessão e veja as opções de novo.", { exact: true })).toBeVisible();
   await expect(page.getByText(/^Entrega em /)).toHaveCount(0);
 });

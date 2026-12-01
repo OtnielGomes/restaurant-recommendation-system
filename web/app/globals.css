@@ -24,6 +24,24 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
+.submit-action {
+  background: #9f1d1d;
+  color: #fff7f4;
+}
+
+.submit-action:hover {
+  background: #7c1717;
+}
+
+.submit-action:active {
+  background: #5c1010;
+}
+
+.submit-action:focus-visible {
+  outline: 2px solid #fff7f4;
+  outline-offset: 2px;
+}
+
 .cuisine-link {
   display: flex;
   width: 6rem;

@@ -113,15 +113,16 @@ export function FeedForm({
       <h1 className="font-display text-4xl text-[#3b1515]">Feed de um consumidor</h1>
       <div className="grid gap-2">
         <label>
-          O que vamos pedir hoje?
+          Frase da sessão
           <input
             className={fieldClass}
             name="frase"
             autoComplete="off"
+            placeholder="almoço rápido no Itaim…"
             defaultValue={query.frase}
           />
         </label>
-        <button className="control w-fit bg-white px-4 py-2 text-[#9f1d1d]" type="submit">
+        <button className="control submit-action w-fit px-4 py-2" type="submit">
           Ver opções
         </button>
       </div>
@@ -216,7 +217,7 @@ export function FeedForm({
               <option value="delivery_time">tempo de entrega</option>
             </select>
           </label>
-          <button className="control w-fit bg-white px-4 py-2 text-[#9f1d1d]" type="submit">
+          <button className="control submit-action w-fit px-4 py-2" type="submit">
             Aplicar filtros
           </button>
         </div>
