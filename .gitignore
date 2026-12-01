@@ -13,6 +13,11 @@ __pycache__/
 .agents/
 .cursor/
 
+/AGENTS.md
+/GLOSSARY.md
+/skills-lock.json
+web/AGENTS.md
+
 docs/agents/
 docs/research/
 

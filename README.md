@@ -1,3 +1,5 @@
+**English** · [Português](README.pt-BR.md)
+
 # Restaurant recommendation
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
