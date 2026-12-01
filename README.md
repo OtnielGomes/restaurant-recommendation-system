@@ -56,7 +56,7 @@ flowchart LR
   model --> rank
 ```
 
-The web app is a Next.js server. It is the only caller of the API. The API is FastAPI. Request and response models forbid unknown fields and omit name, CPF, email, phone, and street. Postgres holds the catalog and the consumption facts. pgvector recalls neighbors inside the service area. Ranking, the service area, the section size, and the refusal of sensitive text are ordinary code.
+The web app is a Next.js server. It is the only caller of the API. The API is FastAPI. Request and response models forbid unknown fields and omit name, CPF, email, phone, and street. Postgres holds the catalog and the consumption facts. The committed CSVs in [`data/`](data/) — consumers, restaurants, dishes, orders, preferences, and the rest of the seed — are loaded into that database. Development and the demo read Postgres. They do not reread the CSVs on each request. pgvector recalls neighbors inside the service area from the vectors that already ship in the seed. Ranking, the service area, the section size, and the refusal of sensitive text are ordinary code.
 
 Decisions are recorded in [`docs/adr/`](docs/adr/). A release is allowed only when four coded checks pass on every case: service area, applied filter, between zero and five items in each section, and the fixed sentence when a named cuisine is outside the catalog. Those checks do not call a model. The log is [`docs/release-experiments.md`](docs/release-experiments.md).
 

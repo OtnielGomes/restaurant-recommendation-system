@@ -56,7 +56,7 @@ flowchart LR
   filtro --> ranking
 ```
 
-O aplicativo web é um servidor Next.js. Ele é o único chamador da API. A API é FastAPI. Os modelos de pedido e de resposta proíbem campos desconhecidos e omitem nome, CPF, e-mail, telefone e logradouro. O Postgres guarda o catálogo e os fatos de consumo. O pgvector recupera vizinhos dentro da área de atendimento. O ranking, a área de atendimento, o tamanho da seção e a recusa de texto sensível são código comum.
+O aplicativo web é um servidor Next.js. Ele é o único chamador da API. A API é FastAPI. Os modelos de pedido e de resposta proíbem campos desconhecidos e omitem nome, CPF, e-mail, telefone e logradouro. O Postgres guarda o catálogo e os fatos de consumo. Os CSVs commitados em [`data/`](data/) — consumidores, restaurantes, pratos, pedidos, preferências e o restante da semente — são carregados nesse banco. O desenvolvimento e a demo leem o Postgres. Eles não relêem os CSVs a cada pedido. O pgvector recupera vizinhos dentro da área de atendimento a partir dos vetores que já vêm na semente. O ranking, a área de atendimento, o tamanho da seção e a recusa de texto sensível são código comum.
 
 As decisões estão em [`docs/adr/`](docs/adr/). Uma publicação só é permitida quando quatro checagens em código passam em todos os casos: área de atendimento, filtro aplicado, entre zero e cinco itens em cada seção, e a frase fixa quando uma cozinha nomeada está fora do catálogo. Essas checagens não chamam um modelo. O registro é [`docs/release-experiments.md`](docs/release-experiments.md).
 
