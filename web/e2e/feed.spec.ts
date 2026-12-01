@@ -68,7 +68,7 @@ test("the session header stays in view while the page scrolls", async ({ page })
   await expect(page.locator("select[name='session_district_id']")).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
   await expect(page.getByText(/^Entrega em /)).toHaveCount(0);
-  await expect(page.getByRole("textbox", { name: "Frase da sessão" })).not.toBeInViewport();
+  await expect(page.getByRole("textbox", { name: "O que gostaria de comer hoje?" })).not.toBeInViewport();
   const feedAfter = await feed.boundingBox();
   expect(feedAfter!.y).toBeLessThan((feedBefore?.y ?? 0) - 100);
 
@@ -92,7 +92,7 @@ test("the session header stays in view while the page scrolls", async ({ page })
   const jumpedBar = await bar.boundingBox();
   expect(jumpedFeed!.y).toBeGreaterThanOrEqual(jumpedBar!.y + jumpedBar!.height - 1);
 
-  const field = page.getByRole("textbox", { name: "Frase da sessão" });
+  const field = page.getByRole("textbox", { name: "O que gostaria de comer hoje?" });
   await page.evaluate(() => window.scrollTo(0, 900));
   await field.focus();
   const fieldBox = await field.boundingBox();
@@ -675,7 +675,7 @@ test("an unknown consumer says what to do next", async ({ page }) => {
 test("the frase field and both submits read as session actions", async ({ page, browser }) => {
   await page.goto("/");
   await page.locator("summary").filter({ hasText: "Filtros" }).click();
-  const frase = page.getByRole("textbox", { name: "Frase da sessão" });
+  const frase = page.getByRole("textbox", { name: "O que gostaria de comer hoje?" });
   await expect(frase).toHaveAttribute("placeholder", "almoço rápido no Itaim…");
   await expect(page.getByRole("textbox", { name: "Busca" })).not.toHaveAttribute("placeholder", /.+/);
 
@@ -704,7 +704,7 @@ test("the frase field and both submits read as session actions", async ({ page, 
   const context = await browser.newContext({ javaScriptEnabled: false });
   const plain = await context.newPage();
   await plain.goto("/");
-  await plain.getByRole("textbox", { name: "Frase da sessão" }).fill("pizza");
+  await plain.getByRole("textbox", { name: "O que gostaria de comer hoje?" }).fill("pizza");
   await plain.getByRole("button", { name: "Ver opções", exact: true }).click();
   await expect(plain).toHaveURL(/frase=pizza/);
   await plain.locator("summary").filter({ hasText: "Filtros" }).click();

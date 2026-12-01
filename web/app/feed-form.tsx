@@ -105,8 +105,8 @@ export function FeedForm({
       <main className="safe grid gap-4 px-6 py-6">
       <h1 className="section-title font-display text-4xl text-[#3b1515]">Feed de um consumidor</h1>
       <div className="grid gap-2">
-        <label>
-          Frase da sessão
+        <label className="grid gap-2">
+          <span className="font-display text-2xl leading-snug text-[#3b1515]">O que gostaria de comer hoje?</span>
           <input
             className={fieldClass}
             name="frase"
