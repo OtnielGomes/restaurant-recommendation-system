@@ -44,7 +44,7 @@ test("changing the district reloads the feed", async ({ page }) => {
 
 test("minimum rating 5 and one minute of delivery shows the empty feed", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Filtros" }).click();
+  await page.locator("summary").filter({ hasText: "Filtros" }).click();
   await page.locator("input[name='minimum_rating']").fill("5");
   await page.locator("input[name='maximum_delivery_minutes']").fill("1");
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
@@ -170,15 +170,20 @@ test("filters stay closed on arrival with and without chips", async ({ page }) =
     "/?consumer_id=1&session_district_id=1&cuisine=arabe&minimum_rating=4&price_band=media&already_ordered=true&maximum_delivery_minutes=25&sort=delivery_time&free_delivery=true&meal_voucher=true&keyword=massa&frase=almoço%20rápido%20no%20Itaim%20com%20muita%20pressa%20e%20pouco%20tempo",
   );
   await expect(page.locator("select[name='cuisine']")).toBeHidden();
-  const summary = page.getByRole("button", { name: "Filtros", exact: true });
+  await expect(page.getByRole("button", { name: "Filtros", exact: true })).toHaveCount(0);
+  const summary = page.locator("summary").filter({ hasText: "Filtros" });
   await expect(summary).toBeVisible();
+  await expect(summary.locator("xpath=..")).toHaveJSProperty("open", false);
   const closedMark = await summary.locator("[aria-hidden='true']").evaluate((element) => getComputedStyle(element, "::before").content);
   expect(closedMark).toContain("▸");
   await expect(page.getByRole("link", { name: "Remover faixa de preço" })).toHaveCount(0);
   await expect(page.getByText("Faixa de preço")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Remover nota média mínima" })).toContainText("nota média a partir de 4");
   await expect(page.getByRole("link", { name: "Remover já pedido" })).toContainText("já pedido");
-  await expect(page.getByRole("link", { name: "Remover ordenação" })).toContainText("ordenar por tempo de entrega");
+  const orderChip = page.getByRole("link", { name: "Remover ordenação" });
+  await expect(orderChip).toContainText("ordenar por tempo de entrega");
+  await expect(orderChip.locator("span").first()).not.toHaveCSS("text-overflow", "ellipsis");
+  expect(await orderChip.locator("span").first().evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
   await expect(page.getByRole("link", { name: "Remover tempo máximo de entrega" })).toContainText("até 25 min");
   await expect(page.getByRole("link", { name: "Remover entrega grátis" })).toContainText("Entrega grátis");
   await expect(page.getByRole("link", { name: "Remover vale-refeição" })).toContainText("vale-refeição");
@@ -188,6 +193,7 @@ test("filters stay closed on arrival with and without chips", async ({ page }) =
   await expect(frase).toContainText("almoço rápido no Itaim");
   await expect(frase.locator("span").first()).toHaveCSS("text-overflow", "ellipsis");
   await summary.click();
+  await expect(summary.locator("xpath=..")).toHaveJSProperty("open", true);
   const openMark = await summary.locator("[aria-hidden='true']").evaluate((element) => getComputedStyle(element, "::before").content);
   expect(openMark).toContain("▾");
   await expect(page.locator("select[name='cuisine']")).toBeVisible();
@@ -195,9 +201,10 @@ test("filters stay closed on arrival with and without chips", async ({ page }) =
   await expect(page.locator("select[name='cuisine']")).toBeHidden();
   await page.goto("/?consumer_id=1&session_district_id=1&already_ordered=false&price_band=baixa&sort=rating");
   await expect(page.locator("select[name='cuisine']")).toBeHidden();
-  await expect(page.getByRole("link", { name: "Remover restaurante novo para o consumidor" })).toContainText(
-    "restaurante novo para o consumidor",
-  );
+  const freshChip = page.getByRole("link", { name: "Remover restaurante novo para o consumidor" });
+  await expect(freshChip).toContainText("restaurante novo para o consumidor");
+  await expect(freshChip.locator("span").first()).not.toHaveCSS("text-overflow", "ellipsis");
+  expect(await freshChip.locator("span").first().evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
   await expect(page.getByRole("link", { name: "Remover faixa de preço" })).toHaveCount(0);
   await expect(page.locator("select[name='price_band']")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Remover ordenação" })).toContainText("ordenar por nota média");
@@ -205,7 +212,7 @@ test("filters stay closed on arrival with and without chips", async ({ page }) =
 
 test("a filter summary shows a hover state", async ({ page }) => {
   await page.goto("/");
-  const summary = page.getByRole("button", { name: "Filtros" });
+  const summary = page.locator("summary").filter({ hasText: "Filtros" });
   await summary.hover();
   await expect(summary).toHaveCSS("text-decoration-line", "underline");
 });
@@ -214,7 +221,7 @@ test("applying a filter without JavaScript reloads the feed", async ({ browser }
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/?consumer_id=1&session_district_id=1");
-  await page.getByRole("button", { name: "Filtros" }).click();
+  await page.locator("summary").filter({ hasText: "Filtros" }).click();
   await page.locator("select[name='cuisine']").selectOption("arabe");
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
   await expect(page).toHaveURL(/[?&]cuisine=arabe(?:&|$)/);
@@ -411,6 +418,33 @@ test("a restaurant card lists each cuisine under the name in response order", as
   const orderedBox = await rail.getByRole("listitem").filter({ hasText: mixed!.ordered!.name }).boundingBox();
   const freshBox = await rail.getByRole("listitem").filter({ hasText: mixed!.fresh!.name }).boundingBox();
   expect(orderedBox!.height).toBeCloseTo(freshBox!.height, 0);
+});
+
+test("a restaurant whose first cuisine has no still shows no image on that card", async ({ page, request }) => {
+  const response = await request.post("http://localhost:8000/feed", {
+    data: { consumer_id: 1, session_district_id: 1 },
+  });
+  const feed = (await response.json()) as {
+    sections: { items: { kind: string; name: string; cuisines: string[] }[] }[];
+  };
+  const restaurants = feed.sections.flatMap((section) =>
+    section.items
+      .filter((item) => item.kind === "restaurant" && item.cuisines.length > 0)
+      .map((item) => ({ ...item, section: section.name })),
+  );
+  expect(restaurants.length).toBeGreaterThan(0);
+
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  for (const item of restaurants) {
+    const still = await request.get(`http://localhost:3000/cuisines/${item.cuisines[0]}.jpg`);
+    const card = page.getByRole("heading", { name: item.section }).locator("xpath=..").getByRole("listitem").filter({ hasText: item.name });
+    if (still.ok()) {
+      await expect(card.locator("img")).toHaveCount(1);
+      await expect(card.locator("img")).toHaveAttribute("src", `/cuisines/${item.cuisines[0]}.jpg`);
+      continue;
+    }
+    await expect(card.locator("img")).toHaveCount(0);
+  }
 });
 
 test("Para você, Seus pratos, and Mais pedidos sit side by side at a phone width and at 1280px", async ({ page }) => {
@@ -640,7 +674,7 @@ test("an unknown consumer says what to do next", async ({ page }) => {
 
 test("the frase field and both submits read as session actions", async ({ page, browser }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Filtros" }).click();
+  await page.locator("summary").filter({ hasText: "Filtros" }).click();
   const frase = page.getByRole("textbox", { name: "Frase da sessão" });
   await expect(frase).toHaveAttribute("placeholder", "almoço rápido no Itaim…");
   await expect(page.getByRole("textbox", { name: "Busca" })).not.toHaveAttribute("placeholder", /.+/);
@@ -673,6 +707,7 @@ test("the frase field and both submits read as session actions", async ({ page, 
   await plain.getByRole("textbox", { name: "Frase da sessão" }).fill("pizza");
   await plain.getByRole("button", { name: "Ver opções", exact: true }).click();
   await expect(plain).toHaveURL(/frase=pizza/);
+  await plain.locator("summary").filter({ hasText: "Filtros" }).click();
   await plain.getByRole("textbox", { name: "Busca" }).fill("massa");
   await plain.getByRole("button", { name: "Aplicar filtros", exact: true }).click();
   await expect(plain).toHaveURL(/keyword=massa/);

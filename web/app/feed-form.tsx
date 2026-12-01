@@ -26,7 +26,7 @@ export type FeedQuery = {
   frase: string;
 };
 
-export type FilterChip = { label: string; removeLabel: string; href: string };
+export type FilterChip = { label: string; removeLabel: string; href: string; truncated?: boolean };
 
 const fieldClass = "control mt-1 block w-full bg-white p-2 text-[#3b1515]";
 
@@ -121,7 +121,7 @@ export function FeedForm({
       </div>
       <div>
         <details>
-        <summary className="control filter-summary" role="button">
+        <summary className="control filter-summary">
           <span className="filter-mark" aria-hidden="true" />
           Filtros
         </summary>
@@ -212,8 +212,8 @@ export function FeedForm({
         <ul className="flex flex-wrap gap-2">
           {chips.map((chip) => (
             <li key={chip.removeLabel}>
-              <a className="control filter-chip inline-flex max-w-64 items-center gap-2 bg-white px-3 py-1 text-[#3b1515]" href={chip.href} aria-label={chip.removeLabel}>
-                <span className="min-w-0 truncate">{chip.label}</span>
+              <a className="control filter-chip inline-flex items-center gap-2 bg-white px-3 py-1 text-[#3b1515]" href={chip.href} aria-label={chip.removeLabel}>
+                <span className={chip.truncated ? "block max-w-64 truncate" : undefined}>{chip.label}</span>
                 <span aria-hidden="true">×</span>
               </a>
             </li>

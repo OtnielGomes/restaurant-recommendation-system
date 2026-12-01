@@ -354,14 +354,14 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
   else if (first(query.session_district_id)) kept.set("session_district_id", first(query.session_district_id) ?? "");
   const base = Object.fromEntries(kept.entries());
   const rows: FilterChip[] = [];
-  const add = (key: string, value: string | undefined, label: string, removeLabel: string) => {
+  const add = (key: string, value: string | undefined, label: string, removeLabel: string, truncated = false) => {
     if (!value) return;
     const params = new URLSearchParams(base);
     for (const [name, current] of Object.entries(query)) {
       const text = first(current);
       if (text && name !== key && name !== "consumer_id" && name !== "session_district_id") params.set(name, text);
     }
-    rows.push({ label, removeLabel, href: `/?${params.toString()}` });
+    rows.push({ label, removeLabel, href: `/?${params.toString()}`, truncated });
   };
   add("keyword", first(query.keyword)?.trim(), first(query.keyword)?.trim() ?? "", "Remover busca");
   const cuisine = first(query.cuisine);
@@ -387,7 +387,7 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
     "Remover ordenação",
   );
   const frase = first(query.frase)?.trim();
-  add("frase", frase, frase ?? "", "Remover o pedido");
+  add("frase", frase, frase ?? "", "Remover o pedido", true);
   return rows;
 }
 
