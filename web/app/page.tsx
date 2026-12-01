@@ -371,13 +371,29 @@ function chipsFor(query: SearchParams, consumerId?: number, districtId?: number)
   add("keyword", first(query.keyword)?.trim(), first(query.keyword)?.trim() ?? "", "Remover busca");
   const cuisine = first(query.cuisine);
   add("cuisine", cuisine, cuisineLabel(cuisine ?? ""), `Remover cozinha: ${cuisineLabel(cuisine ?? "")}`);
-  add("minimum_rating", first(query.minimum_rating), `nota ${first(query.minimum_rating)}`, "Remover nota média mínima");
-  add("price_band", first(query.price_band), PRICE_LABEL[first(query.price_band) ?? ""] ?? "", "Remover faixa de preço");
-  add("already_ordered", first(query.already_ordered), "histórico", "Remover histórico");
-  add("maximum_delivery_minutes", first(query.maximum_delivery_minutes), `${first(query.maximum_delivery_minutes)} min`, "Remover tempo máximo de entrega");
+  const minimumRating = first(query.minimum_rating);
+  add("minimum_rating", minimumRating, `nota média a partir de ${minimumRating}`, "Remover nota média mínima");
+  const priceBand = first(query.price_band);
+  const priceLabel = PRICE_LABEL[priceBand ?? ""];
+  add("price_band", priceLabel ? priceBand : undefined, priceLabel ? `faixa ${priceLabel}` : "", "Remover faixa de preço");
+  const alreadyOrdered = first(query.already_ordered);
+  add(
+    "already_ordered",
+    alreadyOrdered === "true" || alreadyOrdered === "false" ? alreadyOrdered : undefined,
+    alreadyOrdered === "true" ? "já pedido" : "restaurante novo para o consumidor",
+    alreadyOrdered === "true" ? "Remover já pedido" : "Remover restaurante novo para o consumidor",
+  );
+  const maximumDelivery = first(query.maximum_delivery_minutes);
+  add("maximum_delivery_minutes", maximumDelivery, `até ${maximumDelivery} min`, "Remover tempo máximo de entrega");
   add("free_delivery", first(query.free_delivery) === "true" ? "true" : undefined, "Entrega grátis", "Remover entrega grátis");
   add("meal_voucher", first(query.meal_voucher) === "true" ? "true" : undefined, "vale-refeição", "Remover vale-refeição");
-  add("sort", first(query.sort), first(query.sort) === "rating" ? "nota média" : "tempo de entrega", "Remover ordenação");
+  const sort = first(query.sort);
+  add(
+    "sort",
+    sort === "rating" || sort === "delivery_time" ? sort : undefined,
+    sort === "rating" ? "ordenar por nota média" : "ordenar por tempo de entrega",
+    "Remover ordenação",
+  );
   const frase = first(query.frase)?.trim();
   add("frase", frase, frase ?? "", "Remover o pedido");
   return rows;
@@ -403,7 +419,7 @@ function cuisineHref(query: SearchParams, consumerId: number, districtId: number
 
 function railClass(section: { name: string; items: FeedItem[] }): string {
   if (section.name === "Cozinhas") return "rail tokens mt-3";
-  if (section.items[0]?.kind === "restaurant") return "rail rows mt-3";
+  if (section.items[0]?.kind === "restaurant") return "rows mt-3";
   return "rail mt-3";
 }
 
@@ -449,23 +465,28 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
   }
   const extras = restaurantExtras(item);
   const cuisines = cuisineLine(item.cuisines);
+  const still = item.cuisines[0] ? cuisineArt(item.cuisines[0]) : undefined;
   return (
-    <li className="flex w-56 shrink-0 flex-col gap-1 bg-white p-4">
-      <p className="font-display text-xl break-words">{item.name}</p>
-      {cuisines ? <p>{cuisines}</p> : null}
-      <p className="tabular-nums">
-        nota {ratingFormat.format(item.rating)} · {minutesFormat.format(item.delivery_minutes)} min · faixa{" "}
-        {PRICE_LABEL[item.price_band] ?? item.price_band}
-      </p>
-      {extras ? <p className="text-sm">{extras}</p> : null}
-      {item.already_ordered ? <p className="text-sm italic">Você já pediu aqui</p> : null}
+    <li className="flex w-full items-start gap-3 bg-white p-4">
+      {still ? (
+        <img src={still} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+      ) : null}
+      <div className="min-w-0">
+        <p className="font-display text-xl break-words">{item.name}</p>
+        {cuisines ? <p>{cuisines}</p> : null}
+        <p className="tabular-nums">nota {ratingFormat.format(item.rating)}</p>
+        <p className="tabular-nums">{minutesFormat.format(item.delivery_minutes)} min</p>
+        <p className="tabular-nums">faixa {PRICE_LABEL[item.price_band] ?? item.price_band}</p>
+        {extras ? <p className="text-sm">{extras}</p> : null}
+        {item.already_ordered ? <p className="bg-[#f3d6d0] text-sm">Você já pediu aqui</p> : null}
+      </div>
     </li>
   );
 }
 
 function cuisineLine(names: string[]): string | null {
   if (names.length === 0) return null;
-  return names.map((name) => cuisineLabel(name)).join(" · ");
+  return names.map((name) => cuisineLabel(name)).join(", ");
 }
 
 function restaurantExtras(item: RestaurantItem): string | null {

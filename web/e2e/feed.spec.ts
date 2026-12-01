@@ -156,17 +156,49 @@ test("an active filter is a chip that removes it", async ({ page }) => {
   await page.goto("/?minimum_rating=4");
   const chip = page.getByRole("link", { name: "Remover nota média mínima" });
   await expect(chip).toBeVisible();
+  await expect(chip).toContainText("nota média a partir de 4");
   await expect(chip).toContainText("×");
+  await chip.hover();
+  await expect(chip).toHaveCSS("background-color", "rgb(243, 214, 208)");
   await chip.click();
   await expect(page).not.toHaveURL(/minimum_rating/);
   await expect(chip).toHaveCount(0);
 });
 
-test("filters start open when one is active", async ({ page }) => {
-  await page.goto("/?consumer_id=1&session_district_id=1&cuisine=arabe");
+test("filters stay closed on arrival with and without chips", async ({ page }) => {
+  await page.goto(
+    "/?consumer_id=1&session_district_id=1&cuisine=arabe&minimum_rating=4&price_band=media&already_ordered=true&maximum_delivery_minutes=25&sort=delivery_time&free_delivery=true&meal_voucher=true&keyword=massa&frase=almoço%20rápido%20no%20Itaim%20com%20muita%20pressa%20e%20pouco%20tempo",
+  );
+  await expect(page.locator("select[name='cuisine']")).toBeHidden();
+  const summary = page.getByRole("button", { name: "Filtros", exact: true });
+  await expect(summary).toBeVisible();
+  const closedMark = await summary.locator("[aria-hidden='true']").evaluate((element) => getComputedStyle(element, "::before").content);
+  expect(closedMark).toContain("▸");
+  await expect(page.getByRole("link", { name: "Remover faixa de preço" })).toContainText("faixa média");
+  await expect(page.getByRole("link", { name: "Remover nota média mínima" })).toContainText("nota média a partir de 4");
+  await expect(page.getByRole("link", { name: "Remover já pedido" })).toContainText("já pedido");
+  await expect(page.getByRole("link", { name: "Remover ordenação" })).toContainText("ordenar por tempo de entrega");
+  await expect(page.getByRole("link", { name: "Remover tempo máximo de entrega" })).toContainText("até 25 min");
+  await expect(page.getByRole("link", { name: "Remover entrega grátis" })).toContainText("Entrega grátis");
+  await expect(page.getByRole("link", { name: "Remover vale-refeição" })).toContainText("vale-refeição");
+  await expect(page.getByRole("link", { name: "Remover busca" })).toContainText("massa");
+  await expect(page.getByRole("link", { name: "Remover cozinha: árabe" })).toContainText("árabe");
+  const frase = page.getByRole("link", { name: "Remover o pedido" });
+  await expect(frase).toContainText("almoço rápido no Itaim");
+  await expect(frase.locator("span").first()).toHaveCSS("text-overflow", "ellipsis");
+  await summary.click();
+  const openMark = await summary.locator("[aria-hidden='true']").evaluate((element) => getComputedStyle(element, "::before").content);
+  expect(openMark).toContain("▾");
   await expect(page.locator("select[name='cuisine']")).toBeVisible();
   await page.goto("/?consumer_id=1&session_district_id=1");
   await expect(page.locator("select[name='cuisine']")).toBeHidden();
+  await page.goto("/?consumer_id=1&session_district_id=1&already_ordered=false&price_band=baixa&sort=rating");
+  await expect(page.locator("select[name='cuisine']")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Remover restaurante novo para o consumidor" })).toContainText(
+    "restaurante novo para o consumidor",
+  );
+  await expect(page.getByRole("link", { name: "Remover faixa de preço" })).toContainText("faixa baixa");
+  await expect(page.getByRole("link", { name: "Remover ordenação" })).toContainText("ordenar por nota média");
 });
 
 test("a filter summary shows a hover state", async ({ page }) => {
@@ -254,19 +286,23 @@ test("a restaurant row labels the rating, the time, and the price band", async (
   await page.goto("/?consumer_id=1&session_district_id=1&already_ordered=true");
   const section = page.getByRole("heading", { name: "Para você" }).locator("xpath=..");
   const first = section.getByRole("listitem").first();
-  await expect(first).toContainText(/nota .+ · .+ min · faixa /);
-  await expect(first.getByText("Você já pediu aqui")).toHaveCSS("font-style", "italic");
+  await expect(first.getByText(/^nota /)).toBeVisible();
+  await expect(first.getByText(/ min$/)).toBeVisible();
+  await expect(first.getByText(/^faixa /)).toBeVisible();
+  const ordered = first.getByText("Você já pediu aqui");
+  await expect(ordered).toHaveCSS("font-style", "normal");
+  await expect(ordered).toHaveCSS("background-color", "rgb(243, 214, 208)");
   await expect(first).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 
 const CUISINE_LINE: Record<string, string> = {
-  "acai,doces": "açaí · doces",
+  "acai,doces": "açaí, doces",
   "churrasco": "churrasco",
-  "churrasco,vegetariana": "churrasco · vegetariana",
-  "coreana,italiana": "coreana · italiana",
-  "coreana,mediterranea": "coreana · mediterrânea",
-  "hamburguer,indiana": "hambúrguer · indiana",
-  "lanches,saudavel": "lanches · saudável",
+  "churrasco,vegetariana": "churrasco, vegetariana",
+  "coreana,italiana": "coreana, italiana",
+  "coreana,mediterranea": "coreana, mediterrânea",
+  "hamburguer,indiana": "hambúrguer, indiana",
+  "lanches,saudavel": "lanches, saudável",
 };
 
 test("a restaurant card lists each cuisine under the name in response order", async ({ page, request }) => {
@@ -287,7 +323,7 @@ test("a restaurant card lists each cuisine under the name in response order", as
     }[];
   };
   const restaurants = feed.sections.find((section) => section.name === "Para você")?.items.filter((item) => item.kind === "restaurant") ?? [];
-  const several = restaurants.find((item) => (CUISINE_LINE[item.cuisines.join(",")] ?? "").includes("·"));
+  const several = restaurants.find((item) => (CUISINE_LINE[item.cuisines.join(",")] ?? "").includes(","));
   const single = restaurants.find((item) => item.cuisines.length === 1 && CUISINE_LINE[item.cuisines.join(",")]);
   const free = restaurants.find((item) => item.free_delivery && CUISINE_LINE[item.cuisines.join(",")]);
   const voucher = restaurants.find((item) => item.meal_voucher && CUISINE_LINE[item.cuisines.join(",")]);
@@ -299,8 +335,16 @@ test("a restaurant card lists each cuisine under the name in response order", as
   const card = section.getByRole("listitem").filter({ hasText: several!.name });
   await expect(card.locator("p").nth(0)).toHaveText(several!.name);
   await expect(card.locator("p").nth(1)).toHaveText(CUISINE_LINE[several!.cuisines.join(",")]);
-  await expect(card.locator("p").nth(2)).toContainText(/nota .+ · .+ min · faixa /);
-  await expect(card.locator("img")).toHaveCount(0);
+  await expect(card.getByText(/^nota /)).toBeVisible();
+  await expect(card.getByText(/ min$/)).toBeVisible();
+  await expect(card.getByText(/^faixa /)).toBeVisible();
+  const still = card.locator("img");
+  await expect(still).toHaveCount(1);
+  await expect(still).toHaveAttribute("src", `/cuisines/${several!.cuisines[0]}.jpg`);
+  await expect(still).toHaveAttribute("alt", "");
+  await expect(still).toHaveAttribute("loading", "lazy");
+  await expect(still).toHaveAttribute("width", "40");
+  await expect(still).toHaveAttribute("height", "40");
 
   const one = section.getByRole("listitem").filter({ hasText: single!.name });
   await expect(one.locator("p").nth(1)).toHaveText(CUISINE_LINE[single!.cuisines.join(",")]);
@@ -310,29 +354,33 @@ test("a restaurant card lists each cuisine under the name in response order", as
   await expect(section.getByRole("listitem").filter({ hasText: ordered!.name }).getByText("Você já pediu aqui")).toBeVisible();
 });
 
-test("phone rails peek ahead and desktop restaurants stack", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("restaurant rows stack at a phone width and at 1280px", async ({ page }) => {
   await page.goto("/?consumer_id=1&session_district_id=1");
   await expect(page.getByRole("heading", { name: "Para você" })).toHaveCSS("text-wrap", "balance");
-  const list = page.getByRole("heading", { name: "Para você" }).locator("xpath=../ul");
-  await expect(list).toHaveCSS("scroll-snap-type", "x mandatory");
-  const endSpace = await list.evaluate((element) => parseFloat(getComputedStyle(element).paddingInlineEnd));
-  expect(endSpace).toBeGreaterThan(0);
-  const railBox = await list.boundingBox();
-  const peek = await list.getByRole("listitem").nth(1).boundingBox();
-  expect(railBox).not.toBeNull();
-  expect(peek).not.toBeNull();
-  expect(peek!.x).toBeLessThan((railBox?.x ?? 0) + (railBox?.width ?? 0));
-  expect(peek!.x + peek!.width).toBeGreaterThan((railBox?.x ?? 0) + (railBox?.width ?? 0));
 
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const first = await list.getByRole("listitem").nth(0).boundingBox();
-  const second = await list.getByRole("listitem").nth(1).boundingBox();
-  expect(second!.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0) - 1);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of ["Para você", "Mais pedidos"]) {
+      const list = page.getByRole("heading", { name }).locator("xpath=../ul");
+      await expect(list).not.toHaveCSS("scroll-snap-type", "x mandatory");
+      const railBox = await list.boundingBox();
+      const first = await list.getByRole("listitem").nth(0).boundingBox();
+      const second = await list.getByRole("listitem").nth(1).boundingBox();
+      expect(railBox).not.toBeNull();
+      expect(first).not.toBeNull();
+      expect(second).not.toBeNull();
+      expect(second!.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0) - 1);
+      expect((first?.x ?? 0) + (first?.width ?? 0)).toBeLessThanOrEqual((railBox?.x ?? 0) + (railBox?.width ?? 0) + 1);
+      expect((second?.x ?? 0) + (second?.width ?? 0)).toBeLessThanOrEqual((railBox?.x ?? 0) + (railBox?.width ?? 0) + 1);
+    }
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
   const cuisines = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=../ul");
-  const left = await cuisines.getByRole("listitem").nth(0).boundingBox();
-  const right = await cuisines.getByRole("listitem").nth(1).boundingBox();
-  expect(Math.abs((left?.y ?? 0) - (right?.y ?? 0))).toBeLessThan(8);
+  await expect(cuisines).toHaveCSS("scroll-snap-type", "x mandatory");
+  await expect(cuisines).toHaveCSS("overflow-x", "auto");
+  const scrolls = await cuisines.evaluate((element) => element.scrollWidth > element.clientWidth);
+  expect(scrolls).toBe(true);
 });
 
 test("a cuisine name sits below its illustration", async ({ page }) => {

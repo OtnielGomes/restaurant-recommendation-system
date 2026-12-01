@@ -90,8 +90,22 @@ summary:focus-visible {
   display: none;
 }
 
+.filter-mark::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 0.4rem;
+}
+
+details[open] > .filter-summary .filter-mark::before {
+  content: "▾";
+}
+
 .filter-summary::marker {
   content: "";
+}
+
+.filter-chip:hover {
+  background: #f3d6d0;
 }
 
 .filter-summary:hover {
@@ -172,6 +186,17 @@ summary:focus-visible {
   text-wrap: balance;
 }
 
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 100%;
+}
+
+.rows > li {
+  width: 100%;
+}
+
 .rail {
   display: flex;
   max-width: 100%;
@@ -197,18 +222,6 @@ summary:focus-visible {
 }
 
 @media (min-width: 1024px) {
-  .rail.rows {
-    flex-direction: column;
-    overflow: visible;
-    scroll-snap-type: none;
-    padding-inline-end: 0;
-  }
-
-  .rail.rows > li {
-    width: 100% !important;
-    max-width: none;
-  }
-
   .rail.tokens {
     display: grid;
     grid-template-columns: repeat(5, 6rem);
