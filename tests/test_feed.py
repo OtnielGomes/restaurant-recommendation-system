@@ -374,6 +374,106 @@ def test_a_filter_the_chosen_restaurant_fails_hides_the_destaque():
     assert untouched.destaque.destaque_id == 2
 
 
+def test_closed_terms_join_the_keyword_and_are_not_stored_searches():
+    catalog = _named_catalog(("Sopa", "Casa do Largo", "Longe"))
+    stored = dict(catalog.searches)
+
+    restricted = session_feed(
+        1,
+        1,
+        MORNING,
+        catalog,
+        keyword="sopa",
+        closed_terms=("CASA DO LARGO",),
+    )
+    later = session_feed(1, 1, MORNING, catalog)
+
+    assert _restaurant_ids(restricted) == [1, 2]
+    assert _restaurant_ids(later) == [1, 2, 3]
+    assert catalog.searches == stored
+
+
+def test_a_dropped_cuisine_leaves_the_remaining_keyword_and_the_absence_sentence():
+    catalog = _named_catalog(("Sopa House", "Tailandesa"))
+
+    feed = session_feed(
+        1,
+        1,
+        MORNING,
+        catalog,
+        keyword="sopa tailandesa",
+        filters=FeedFilters(dropped_cuisine="tailandesa"),
+    )
+
+    assert _restaurant_ids(feed) == [1]
+    assert feed.absence_sentence == "Essa cozinha não está nos dados."
+
+
+def test_embed_is_not_called_when_the_dropped_cuisine_is_the_whole_keyword():
+    catalog = _named_catalog(("Sopa House", "Tailandesa"))
+
+    def embed(text: str) -> tuple[float, ...]:
+        raise AssertionError(text)
+
+    plain = session_feed(
+        1,
+        1,
+        MORNING,
+        catalog,
+        filters=FeedFilters(dropped_cuisine="tailandesa"),
+    )
+    cleaned = session_feed(
+        1,
+        1,
+        MORNING,
+        catalog,
+        keyword="Tailandesa",
+        filters=FeedFilters(dropped_cuisine="tailandesa"),
+        embed=embed,
+    )
+
+    assert cleaned.sections == plain.sections
+    assert cleaned.absence_sentence == "Essa cozinha não está nos dados."
+
+
+def _named_catalog(names: tuple[str, ...]) -> Catalog:
+    restaurants = {
+        index: Restaurant(
+            restaurant_id=index,
+            name=name,
+            price_band="media",
+            rating=4.0,
+            district_id=1,
+            delivery_minutes=30,
+            free_delivery=False,
+            accepts_meal_voucher=False,
+            cuisines=frozenset({"italiana"}),
+            service_district_ids=frozenset({1}),
+        )
+        for index, name in enumerate(names, start=1)
+    }
+    return Catalog(
+        consumers={1: Consumer(1, "Ada", 1, frozenset(), frozenset())},
+        restaurants=restaurants,
+        districts={1: "Pinheiros"},
+        dishes=(),
+        orders={},
+        order_items={},
+        ingredients_by_dish={},
+        searches={1: Search(1, 1, 1, "nada", "manha", MORNING)},
+        destaques={},
+    )
+
+
+def _restaurant_ids(feed) -> list[int]:
+    return [
+        item.restaurant_id
+        for section in feed.sections
+        if section.name == "Para você"
+        for item in section.items
+    ]
+
+
 def _with_destaques(catalog: Catalog, *rows: Destaque) -> Catalog:
     return Catalog(
         consumers=catalog.consumers,

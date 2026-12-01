@@ -241,23 +241,6 @@ def list_districts() -> list[DistrictOption]:
     ]
 
 
-def _without_dropped_cuisine(keyword: str | None, dropped: str | None) -> str | None:
-    """A dropped Cozinha is not sent to semantic recall, even inside a longer Busca."""
-    if not keyword:
-        return None
-    if not dropped:
-        return keyword
-    cleaned = " ".join(keyword.casefold().replace(dropped.casefold(), " ").split())
-    return cleaned or None
-
-
-def _query_vector(keyword: str | None) -> tuple[float, ...] | None:
-    """Embed the Busca text only. A missing key leaves Busca on keywords."""
-    if not keyword or not os.environ.get("OPENAI_API_KEY", "").strip():
-        return None
-    return tuple(app.state.embedder([keyword])[0])
-
-
 def unconfigured_completer(_instruction: str) -> FilterDraft:
     raise RuntimeError("model is not configured")
 
@@ -330,11 +313,15 @@ def create_session_feed(body: SessionFeedRequest, request: Request) -> SessionFe
             usage = getattr(request.app.state.complete_filter, "usage", None) or {}
             _charge(request, usage)
             model_spans.append({"name": "model", "latency_ms": (time.perf_counter() - call_started) * 1000})
-    keyword = _without_dropped_cuisine(keyword, dropped_cuisine)
-    embed_started = time.perf_counter()
-    query_vector = _query_vector(keyword)
-    if query_vector is not None:
-        model_spans.append({"name": "model", "latency_ms": (time.perf_counter() - embed_started) * 1000})
+    embed = None
+    if keyword and os.environ.get("OPENAI_API_KEY", "").strip():
+
+        def embed(text: str) -> tuple[float, ...]:
+            embed_started = time.perf_counter()
+            vector = tuple(request.app.state.embedder([text])[0])
+            model_spans.append({"name": "model", "latency_ms": (time.perf_counter() - embed_started) * 1000})
+            return vector
+
     feed = session_feed(
         consumer_id=body.consumer_id,
         session_district_id=body.session_district_id,
@@ -352,8 +339,8 @@ def create_session_feed(body: SessionFeedRequest, request: Request) -> SessionFe
             dropped_cuisine=dropped_cuisine,
         ),
         sort=body.sort,
-        query_vector=query_vector,
-        synonyms=synonyms,
+        closed_terms=synonyms,
+        embed=embed,
     )
     destaque = None
     if feed.destaque is not None:

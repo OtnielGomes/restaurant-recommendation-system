@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from api.main import app
 from api.recommendation.feed import FeedFilters, session_feed
-from api.recommendation.store import load_seed
+from api.recommendation.store import load_feed_catalog, load_seed
 from evals.release_experiment import GOLDEN_CASES, section_tokens
 
 MORNING = datetime(2026, 11, 21, 8, 0, 0)
@@ -16,7 +16,8 @@ client = TestClient(app)
 
 def test_a_session_feed_from_postgres_matches_the_current_seed(seeded_database):
     load_seed()
-    feed = session_feed(1, 1, MORNING)
+    catalog = load_feed_catalog()
+    feed = session_feed(1, 1, MORNING, catalog)
     case = next(item for item in GOLDEN_CASES if item.case_id == "service-area")
 
     assert feed.destaque is not None
@@ -27,18 +28,18 @@ def test_a_session_feed_from_postgres_matches_the_current_seed(seeded_database):
         case.expected_restaurant_ids
     )
 
-    night = session_feed(1, 1, NIGHT)
+    night = session_feed(1, 1, NIGHT, catalog)
     assert [item.restaurant_id for item in night.sections[2].items] == [
         item.restaurant_id for item in feed.sections[2].items
     ]
 
-    by_time = session_feed(1, 1, MORNING, sort="delivery_time")
+    by_time = session_feed(1, 1, MORNING, catalog, sort="delivery_time")
     assert [item.restaurant_id for item in by_time.sections[0].items] != [
         item.restaurant_id for item in feed.sections[0].items
     ]
     assert [item.name for item in by_time.sections[3].items] == [item.name for item in feed.sections[3].items]
 
-    empty = session_feed(1, 1, MORNING, filters=FeedFilters(minimum_rating=6))
+    empty = session_feed(1, 1, MORNING, catalog, filters=FeedFilters(minimum_rating=6))
     assert empty.sections == ()
 
 
@@ -47,6 +48,7 @@ def test_a_restaurant_and_dish_with_no_consumption_stay_in_the_feed(seeded_datab
         1,
         1,
         MORNING,
+        load_feed_catalog(),
         filters=FeedFilters(cuisine="africana", meal_voucher=True),
     )
 
