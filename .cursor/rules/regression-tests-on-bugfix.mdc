@@ -1,8 +1,0 @@
----
-description: When a bug is fixed, add a regression test that fails on the bug and passes after the fix.
-alwaysApply: true
----
-
-# Regression tests on bug fixes
-
-When you fix a bug, add a regression test that fails on the bug and passes after the fix.

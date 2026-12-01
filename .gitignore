@@ -6,6 +6,18 @@ __pycache__/
 .env.local
 .env.*.local
 
+.pytest_cache/
+.ruff_cache/
+.scratch/
+
+.agents/
+.cursor/
+
+docs/agents/
+docs/research/
+
 web/node_modules/
 web/.next/
-
+web/test-results/
+web/playwright-report/
+web/blob-report/
