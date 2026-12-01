@@ -417,10 +417,9 @@ function cuisineHref(query: SearchParams, consumerId: number, districtId: number
   return `/?${params.toString()}`;
 }
 
-function railClass(section: { name: string; items: FeedItem[] }): string {
+function railClass(section: { name: string }): string {
   if (section.name === "Cozinhas") return "rail tokens mt-3";
-  if (section.items[0]?.kind === "restaurant") return "rows mt-3";
-  return "rail mt-3";
+  return "rows mt-3";
 }
 
 function itemKey(item: FeedItem): string {
@@ -432,7 +431,7 @@ function itemKey(item: FeedItem): string {
 function CuisineMarker({ name }: { name: string }) {
   const src = cuisineArt(name);
   if (!src) return null;
-  return <img src={src} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover" />;
+  return <img src={src} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover" />;
 }
 
 function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: FeedItem; cuisineHref?: string; cuisineActive?: boolean }) {
@@ -442,7 +441,7 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
       <li>
         <a className="cuisine-link control" href={href} aria-current={cuisineActive ? "true" : undefined}>
           {src ? (
-            <img className="cuisine-art" src={src} alt="" width={96} height={96} />
+            <img className="cuisine-art" src={src} alt="" width={96} height={96} loading="lazy" />
           ) : (
             <span className="cuisine-art cuisine-art-plain" />
           )}
@@ -453,9 +452,9 @@ function FeedCard({ item, cuisineHref: href, cuisineActive = false }: { item: Fe
   }
   if (item.kind === "dish") {
     return (
-      <li className="flex w-72 shrink-0 gap-3 border-l-8 border-[#9f1d1d] bg-[#fff7f4] p-4">
+      <li className="flex w-full items-start gap-3 bg-white p-4">
         <CuisineMarker name={item.cuisine} />
-        <div>
+        <div className="min-w-0">
           <p className="font-display text-xl break-words">{item.name}</p>
           {item.cuisine !== "" ? <p>{cuisineLabel(item.cuisine)}</p> : null}
           <p className="text-sm break-words">{item.restaurant_name}</p>

@@ -295,6 +295,33 @@ test("a restaurant row labels the rating, the time, and the price band", async (
   await expect(first).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 
+const CUISINE_VISIBLE: Record<string, string> = {
+  acai: "açaí",
+  africana: "africana",
+  arabe: "árabe",
+  brasileira: "brasileira",
+  chinesa: "chinesa",
+  churrasco: "churrasco",
+  coreana: "coreana",
+  doces: "doces",
+  francesa: "francesa",
+  hamburguer: "hambúrguer",
+  indiana: "indiana",
+  italiana: "italiana",
+  japonesa: "japonesa",
+  lanches: "lanches",
+  mariscos: "mariscos",
+  mediterranea: "mediterrânea",
+  mexicana: "mexicana",
+  mineira: "mineira",
+  nordestina: "nordestina",
+  peruana: "peruana",
+  pizza: "pizza",
+  portuguesa: "portuguesa",
+  saudavel: "saudável",
+  vegetariana: "vegetariana",
+};
+
 const CUISINE_LINE: Record<string, string> = {
   "acai,doces": "açaí, doces",
   "churrasco": "churrasco",
@@ -414,6 +441,81 @@ test("a cuisine link shows a hover state", async ({ page }) => {
   const link = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=..").getByRole("link").first();
   await link.hover();
   await expect(link.locator(".cuisine-name")).toHaveCSS("text-decoration-line", "underline");
+});
+
+test("a dish row leads with the dish, then the cuisine, then a smaller restaurant", async ({ page, request }) => {
+  const response = await request.post("http://localhost:8000/feed", {
+    data: { consumer_id: 1, session_district_id: 1 },
+  });
+  const feed = (await response.json()) as {
+    sections: { name: string; items: { kind: string; name: string; cuisine: string; restaurant_name: string }[] }[];
+  };
+  const dishes =
+    feed.sections.find((section) => section.name === "Seus pratos")?.items.filter((item) => item.kind === "dish") ?? [];
+  const dish = dishes.reduce((longest, item) => (item.name.length > longest.name.length ? item : longest));
+  const visibleCuisine = CUISINE_VISIBLE[dish.cuisine];
+  expect(dishes.length).toBeGreaterThan(1);
+  expect(visibleCuisine).toBeTruthy();
+
+  await page.goto("/?consumer_id=1&session_district_id=1");
+  const section = page.getByRole("heading", { name: "Seus pratos" }).locator("xpath=..");
+  const card = section.getByRole("listitem").filter({ hasText: dish.name });
+  const name = card.locator("p").nth(0);
+  const cuisine = card.locator("p").nth(1);
+  const place = card.locator("p").nth(2);
+  await expect(name).toHaveText(dish.name);
+  await expect(name).toHaveCSS("font-family", /Literata/);
+  await expect(cuisine).toHaveText(visibleCuisine!);
+  await expect(place).toHaveText(dish.restaurant_name);
+  const nameSize = await name.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  const placeSize = await place.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  expect(nameSize).toBeGreaterThan(placeSize);
+  await expect(card).toHaveCSS("border-left-width", "0px");
+
+  const still = card.locator("img");
+  await expect(still).toHaveCount(1);
+  await expect(still).toHaveAttribute("alt", "");
+  await expect(still).toHaveAttribute("loading", "lazy");
+  await expect(still).toHaveAttribute("width", "40");
+  await expect(still).toHaveAttribute("height", "40");
+  const stillBox = await still.boundingBox();
+  expect(stillBox!.width).toBeCloseTo(40, 0);
+  expect(stillBox!.height).toBeCloseTo(40, 0);
+  const nameBesideStill = await name.boundingBox();
+  expect(nameBesideStill!.x).toBeGreaterThan(stillBox!.x);
+
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const list = section.locator("ul");
+    await expect(list).not.toHaveCSS("scroll-snap-type", "x mandatory");
+    const listBox = await list.boundingBox();
+    const cardBox = await card.boundingBox();
+    const nameBox = await name.boundingBox();
+    const first = await list.getByRole("listitem").nth(0).boundingBox();
+    const second = await list.getByRole("listitem").nth(1).boundingBox();
+    expect(second!.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0) - 1);
+    expect((cardBox?.x ?? 0) + (cardBox?.width ?? 0)).toBeLessThanOrEqual((listBox?.x ?? 0) + (listBox?.width ?? 0) + 1);
+    expect((nameBox?.x ?? 0) + (nameBox?.width ?? 0)).toBeLessThanOrEqual((cardBox?.x ?? 0) + (cardBox?.width ?? 0) + 1);
+    const fitted = await name.evaluate((element) => element.scrollWidth <= element.clientWidth + 1);
+    expect(fitted).toBe(true);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const cozinhas = page.getByRole("heading", { name: "Cozinhas" }).locator("xpath=../ul");
+  await expect(cozinhas).toHaveCSS("scroll-snap-type", "x mandatory");
+  const token = cozinhas.locator("img").first();
+  await expect(token).toHaveAttribute("alt", "");
+  await expect(token).toHaveAttribute("loading", "lazy");
+  await expect(token).toHaveAttribute("width", "96");
+  await expect(token).toHaveAttribute("height", "96");
+  const tokenBox = await token.boundingBox();
+  expect(tokenBox!.width).toBeCloseTo(96, 0);
+  expect(tokenBox!.height).toBeCloseTo(96, 0);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(cozinhas).not.toHaveCSS("scroll-snap-type", "x mandatory");
+  const desktopScrolls = await cozinhas.evaluate((element) => element.scrollWidth > element.clientWidth + 1);
+  expect(desktopScrolls).toBe(false);
 });
 
 test("a dish card shows its cuisine as text, including beside a still", async ({ page, request }) => {
